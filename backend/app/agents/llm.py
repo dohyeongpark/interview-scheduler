@@ -22,11 +22,12 @@ def get_llm(task: LLMTask) -> "ChatOpenAI":
 
     settings = get_settings()
     settings.validate_llm()
+    # temperature 는 지정하지 않는다: GMS 의 gpt-6 계열은 기본값(1)만 받고 0 을 주면 400 (2026-11-18 확인).
+    # 출력 일관성은 구조화 출력(JSON 스키마 강제) + 코드 검증으로 맞춘다.
     return ChatOpenAI(
         model=settings.model_for(task),
         base_url=settings.llm_base_url,
         api_key=settings.llm_api_key,
-        temperature=0,
-        timeout=30,
+        timeout=60,
         max_retries=1,
     )
