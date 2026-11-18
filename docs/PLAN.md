@@ -152,11 +152,11 @@ UI·API보다 **CLI로 R1이 끝까지 도는 것**을 먼저 만듭니다(M3 �
 | 시각 유틸: `HH:MM`(24시 이상 포함) + 날짜 → `datetime(Asia/Seoul)` | `app/agents/timeutil.py` |
 | 가는 편 판정(도착 기준, 집 출발 시각, 환승 수), 앞뒤 대안 편 각 1편 | `app/agents/judge_rules.py` |
 | 귀가편 선택(종료 시각 있음/없음), 왕복 비용, `NO_FARE` → 판단 보류 | 〃 |
-| 숙박비 상한 역산, 예산 판정, 안 구성(`SAME_DAY`/`OVERNIGHT`/`BUDGET`) | 〃 |
-| 겹침 판정(같은 날 계획 간) — 저장 시 재사용. 기존 일정 목록(L1 출력 형식)도 입력으로 받게 만들어 두고, 연결 전에는 빈 목록을 넘김 | 〃 |
-| 테스트: S1(13:15 기준, 15시 이후 귀가편), S2 당일 불충족·전날 충족, S3 불충족, 종료 미확인, 요금 null, 예산 초과 | `tests/test_judge_rules.py` |
+| 숙박비 상한 역산, 예산 판정, 안 구성(`SAME_DAY`/`OVERNIGHT`/`BUDGET`) | `app/agents/judge_options.py` |
+| 겹침 판정(같은 날 계획 간) — 저장 시 재사용. 기존 일정 목록(L1 출력 형식)도 입력으로 받게 만들어 두고, 연결 전에는 빈 목록을 넘김. 겹치는 일정은 판정에 쓰지 않고 안마다 표시만 **[변경 2026-11-18]** | `app/agents/judge_overlap.py` |
+| 테스트: S1(13:15 기준, 15시 이후 귀가편), S2 당일 불충족·전날 충족, S3 불충족, 종료 미확인, 요금 null, 예산 초과 | `tests/agents/test_judge_*.py` |
 
-완료 기준: 계산식 테스트 전부 통과. 이 모듈은 LLM·네트워크를 import하지 않음
+완료 기준: 계산식 테스트 전부 통과. 이 모듈은 LLM·네트워크를 import하지 않음 (`test_judge_cases.py`에서 검사)
 
 ### M3. Agent 그래프 + 로깅 (FR-05~FR-13) — 2일차 11:00~17:00
 
