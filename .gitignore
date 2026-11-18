@@ -1,0 +1,15 @@
+# 키·토큰 (NFR-01)
+.env
+credentials.json
+token.json
+client_secret*.json
+
+# API 점검 결과 (개인 메일·일정이 들어 있음)
+scripts/api_check/out/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/

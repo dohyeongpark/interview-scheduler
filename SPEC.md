@@ -1,344 +1,696 @@
-# 면접 스케줄링 에이전트 — 1단계(MVP) 스펙 초안
+# 면접 이동 플래너 — 스펙
 
-- 상태: 초안 (2026-11-17)
-- 근거 문서: [면접 스케줄링 에이전트 기획서](https://claude.ai/artifact/5biuz4xHpZLiZrtLSR7HT3) (2026-11-16 기준)
-- 범위: 기획서의 "1단계 (MVP)". 2단계 항목은 [10. 범위 밖](#10-범위-밖-2단계)에만 적습니다.
+- 상태: 초안 v2.1 (2026-11-18)
+- 근거 문서
+  - [면접 스케줄링 에이전트 기획서](https://claude.ai/artifact/5biuz4xHpZLiZrtLSR7HT3) (2026-11-16 기준)
+  - 1단계(MVP) 스펙 초안 v1 (2026-11-17)
+- 이 문서는 v1 스펙을 기획 항목(도메인·시나리오·Tool·Agent·저장 구조·요구사항·검증)과 요구사항 번호(FR-01~FR-23, NFR-01~NFR-07) 순서로 다시 구성했습니다.
 
-기획서에 없는 내용을 정한 곳은 **[가정]**으로, 정해지지 않은 곳은 **[미정]**으로 표시했습니다. 모아 보려면 [11. 미정 사항](#11-미정-사항)을 보세요.
+표시 규칙
+- **[가정]**: 기획서에 없어서 이 문서에서 정한 값
+- **[미정]**: 아직 정하지 않은 값. [12. 미정 사항](#12-미정-사항)에 모았습니다.
+- **[변경]**: v2 구조에 맞추려고 v1에서 바꾼 곳
+- **[결정]**: 2026-11-18에 확정한 값
 
 ---
 
-## 1. 목표
+## 0. 변경 이력
 
-면접 확정 메일이 오면 에이전트가 다음을 처리합니다. 면접자는 면접 준비에만 집중하면 됩니다.
+### 0.1 v2.1 결정 사항 (2026-11-18)
 
-1. 면접 정보(장소, 시간, 복장, 준비물, 주의사항)를 추출해 캘린더에 등록합니다.
-2. 이동 시간을 포함해 기존 일정과 겹치는지 확인합니다.
-3. 성격이 다른 동선 2~3개 안을 비용·소요 시간과 함께 제시합니다.
-4. 교통편과 숙소 후보 지역을 예산에 맞춰 제시하고 예약 페이지로 연결합니다.
-5. 교통편·숙소 예매 상태를 추적해 예매가 빠지지 않게 합니다.
-
-### 하지 않는 것
-
-- 예약 확정과 결제는 대행하지 않습니다. 사용자가 각 서비스에서 직접 합니다.
-- 비공식 예매 라이브러리나 스크래핑은 쓰지 않습니다(약관 위반).
-- 기존 캘린더 일정은 수정하거나 삭제하지 않습니다. 에이전트가 만든 일정만 고치거나 지웁니다.
-- 계좌 잔액은 조회하지 않습니다. 예산은 사용자가 입력합니다.
-
-### 대상 사용자
-
-거주지와 다른 지역으로 면접을 보러 가는 구직자.
-
-## 2. 사용자 흐름
-
-사용자가 개입하는 곳은 ① 정보 확인, ② 동선 선택, ③ 결제, ④ 예매 완료 표시의 네 곳입니다.
-
-| # | 단계 | 처리 주체 | 결과 |
-| --- | --- | --- | --- |
-| 1 | 초기 설정 | 사용자 | Gmail·Google Calendar 연결, 출발지 주소·예산 입력 |
-| 2 | 메일 감지 | 에이전트 | 면접 확정 메일 판별(§4.1). 판단 불가면 사용자에게 질문 |
-| 3 | 정보 추출 | 에이전트 | `Interview` 초안 생성(§4.2) |
-| 4 | 사용자 확인 | 사용자 | 원문 인용과 함께 추출 결과 확인·수정 |
-| 5 | 캘린더 등록 | 에이전트 | 면접 일정 생성 |
-| 6 | 동선 제안 | 에이전트 | 2~3개 안, 안마다 충돌 여부·비용 표시(§4.3, §4.4) |
-| 7 | 동선 선택 | 사용자 | 안 선택, 또는 자연어로 조건 제시 → 재탐색(§4.5) |
-| 8 | 예약 연결 | 에이전트 | 교통편 시간표·요금, 숙소 후보 지역, 예약·검색 링크 |
-| 9 | 결제 | 사용자 | 각 예약 서비스에서 직접 |
-| 10 | 예매 확정 | 사용자 → 에이전트 | "예매 완료" 표시 → 교통편 일정 확정(§4.7) |
-| 11 | 숙소 예약 확인 | 사용자 → 에이전트 | 숙소 정보 입력 → 체크인 날짜 검토(§4.7) |
-
-카카오톡·문자로 받았거나 이미지·첨부 파일로 온 안내는 사용자가 내용을 붙여넣으면 위 흐름의 3번(정보 추출)부터 진행합니다. MVP는 텍스트 붙여넣기만 지원합니다(스크린샷 인식은 2단계).
-
-## 3. 시스템 구성
-
-```
-[Gmail API] ──▶ MailWatcher ──▶ MailClassifier(LLM) ──▶ InterviewStore
-                                                          │
-[사용자 붙여넣기] ─────────────▶ InfoExtractor(LLM) ───────┘
-                                                          │
-                                                          ▼
-[Google Calendar API] ◀──▶ CalendarService ◀── RoutePlanner ──▶ RouteProvider ──▶ [ODsay API]
-                                                  │                  │
-                                                  │             ResponseCache(SQLite)
-                                                  ▼
-                                    LodgingRecommender ──▶ [카카오 로컬 API]
-                                                  │
-                                            PriceProvider(더미 가격표)
-                                                  │
-                                                  ▼
-                                          BookingTracker
-```
-
-| 모듈 | 책임 |
-| --- | --- |
-| `MailWatcher` | 몇 분 간격으로 새 메일만 조회, 키워드 필터, 인증 만료 감지 |
-| `MailClassifier` / `InfoExtractor` | 한 번의 LLM 호출로 분류 + 정보 추출 |
-| `CalendarService` | 일정 조회(충돌 검사), 에이전트 일정 생성·수정·삭제 |
-| `RoutePlanner` | 동선 안 생성, 여유 시간 역산, 충돌 판정, 자연어 제약 반영 |
-| `RouteProvider` | ODsay 호출 래퍼. 교체 가능한 인터페이스 |
-| `ResponseCache` | 외부 API 응답 캐시(§6) |
-| `LodgingRecommender` | 숙소 후보 지역 선정과 예산 판정 |
-| `PriceProvider` | "지역·유형·날짜 → 가격 범위" 단일 창구. MVP는 더미 가격표 |
-| `BookingTracker` | 교통편·숙소 예매 상태 관리 |
-
-**[미정]** 구현 언어·프레임워크, UI 형태(웹/CLI/챗), LLM 모델, 배포 형태(로컬 실행 vs 서버).
-
-## 4. 기능 명세
-
-### 4.1 면접 메일 감지
-
-1. **새 메일 조회**: 마지막 확인 이후 도착한 메일만 가져옵니다. 주기는 몇 분 간격입니다. **[미정]** 정확한 주기(가정: 5분).
-2. **키워드 필터**: 제목 또는 본문에 `면접`, `인터뷰`, `interview`, `전형` 등이 들어간 메일을 후보로 남깁니다. 놓치는 쪽이 더 위험하므로 조건은 느슨하게 둡니다. Gmail 검색 쿼리로 구현합니다.
-3. **LLM 분류 + 추출**: 후보 메일의 제목·발신자·본문 전체를 넘겨 아래 중 하나로 분류합니다. `CONFIRMED`이면 같은 호출에서 §4.2의 정보를 함께 추출합니다.
-
-   | 분류 | 처리 |
-   | --- | --- |
-   | `CONFIRMED` (면접 확정) | 정보 추출 → 사용자 확인 대기 |
-   | `RESCHEDULE_REQUEST` (일정 조율 요청) | 사용자에게 알림만(회신 초안은 2단계) |
-   | `RESULT_OR_OTHER` (불합격·기타 결과) | 무시 |
-   | `AD_NEWSLETTER` (광고·뉴스레터) | 무시 |
-   | `UNCERTAIN` (판단 불가) | 버리지 않고 "면접 안내인가요?"라고 사용자에게 질문 |
-
-4. **중복 처리 [가정]**: 이미 처리한 메일 ID는 다시 분류하지 않습니다.
-5. **인증 만료**: Gmail 테스트 모드는 인증이 7일마다 만료됩니다. 토큰 갱신이 실패하면 연결 상태를 `DISCONNECTED`로 표시하고 재인증을 요청합니다. 끊긴 동안에는 감지가 멈춘다는 사실을 화면에 표시합니다.
-6. 이미지·첨부로만 안내가 온 메일은 처리하지 못합니다. 이 경우 사용자가 내용을 직접 붙여넣습니다.
-
-**수용 기준**
-- 키워드가 들어간 확정 메일이 오면 다음 조회 주기 안에 사용자 확인 화면에 나타난다.
-- `UNCERTAIN` 메일은 조용히 버려지지 않고 반드시 질문으로 노출된다.
-- 인증 만료가 발생하면 다음 조회 주기 안에 끊김 상태가 표시된다.
-
-### 4.2 면접 정보 추출과 확인
-
-추출 필드(`Interview`):
-
-| 필드 | 필수 | 비고 |
+| 항목 | 결정 | 반영 위치 |
 | --- | --- | --- |
-| `company` | ○ | **[가정]** 일정 제목용 |
-| `start_at` | ○ | 날짜 + 시각, Asia/Seoul |
-| `end_at` | | 없으면 **[가정]** 시작 + 1시간 |
-| `location_name` / `address` | ○ | 주소를 좌표로 변환 |
-| `dress_code` | | 복장 |
-| `items_to_bring` | | 준비물 목록 |
-| `notes` | | 주의사항 |
-| `source_quotes` | ○ | 필드별 원문 인용 |
+| 외부 API 3종 | ODsay, Google API(Gmail·Calendar), 카카오 로컬 API | §1.1, §4.3 |
+| LLM | OpenAI API. 개발·테스트는 SSAFY GMS(OpenAI 호환 엔드포인트) | §8.2 |
+| 도착 여유 시간 기본값 | 45분 | §5.2 |
+| 환승 여유 시간 | 10분 | §5.2 |
+| 예산 기준 | **왕복**. 귀가편 교통비를 계산에 넣음 | §5.2, §6.3 |
+| `plan` 노드 | LLM이 작업 목록을 만들고, 코드가 검증 | §5.1, §5.4 |
+| 교통편 예매 시점 | 면접 최소 7일 전. "교통편 예매하기" 일정을 면접 7일 전에 등록 | §4.4 L2, §6.3 |
+| 면접 변경 안내 | 새로 만들지 않고 **기존 `Interview`를 갱신** | §2.2, §2.6, §6.3 |
+| 예약 링크의 날짜·구간 조건 | 확인 필요(1일차 기획 검증 항목) | §10, §12 |
 
-- 필드마다 원문 인용을 함께 보여주고, 사용자가 확인하거나 고친 뒤에만 캘린더에 등록합니다. 시간·장소를 잘못 추출하면 면접 불참으로 이어질 수 있기 때문입니다.
-- 필수 필드가 비어 있으면 확인 화면에서 입력을 요구합니다.
+### 0.2 v1 대비 바뀐 점
 
-**수용 기준**
-- 사용자 확인 없이는 면접 일정이 캘린더에 생성되지 않는다.
-- 확인 화면의 모든 필드 옆에 원문 인용이 있다(원문에 없는 필드는 "원문에 없음").
-
-### 4.3 동선 생성
-
-시간만 다른 안이 아니라 성격이 다른 2~3개 안을 만듭니다.
-
-| 안 | 내용 | 적합한 경우 |
-| --- | --- | --- |
-| 당일 이동 | 면접 당일 KTX·SRT로 이동 | 오후 면접, 숙박비를 아끼고 싶을 때 |
-| 전날 이동 + 숙박 | 전날 도착해 면접장 근처에서 숙박 | 오전 면접, 장거리, 지각 위험을 없애고 싶을 때 |
-| 저가형 | 고속·시외버스 중심 | 예산이 빠듯할 때 |
-
-- **구간 구성**: 출발지 → 출발 터미널(도시 내) + 터미널 간(도시 간) + 도착 터미널 → 면접장(또는 숙소, 도시 내). ODsay의 도시 간 결과는 터미널 사이 구간만 반환하므로 시내 구간을 따로 호출해 이어 붙입니다.
-- **여유 시간 규칙**: 면접 시작 30~60분 전 도착을 기준으로 역산합니다. **[미정]** 기본값과 사용자 조정 가능 여부(가정: 기본 45분, 30~60분 범위에서 설정).
-- **매진 대비**: 잔여석은 조회할 수 없으므로, 캐시된 시간표에서 추천 편의 앞뒤 시간대 대안을 함께 보여줍니다. **[가정]** 앞뒤 각 1편.
-- **비용 표시**: 안마다 교통비 + 예상 숙박비 합계를 예산과 비교해 보여줍니다. 예산을 넘는 안은 숨기지 않고 초과로 표시합니다 **[가정]**.
-- 운행 정보가 없는 구간(예: 해당 구간에 버스 없음)이면 그 안은 만들지 않고 이유를 표시합니다 **[가정]**.
-
-### 4.4 기존 일정 충돌 확인
-
-- **충돌 구간**: 면접 시간이 아니라 출발부터 면접 종료(전날 이동 안은 전날 출발부터)까지의 전체 구간입니다. 안마다 구간이 다르므로 동선 생성과 함께 검사합니다.
-- **조회 범위**: 면접 전날 0시 ~ 당일 24시의 기존 일정.
-- **판정**: 시간이 지정된 일정과 구간이 겹치면 충돌입니다. 종일 일정은 판정에서 빼고 "참고"로 표시합니다(시험·출장 등).
-- **추천**: 안마다 겹치는 일정을 표시하고, 겹치지 않는 안을 우선 추천합니다.
-- 에이전트가 만든 일정(`Booking` 알림 등)은 충돌 검사에서 제외합니다 **[가정]**.
-
-**수용 기준**
-- 이동 구간과 겹치는 시간 지정 일정이 있으면 해당 안에 일정 제목과 시각이 표시된다.
-- 종일 일정은 충돌로 판정되지 않고 참고로만 표시된다.
-- 어떤 경우에도 사용자의 기존 일정이 바뀌지 않는다.
-
-### 4.5 자연어 동선 조정
-
-- 사용자가 "첫차는 무리야", "전날 가긴 싫어"처럼 답하면 LLM이 이를 제약으로 바꿔 다시 탐색합니다.
-- **제약 스키마 [가정]**:
-
-  ```json
-  {
-    "earliest_departure": "07:30",
-    "latest_arrival": null,
-    "allowed_modes": ["train", "bus"],
-    "allow_overnight": false,
-    "max_total_cost": null,
-    "max_transfers": null
-  }
-  ```
-
-- 출발 시각처럼 시간표 안에서 해결되는 조건은 캐시된 시간표에서 다른 편을 골라 반영하고 API를 다시 부르지 않습니다. 출발·도착 터미널이 바뀌어 시내 구간이 달라질 때만 새로 호출합니다.
-- 제약을 만족하는 안이 없으면 어떤 제약 때문인지 알려줍니다 **[가정]**.
-- 해석한 제약을 사용자에게 보여줍니다 **[가정]** (예: "07:30 이후 출발, 숙박 없음으로 다시 찾았습니다").
-
-### 4.6 숙소 위치 추천
-
-숙소를 예약하지 않고 "어느 지역에 묵을지"를 추천합니다.
-
-1. **후보 지역**: ① 면접장 도보권, ② 도착역·터미널 인근, ③ 면접장까지 환승 없이 가는 노선 위의 숙박 밀집 지역.
-2. **밀집 지역 탐색**: 카카오 로컬 API 숙박 카테고리 검색으로 숙소 분포를 확인합니다(가격 없음).
-3. **소요 시간**: 각 후보에서 면접장까지 대중교통 소요 시간을 구합니다.
-4. **예산 판정**: `PriceProvider`에서 지역·유형별 가격 범위를 받아 예산에 들어오는 유형만 남깁니다.
-5. **실가격 확인 링크**: 지역·날짜·가격 상한이 걸린 숙박 앱 검색 링크를 붙입니다(링크 형식은 [11](#11-미정-사항) 확인 후 확정).
-
-**더미 가격표 (`PriceProvider`)**
-- 인터페이스: `get_price_range(region, lodging_type, date) -> {min, max} | None`
-- 주요 도시 몇 곳은 숙박 앱에서 확인한 대략적인 범위를 넣고, 평일·주말 차이는 배율로 반영합니다.
-- 가격표에 없는 지역은 `None`을 돌려줍니다. 전국 평균으로 대체하지 않고 "이 지역은 가격 정보가 없습니다"와 검색 링크만 보여줍니다.
-- 화면에는 "예상 가격(참고용)"이라고 표시합니다.
-- **[미정]** 수록 도시 목록, 숙소 유형 구분(예: 모텔/비즈니스호텔/호텔/게스트하우스).
-
-### 4.7 예매 추적
-
-**교통편**
-
-```
-(동선 선택) ──▶ NOT_BOOKED ──"예매 완료"──▶ BOOKED
-                  │                              │
-         캘린더: "교통편 예매하기"         캘린더: 교통편 일정
-         (알림 포함)                      ("교통편 예매하기" 삭제)
-```
-
-- 동선을 고르면 캘린더에 "교통편 예매하기" 일정을 알림과 함께 등록합니다. 별도 알림 기능 없이 캘린더 알림을 씁니다. **[미정]** 이 일정을 언제로 잡고 알림을 언제 울릴지.
-- "예매 완료"를 누르면 예매 일정을 지우고 교통편 일정을 추가합니다.
-- 추천과 다른 편을 예매했다면 출발·도착 시각을 직접 고칠 수 있습니다. 고친 시각이 여유 시간 규칙(§4.3)을 지키는지 다시 검사하고, 어기면 경고합니다.
-- 승차권은 앱에서만 발급되어 예매 여부를 자동으로 알 수 없으므로 사용자 확정에 의존합니다.
-
-**숙소** (숙박이 포함된 안을 골랐을 때만)
-
-```
-NOT_BOOKED ──숙소 정보 입력──▶ ENTERED ──검토 통과──▶ VERIFIED
-                                   └──검토 실패──▶ 경고 표시(재입력 가능)
-```
-
-- 입력 항목: 숙소명, 체크인 날짜, 주소.
-- 체크인 날짜가 면접 전날인지 검토하고, 통과하면 캘린더에 추가합니다.
-
-**수용 기준**
-- 동선을 선택하면 "교통편 예매하기" 일정이 알림과 함께 생성된다.
-- "예매 완료" 후에는 예매 일정이 없어지고 교통편 일정만 남는다.
-- 수정한 도착 시각이 여유 시간 규칙을 어기면 경고가 표시된다.
-- 체크인 날짜가 면접 전날이 아니면 경고가 표시된다.
-
-## 5. 데이터 모델 [가정]
-
-```
-UserSettings   id, home_address, home_lat, home_lng, budget_krw,
-               arrival_buffer_min, gmail_status(CONNECTED|DISCONNECTED),
-               last_mail_checked_at
-
-MailRecord     message_id(PK), received_at, classification, processed_at
-
-Interview      id, source(MAIL|PASTE), message_id?, company, start_at, end_at,
-               location_name, address, lat, lng, dress_code, items_to_bring[],
-               notes, source_quotes{field: quote},
-               status(DRAFT|CONFIRMED|CANCELLED), calendar_event_id?
-
-RoutePlan      id, interview_id, kind(SAME_DAY|OVERNIGHT|BUDGET),
-               legs[], depart_at, arrive_at, transport_cost_krw,
-               lodging_cost_range?, total_cost_range, over_budget(bool),
-               conflicts[], all_day_notes[], alternatives[], selected(bool)
-
-Leg            mode(walk|subway|bus|train|express_bus|intercity_bus),
-               from, to, depart_at, arrive_at, fare_krw, service_no?
-
-Booking        id, route_plan_id, type(TRANSPORT|LODGING),
-               status(NOT_BOOKED|BOOKED|ENTERED|VERIFIED),
-               reminder_event_id?, event_id?, actual_depart_at?, actual_arrive_at?,
-               lodging_name?, check_in_date?, lodging_address?
-
-CacheEntry     key(PK), api, response_json, created_at, expires_at
-```
-
-시각은 모두 Asia/Seoul 기준으로 저장합니다.
-
-## 6. 외부 연동
-
-| 서비스 | 용도 | 호출 시점 | 제약 |
+| 항목 | v1 | v2 | 이유 |
 | --- | --- | --- | --- |
-| Gmail API (OAuth) | 메일 조회 | 조회 주기마다 | 테스트 모드: 사용자 100명, 인증 7일마다 만료. 공개 서비스는 구글 보안 심사 필요 |
-| Google Calendar API | 일정 조회·생성 | 충돌 검사, 일정 등록 | 기존 일정 수정 금지 |
-| ODsay 길찾기(도시 간) | 도시 간 후보 수단 | 면접 계획마다 1회 | 터미널 사이 구간만 반환 |
-| ODsay 길찾기(도시 내) | 시내 구간 | 안마다 2회 | |
-| ODsay 열차/KTX 운행정보 | 열차 번호, 시각, 평일·주말 요금 | 역 쌍마다 1회 | |
-| ODsay 고속/시외버스 운행정보 | 시간표, 일반·우등 요금 | 터미널 쌍마다 1회 | |
-| 카카오 로컬 API | 숙박 카테고리 검색 | 숙박 안 생성 시 | 반경·결과 수 제한 확인 필요 |
-| LLM | 메일 분류·추출, 자연어 제약 변환 | 후보 메일마다, 조정 발화마다 | 모델 미정 |
+| 진입 방식 | Gmail 주기 조회가 기본, 붙여넣기는 보조 | 대화 화면 붙여넣기와 **대화로 요청하는 Gmail 검색 Tool** | 대화 요청 중심 구조로 설계. 백그라운드 폴링은 Agent 실행 흐름 밖에 있음 |
+| UI | 미정 | FastAPI 백엔드 + 웹 프론트엔드(대화 화면, 계획 관리 화면) | FR-17, FR-18 |
+| 실행 구조 | 모듈 파이프라인 | LangGraph 메인 Agent(분석 → 계획 → 실행 → 판단 → 응답) + 로깅 서브 Agent | FR-05~FR-13, 노드 구성을 그래프로 드러내기 위함 |
+| 캘린더 | 필수 기능 | 확장 FR-23. 로컬 저장소 구현체 먼저, Google Calendar로 교체 | 캘린더 연동은 핵심 흐름이 완성된 뒤 붙이는 확장 기능으로 둠 |
+| 숙박비 | 더미 가격표로 추정 | **예산에서 역산한 숙박비 상한**을 제시. 더미 가격표 삭제 | FR-08: 외부 API로 확인할 수 없는 값은 임의로 정하지 않음 |
+| 면접 종료 시각 | 없으면 시작 + 1시간으로 가정 | 없으면 "종료 미확인"으로 두고, 면접 이후 구간은 판정하지 않음 | FR-08 |
+| 예산 | 기준 미정(편도 계산) | 왕복 | v2.1 결정 |
+| 변경 안내 | 2단계 | 기존 `Interview` 갱신 + 연결 계획 재검토 표시 | v2.1 결정 |
+| 저장 결과물 | `RoutePlan`·`Booking` 내부 데이터 | 사용자가 저장·조회·수정·삭제하는 **이동 계획** | FR-15, FR-16 |
+| 실행 로그 | 없음 | 세션 단위 실행 로그 저장·조회·삭제(수정 불가) | FR-12~FR-14 |
+| 재계획 | 자연어 조정 시에만 재탐색 | 제약을 충족하는 안이 없으면 자동 재계획, 상한 3회 | FR-09, NFR-04 |
 
-### ODsay 요금과 캐시
+---
 
-- 요금: 모든 API 단가 동일. Basic 무료 하루 30건, Flex 건당 25원(VAT 별도) 후불. 개발 기간에는 Flex를 씁니다.
-- 캐시 없이 동선 3안을 만들면 면접 계획 1건에 약 9건을 호출합니다.
-- **캐시 키**: API 이름 + 요청 파라미터. 좌표는 소수점 넷째 자리(약 10m)로 반올림합니다.
-- **유효 기간**: 운행정보·길찾기 모두 24시간.
-- **재사용**: 자연어 조정과 시각 직접 수정은 캐시된 시간표 안에서 처리하고, 시내 구간이 바뀔 때만 새로 호출합니다.
-- **저장소**: 로컬 SQLite.
-- **시연 데이터**: 시연 시나리오의 응답은 미리 저장해 두고 시연 중에는 API를 호출하지 않습니다(캐시 만료 무시 모드 [가정]).
-- **예상 비용**: 캐시 적용 + 개발 경로 고정 시 이번 주 개발 전체 약 200건, 약 5,500원(VAT 포함).
+## 1. 도메인 확정
 
-## 7. 예약 링크
+**도메인**: 다른 지역으로 면접을 보러 가는 구직자의 이동·숙박 계획.
 
-공식 예매 API가 없으므로 시간표·요금을 보여주고 예매 페이지로 연결합니다.
+### 1.1 외부 API **[결정]**
 
-- 교통: 코레일, SRT, 고속버스(시외버스 포함) 예매 페이지.
-- 숙소: 숙박 앱 검색 페이지.
-- 날짜·구간 조건을 링크에 담을 수 있는지는 확인 전입니다. 담을 수 없으면 기본 예매 페이지로 연결하고 조건을 화면에 함께 보여줍니다 **[가정]**.
+| # | 제공사 | API | 주는 정보 | 맡는 Tool | 이용 조건 |
+| --- | --- | --- | --- | --- | --- |
+| A1 | ODsay | 대중교통 길찾기(도시 간·도시 내), 열차·KTX / 고속·시외버스 운행정보 | 도시 간 수단·터미널 쌍, 시내 경로·소요 시간, 편명·시각·요금 | `search_intercity_routes`, `get_timetable`, `search_city_route` | Basic 무료 하루 30건, Flex 건당 25원(VAT 별도) 후불. 모든 API 단가 동일 |
+| A2 | Google | Gmail API | 면접 안내 메일 검색·본문 | `search_interview_mails` | OAuth. Testing 모드: 테스트 사용자만, refresh token 7일 만료. `gmail.readonly`는 restricted scope(공개 서비스는 검증·보안 평가 필요) |
+| A2 | Google | Calendar API (확장 FR-23) | 기존 일정 조회, 계획 일정 등록 | `list_schedule`, `register_plan_to_calendar` | `calendar.events`는 sensitive scope. 기존 일정 수정 금지(서비스 정책) |
+| A3 | 카카오 | 카카오 로컬 API | 주소·장소 → 좌표, 숙박 카테고리 장소 목록 | `geocode_place`, `search_lodging_area` | 반경·결과 수 제한 확인 필요 |
 
-## 8. 개인정보와 보안
+- 3종을 제공사 기준으로 세면 ODsay·Google·카카오, 주는 정보 기준으로 세면 교통·메일(일정)·장소입니다. 어느 기준으로 세도 3종이 됩니다.
+- Gmail이 필수 외부 API가 되었으므로 1일차에 OAuth 설정과 실제 호출을 확인합니다(§10).
 
-- 키워드 필터를 통과한 후보 메일만 본문을 읽고 LLM에 넘깁니다.
-- 저장은 최소화합니다. **[가정]** 메일 본문 전체는 저장하지 않고 `source_quotes`만 저장합니다.
-- OAuth 토큰, API 키는 코드·저장소에 넣지 않고 환경 변수나 OS 자격 증명 저장소에 둡니다 **[가정]**.
-- 집 주소는 로컬에만 저장합니다 **[가정]**.
+### 1.2 Tool 결과를 제약과 비교해야 답할 수 있는 요청
 
-## 9. 오류와 리스크 대응
+| # | 요청 | 비교하는 것 | LLM만으로 답하면 틀리는 점 (2.7) |
+| --- | --- | --- | --- |
+| R1 | "다음 주 화요일 오전 10시 서울 강남 면접인데 대구에서 어떻게 가?" | 열차 도착 + 시내 이동 ≤ 면접 시작 − 45분 | 실제 편명·시각·요금을 지어냄 |
+| R2 | "첫차는 무리야, 7시 반 이후에 출발하고 싶어" | 출발 시각 제약 vs 시간표 | 시간표에 없는 편을 추천함 |
+| R3 | "왕복 교통비랑 숙박 합쳐서 15만 원 안에서 전날 가고 싶어" | 왕복 교통비 + 숙박비 상한 ≤ 예산 | 요금·숙박비를 근거 없이 추정함 |
+| R4 | "메일함에 온 면접 안내로 계획 짜줘" | 메일에서 추출한 일시·장소 → R1과 같은 비교 | 메일 내용을 모름 |
+| R5 | "그날 오후 3시에 다른 일정 있는데 괜찮아?" (확장 FR-23) | 이동 구간 vs 기존 일정 | 사용자 일정을 모름 |
 
-| 리스크 | 대응 |
+### 1.3 저장할 결과물
+
+**이동 계획(`TravelPlan`)**: 면접 정보 + 선택한 동선(가는 편·귀가편) + 왕복 비용 + 숙소 후보 지역 + 예매 상태. 사용자가 저장·조회·수정·삭제합니다(§6.3).
+
+### 1.4 면책 안내
+
+건강·금융처럼 전문가 조언이 필요한 도메인이 아니므로 별도 면책 문구는 두지 않습니다. 대신 화면에 다음을 표시합니다.
+- "잔여석과 실제 숙박 요금은 확인하지 못했습니다. 예매 페이지에서 확인하세요."
+- 요금은 조회 시점 운행정보 기준이며 바뀔 수 있다는 안내
+
+---
+
+## 2. 서비스 시나리오
+
+### 2.1 조건 분류
+
+| 분류 | 항목 | 출처 |
+| --- | --- | --- |
+| 기준 조건 | 면접 날짜·시각, 면접 장소, 출발지(= 귀가지) | 면접 안내 원문, 사용자 설정 |
+| 선호 조건 | 이동 수단(열차/버스), 숙박 여부, 숙소 유형 | 대화 |
+| 제약 조건 | 도착 여유 시간(기본 45분), 가장 이른 출발 시각, **왕복 예산 상한**, 최대 환승, 기존 일정(확장) | 사용자 설정, 대화, 캘린더 |
+
+### 2.2 의도 분류
+
+| 의도 | 예 | 부르는 Tool |
+| --- | --- | --- |
+| `PARSE_NOTICE` 면접 안내 분석 | 안내 메일·문자 붙여넣기 | 없음(LLM 추출) → `geocode_place` |
+| `FETCH_MAIL` 메일 확인 | "면접 메일 왔는지 봐줘" | `search_interview_mails` → (분석) → `geocode_place` |
+| `PLAN_ROUTE` 동선 계획 수립 | "어떻게 가?" | `geocode_place` → `search_intercity_routes` → `get_timetable`(가는 편·귀가편) → `search_city_route` (+ `search_lodging_area`) |
+| `ADJUST` 조건 변경 | "전날 가긴 싫어" | 캐시된 결과 재사용, 시내 구간이 바뀔 때만 `search_city_route` |
+| `FACT_QUERY` 사실 조회 | "KTX 대구→서울 몇 시간 걸려?", "이 회사 뭐 하는 곳이야?"(확장 RAG) | `get_timetable` 또는 `search_company_docs` |
+| `SMALL_TALK` 그 밖의 대화 | 인사, 사용법 | 없음(계획 단계 건너뜀) |
+
+`PARSE_NOTICE`·`FETCH_MAIL`의 분석 결과는 다음 중 하나로 분류합니다.
+
+| 분류 | 처리 |
 | --- | --- |
-| 면접 정보 추출 오류 | 원문 인용과 함께 사용자 확인 후에만 등록(§4.2) |
-| 개인정보 노출 | 면접 관련 메일만 조회, 저장 최소화(§8) |
-| 추천 편 매진 | 앞뒤 시간대 대안 제시, 조기 예매 안내 |
-| 외부 API 한도·정책 변경 | `RouteProvider` 교체 가능 구조, 응답 캐시 |
-| 가격 추정 오차 | 범위로 표시, 추정치 명시, 실가격 링크 |
-| 면접 메일 미감지 | 느슨한 키워드, 판단 불가 질문, 붙여넣기 경로, 인증 만료 표시와 재인증 요청 |
-| 예매 누락 | 예매 상태 표시, 캘린더 예매 알림 |
-| 추천과 다른 편 예매 | 시각 직접 수정 + 재검사 |
-| ODsay 한도·비용 초과 | 캐시, 개발 경로 고정, Flex, 시연 응답 사전 저장 |
+| `CONFIRMED` 면접 확정 | 새 `Interview` 초안 → 사용자 확인 |
+| `CHANGE_NOTICE` 면접 변경 안내 **[결정]** | 기존 `Interview`를 찾아 갱신(§2.6) |
+| `RESCHEDULE_REQUEST` 일정 조율 요청 | 사용자에게 알림만(회신 초안은 2단계) |
+| `RESULT_OR_OTHER`, `AD_NEWSLETTER` | 무시 |
+| `UNCERTAIN` 판단 불가 | "면접 안내인가요?" 질문 |
 
-## 10. 범위 밖 (2단계)
+계획 저장, 예매 완료 표시, 숙소 정보 입력은 사용자가 이미 정한 값을 다루므로 **의도·Tool로 두지 않고 화면 버튼 → 백엔드 API**로 처리합니다(§3 원칙).
 
-- 입력: 네이버 메일(IMAP), 스크린샷 인식, 이미지·첨부 안내 처리
-- 일정: 출발 알림, 준비물 리마인더, 기존 일정 분류(옮길 수 없음/조정 가능), 일정 이동 제안, 일정 조율 메일 초안, 변경·취소 메일 재계획
-- 동선: 실시간 지연·매진 반영
-- 교통: 한 줄 입력·승차권 스크린샷으로 예매 내역 검증
-- 숙소: 숙박 제휴 API 실가격 조회, 숙소 예약 확인 메일 감지·자동 추출
-- 예산: 지출 기록
+### 2.3 되묻는 요청
 
-## 11. 미정 사항
+Tool을 부르기 전에 되묻습니다.
+- 면접 시각이 없음 → 도착 기준 시각을 계산할 수 없음
+- 면접 장소가 없거나 `geocode_place`가 `AMBIGUOUS` → 어느 곳인지 질문
+- 출발지가 설정되지 않음
+- 안내 원문이 면접 안내인지 판단 불가(`UNCERTAIN`)
+- `CHANGE_NOTICE`인데 갱신할 기존 면접을 하나로 특정할 수 없음 → 어느 면접인지 질문
 
-**착수 전 확인 (기획서에서 이어짐)**
-- [ ] ODsay로 대구→서울을 실제 호출해 도시 간 길찾기 응답 구조와 열차 운행정보의 시각·요금 필드 확인
-- [ ] ODsay Flex 신청 절차(카드 인증)와 사용 가능해지기까지 걸리는 시간
-- [x] Gmail 읽기 권한의 테스트 모드 사용자 수 제한과 심사 요건
+### 2.4 재계획이 일어나는 요청
+
+"오전 9시 서울 면접, 당일 이동만, 7시 반 이후 출발" → 대구발 07:30 이후 열차로는 08:15(= 09:00 − 45분)까지 도착 불가 → 재계획(§5.4).
+
+### 2.5 같은 날짜에 시간이 겹치는 계획
+
+같은 날 두 회사 면접처럼 이동 구간(가는 편 출발 ~ 귀가편 도착, 귀가편이 없으면 면접 시작 또는 종료까지)이 겹치는 계획이 이미 있으면 **저장은 하고** 겹치는 계획 목록을 저장 결과와 함께 돌려줍니다(FR-15).
+
+### 2.6 면접 변경 안내 처리 **[결정]**
+
+1. **기존 면접 찾기**: 아래 순서로 찾습니다.
+   1. 메일이면 Gmail `thread_id`가 같은 `Interview`
+   2. 회사명이 같고 면접 일시가 아직 지나지 않은 `Interview` **[가정]**
+   - 후보가 0개면 `CONFIRMED`처럼 새로 만들지 묻고, 2개 이상이면 어느 면접인지 묻습니다.
+2. **변경 내용 확인**: 바뀐 필드만 "이전 값 → 새 값 + 원문 인용"으로 보여주고, 사용자가 확인한 뒤 갱신합니다(v1 §4.2와 같은 원칙).
+3. **연결된 계획 처리**:
+   - 일시·장소가 바뀌었으면 연결된 `TravelPlan`에 `needs_review = true`를 표시하고, 동선 재계획을 제안합니다.
+   - 예매 완료 상태였으면 "기존 승차권 변경·취소가 필요합니다"라고 경고합니다. 승차권 변경은 사용자가 예매 서비스에서 직접 합니다.
+   - 에이전트가 만든 캘린더 일정이 있으면 새 일시로 고칩니다(확장 FR-23).
+4. 갱신 이력은 `Interview.change_history`에 남깁니다.
+
+---
+
+## 3. 기능 분류: Tool / Agent / 실행 흐름 / 백엔드
+
+다음 원칙에 따라 나눕니다.
+- **Tool**: 외부 API나 서버 기능을 감싸고, **Agent가 언제 부를지 판단**해야 하는 것
+- **Agent**: LLM 판단이 들어가거나 실행 흐름을 바꾸는 단계
+- **실행 흐름(비-Tool)**: 모델 판단이 필요 없는 계산. 메인 Agent의 노드가 코드로 직접 수행
+- **백엔드 API**: 사용자가 이미 정한 값을 다루는 작업
+
+| v1 기능 | 세부 기능 | 분류 | 담당 | 요구사항 |
+| --- | --- | --- | --- | --- |
+| §4.1 메일 감지 | 면접 메일 검색 | **Tool (외부 API)** | `search_interview_mails` | FR-01 |
+| | 면접 안내 분류(확정/변경/조율/기타) | **Agent** | 분석 노드(LLM) | FR-05, FR-12 |
+| | 변경 안내 → 기존 면접 매칭 | 실행 흐름 | 분석 노드 후처리(코드) | FR-10 |
+| | 주기 조회·인증 만료 감지 | 범위 밖 **[변경]** | — | — |
+| §4.2 정보 추출 | 필드 추출 + 원문 인용 | **Agent** | 분석 노드(LLM 구조화 출력) | FR-05 |
+| | 장소 → 좌표 | **Tool (외부 API)** | `geocode_place` | FR-04 |
+| | 사용자 확인·수정 | 백엔드 API + 화면 | `PATCH /interviews/{id}` | FR-16 |
+| §4.3 동선 생성 | 도시 간 후보 수단 조회 | **Tool (외부 API)** | `search_intercity_routes` | FR-02 |
+| | 편명·시각·요금 조회(가는 편·귀가편) | **Tool (외부 API)** | `get_timetable` | FR-03 |
+| | 시내 구간 조회 | **Tool (외부 API)** | `search_city_route` | FR-04 |
+| | Tool 호출 순서와 2~3개 안 구성(당일/전날/저가) | **Agent** | 계획 노드(LLM) | FR-06 |
+| | 여유 시간 역산, 귀가편 선택, 앞뒤 대안 편 선택 | 실행 흐름 | 판단 노드(코드) | FR-08 |
+| | 왕복 비용 합계·예산 비교 | 실행 흐름 | 판단 노드(코드) | FR-08 |
+| §4.4 충돌 확인 | 기존 일정 조회 | **Tool (외부 API, 확장)** | `list_schedule` | FR-23 |
+| | 이동 구간과 겹침 판정 | 실행 흐름 | 판단 노드(코드) | FR-08, FR-23 |
+| §4.5 자연어 조정 | 발화 → 제약 JSON | **Agent** | 분석 노드(LLM) | FR-05, FR-10 |
+| | 바뀐 제약만 갱신 | **Agent** | 메모리(그래프 상태) | FR-10 |
+| | 제약 불충족 시 재탐색 | **Agent** | 판단 노드 → 계획 노드(LLM) | FR-09 |
+| §4.6 숙소 추천 | 숙박 밀집 지역 조회 | **Tool (외부 API)** | `search_lodging_area` | FR-04 |
+| | 숙박비 상한 역산 | 실행 흐름 **[변경]** | 판단 노드(코드) | FR-08 |
+| | 숙박 앱 검색 링크 생성 | 실행 흐름 | 응답 노드(템플릿) | FR-11 |
+| §4.7 예매 추적 | 예매 완료 표시(가는 편·귀가편), 시각 직접 수정 | 백엔드 API + 화면 | `PATCH /plans/{id}` | FR-16 |
+| | 수정 시각의 여유 시간 재검사 | 백엔드(판단 함수 재사용) | `PATCH /plans/{id}` 응답의 경고 | FR-16 |
+| | 숙소 정보 입력, 체크인 날짜 검토 | 백엔드 API + 화면 | `PATCH /plans/{id}` | FR-16 |
+| | 캘린더에 예매 알림·교통편 일정 등록 | **Tool (외부 API, 확장)** | `register_plan_to_calendar` | FR-23 |
+| §7 예약 링크 | 코레일·SRT·고속버스 링크 | 실행 흐름 | 응답 노드(템플릿) | FR-11 |
+| §6 캐시 | 응답 캐시 | Tool 내부 공통 계층 | `ResponseCache` | FR-09 (재사용) |
+| (신규) | 이벤트 발행 | 실행 흐름 | `EventBus` | FR-12 |
+| (신규) | 실행 로그 수집·저장 | **로깅 서브 Agent (LLM 없음)** | `LoggingAgent` | FR-13 |
+| (신규) | 회사 정보 질문 | **Tool (로컬 서버 API, 확장)** | `search_company_docs` | FR-22 |
+| (신규) | 이상 징후 판정·진단 | **로깅 Agent (확장)** | `AnomalyChecker` | FR-20 |
+
+> Calendar Tool은 F3023의 "로컬 저장소 구현체 → Google Calendar 교체" 요구 때문에 구현체가 두 개입니다. 로컬 구현체일 때는 로컬 서버 API 툴, Google 구현체일 때는 외부 API 툴로 동작하며, 입출력 형식은 같습니다.
+
+---
+
+## 4. Tool 설계 (FR-01~FR-04)
+
+### 4.1 공통 응답 형식
+
+모든 Tool은 예외를 밖으로 던지지 않고 다음 형식으로 답합니다.
+
+```json
+{ "ok": true,  "data": { ... }, "meta": { "cached": true, "basis": "평일 시간표" } }
+{ "ok": false, "error": { "code": "NO_RESULT", "message": "..." } }
+```
+
+- `meta.basis`: 요청한 기준과 실제 조회 기준이 다를 때 밝힙니다(FR-02). 예) 요청은 "11/24(화)", 조회는 "평일 정적 시간표".
+
+### 4.2 실패 코드
+
+| 코드 | 뜻 | 재계획 | Worker LLM 재시도(FR-21) |
+| --- | --- | --- | --- |
+| `INVALID_INPUT` | 필수 인자 누락·형식 오류 | × (되묻기) | × |
+| `MISSING_API_KEY` | 키 없음 | × (설정 안내) | × |
+| `AUTH_FAILED` | 키 오류·OAuth 만료 | × (재연결 안내) | × |
+| `NO_RESULT` | 검색 결과 없음 | ○ | ○ (인자 수정) |
+| `AMBIGUOUS` | 장소 후보가 여러 개 | × (되묻기) | × |
+| `NO_SERVICE` | 해당 구간 운행 없음 | ○ (다른 수단) | × |
+| `NO_FARE` | 시각은 있으나 요금 없음 | — (판단 보류 표시) | × |
+| `RATE_LIMITED` | 호출 한도 초과 | × | × |
+| `UPSTREAM_ERROR` / `TIMEOUT` | 외부 서버 오류 | × (1회 재시도 후 안내) | × |
+| `NO_INDEX` | RAG 색인 없음(확장) | × | × |
+| `NOT_FOUND` | 계획 ID 없음(확장 캘린더) | × | × |
+
+### 4.3 외부 API 툴 (필수)
+
+Agent에 넘기는 `description`은 기능이 아니라 **언제 쓰는지**를 적습니다.
+
+**T1 `search_intercity_routes`** — FR-02 후보 조회 (ODsay)
+- 설명: "출발 도시와 면접 도시가 다를 때, 어떤 도시 간 수단(KTX/SRT/고속버스/시외버스)과 터미널 쌍이 있는지 처음 확인할 때 쓴다."
+- 입력: `origin {lat, lng}`, `destination {lat, lng}`
+- 출력: `candidates[] {mode, from_terminal {id, name, lat, lng}, to_terminal {...}, duration_min, base_fare_krw}`
+- 다음 Tool로: `from_terminal.id`, `to_terminal.id`, `mode` → T2 / 터미널 좌표 → T4
+- 귀가편은 같은 터미널 쌍을 뒤집어 T2에 넘깁니다. T1을 다시 부르지 않습니다.
+
+**T2 `get_timetable`** — FR-03 상세정보 조회 (ODsay)
+- 설명: "도시 간 수단이 정해진 뒤, 가는 편과 귀가편의 실제 출발·도착 시각과 요금을 확인해 여유 시간과 예산을 판단해야 할 때 쓴다."
+- 입력: `mode`, `from_terminal_id`, `to_terminal_id`, `date`(생략 시 **[가정]** 면접 날짜, 그것도 없으면 오늘)
+- 출력: `services[] {service_no, train_or_bus_type, depart_at, arrive_at, fare_krw | null, seat_class}`, `meta.basis`(평일/주말)
+- 요금이 비면 `fare_krw: null`로 두고 그 편은 예산 판단에서 "판단 보류"로 남깁니다(FR-03 — 임의로 채우지 않음).
+
+**T3 `geocode_place`** — FR-04 보조 정보 (카카오 로컬)
+- 설명: "면접 장소·출발지·숙소 주소를 좌표로 바꿔야 할 때 쓴다. 결과가 여러 곳이면 사용자에게 되물어야 한다."
+- 입력: `query`(주소 또는 장소명)
+- 출력: `places[] {name, address, lat, lng, place_url}`. 2곳 이상이고 구분할 수 없으면 `AMBIGUOUS`, 0곳이면 `NO_RESULT`
+
+**T4 `search_city_route`** — FR-04 보조 정보 (ODsay)
+- 설명: "출발지→출발 터미널, 도착 터미널→면접장(또는 숙소), 귀가 때 면접장→터미널, 터미널→집처럼 도시 안 이동 시간이 필요할 때 쓴다."
+- 입력: `from {lat, lng}`, `to {lat, lng}`
+- 출력: `duration_min`, `transfers`, `fare_krw`, `legs[] {mode, name, duration_min}`
+- 귀가 방향도 따로 호출합니다. 가는 방향 결과를 뒤집어 쓰지 않습니다(FR-08).
+
+**T5 `search_lodging_area`** — FR-04 보조 정보 (카카오 로컬)
+- 설명: "전날 이동 + 숙박 안을 만들 때, 면접장이나 도착 터미널 근처에 숙소가 모여 있는지 확인할 때 쓴다."
+- 입력: `center {lat, lng}`, `radius_m`(기본 **[가정]** 1000)
+- 출력: `count`, `samples[] {name, address, place_url}` (가격 없음)
+- 숙소와 가격을 임의로 묶지 않습니다(FR-08과 같은 원칙: 확인할 수 없는 값은 지어내지 않음).
+
+**T6 `search_interview_mails`** — 면접 안내 확보 (Gmail) **[결정: 필수]**
+- 설명: "사용자가 메일함에서 면접 안내를 찾아 달라고 하거나, 붙여넣은 내용 없이 메일 기준으로 계획을 짜 달라고 할 때 쓴다."
+- 입력: `since`(기본 **[가정]** 7일 전), `keywords`(기본 `면접 OR 인터뷰 OR interview OR 전형`)
+- 출력: `mails[] {message_id, thread_id, subject, sender, received_at, body_excerpt}`. 결과가 없으면 `NO_RESULT`
+- 이미 처리한 `message_id`는 결과에 `processed: true`로 표시합니다.
+- OAuth 만료는 `AUTH_FAILED` → 화면에 "Google 다시 연결" 표시.
+
+### 4.4 확장 Tool
+
+**L1 `list_schedule`** — FR-23
+- 입력: `from_at`, `to_at` / 출력: `events[] {title, start_at, end_at, all_day, created_by_agent}`
+- 구현체: `LocalScheduleStore`(SQLite) → `GoogleCalendarStore`. 입출력 형식은 같게 유지
+
+**L2 `register_plan_to_calendar`** — FR-23
+- 입력: `plan_id` **하나만**. 제목·시각은 서버가 `TravelPlan`에서 읽어 모델이 값을 지어내지 못하게 합니다.
+- 동작:
+  - 예매 상태가 `NOT_BOOKED`인 편마다 "교통편 예매하기" 알림 일정을 만듭니다.
+    - 일정 날짜: **면접일 7일 전 [결정]**, 시각 09:00 **[가정]**, 알림은 일정 시각에 울림 **[가정]**
+    - 면접까지 7일이 남지 않았으면 등록 시점 바로 다음 정시로 잡고, "권장 예매 시점(7일 전)이 지났습니다"라고 표시합니다.
+  - `BOOKED`가 되면 교통편 일정(가는 편·귀가편)을 만들고 알림 일정을 지웁니다.
+  - 면접이 변경되면(§2.6) 에이전트가 만든 일정만 새 일시로 고칩니다.
+
+**L3 `search_company_docs`** — FR-22
+- 설명: "면접 볼 회사의 사업·재무처럼 외부 API로 확인할 수 없는 회사 정보를 물을 때 쓴다."
+- DART 공시 기반 기업 분석 Vector DB(Chroma)를 검색합니다. 색인이 없으면 `NO_INDEX`.
+- 출력: `chunks[] {text, source_title, source_url, score}`
+
+### 4.5 Tool로 두지 않는 것
+
+| 작업 | 처리 위치 | 이유 |
+| --- | --- | --- |
+| 여유 시간 역산, 귀가편 선택, 충돌 판정, 예산 판정 | 판단 노드 | 계산식이 정해져 있음 |
+| 변경 안내의 기존 면접 매칭 | 분석 노드 후처리 | `thread_id`·회사명 대조 규칙 |
+| 예약 링크 생성 | 응답 노드 | 템플릿 |
+| 계획 저장·수정·삭제, 예매 상태 변경, 숙소 정보 입력 | 백엔드 API | 사용자가 이미 정한 값 |
+| 응답 캐시 | Tool 내부 | 모든 Tool 공통 |
+
+---
+
+## 5. Agent 실행 흐름 (FR-05~FR-11)
+
+### 5.1 그래프
+
+```
+START → analyze ──(SMALL_TALK / 되묻기)──────────────────────────▶ respond → END
+           │
+           ▼
+         plan ──▶ execute ──▶ judge ──(충족 or 상한 도달)──▶ respond → END
+           ▲                    │
+           └────(불충족, 재계획 < 3)─┘
+```
+
+| 노드 | LLM | 입력(상태) | 출력(상태) | 하는 일 |
+| --- | --- | --- | --- | --- |
+| `analyze` | ○ | 사용자 발화, 메모리 | `intent`, `intent_reason`, `notice_type`, `interview`, `constraints`, `missing[]` | 의도·안내 분류, 정보 추출(원문 인용 포함), 자연어 → 제약 JSON. 뽑지 못한 값은 비워 둠 |
+| `plan` | ○ **[결정]** | `intent`, `interview`, `constraints`, `tool_results` 요약, 직전 `judge` 결과 | `task_list[] {task_id, tool, args, fixed_args, depends_on}`, `plan_reason` | LLM이 Tool 명세를 보고 필요한 Tool과 호출 순서를 정함. 코드가 검증(아래) |
+| `execute` | × | `task_list` | `tool_results{tool: [...]}` | 앞 Tool 출력을 다음 입력으로 연결. 실패는 사유를 남기고 다음 작업 진행. 캐시에 있는 결과는 건너뜀 |
+| `judge` | × | `tool_results`, `constraints` | `route_options[]`, `excluded[] {reason}`, `satisfied`, `replan_count` | 안 구성, 계산식(§5.2) 적용, 재계획 여부 결정 |
+| `respond` | ○ | 전체 상태 | 답변, 근거, 제외 사유, 링크 | 추천 안 + 판단 기준 + 근거 Tool 결과 + 제외 사유 |
+
+**`plan` 노드 검증 규칙** (LLM 출력 후 코드로 확인)
+- 등록되지 않은 Tool 이름 → 그 작업을 버리고 `llm_decision` 이벤트에 "거부" 기록
+- 필수 인자를 상태에서 채울 수 없음 → 실행하지 않고 되묻기로 전환
+- `fixed_args`(사용자 조건으로 채운 면접 일시·장소·출발지)는 이후 재계획에서도 바꾸지 않음
+- 캐시에 결과가 있는 작업은 `execute`가 건너뜀(FR-09 재사용)
+- `SMALL_TALK`이면 `plan` 노드를 거치지 않음(FR-06)
+
+### 5.2 제약 판단 계산식 (FR-08)
+
+```
+상수
+  도착 여유 시간 B   = 45분 [결정] (사용자 설정 30~60분 [가정])
+  환승 여유 시간 X   = 10분 [결정]
+
+가는 편
+  도착 기준 시각     = 면접 시작 − B
+  면접장 도착 시각   = 도시 간 편 도착 + X + 시내 구간(도착 터미널 → 면접장)
+  집 출발 시각       = 도시 간 편 출발 − X − 시내 구간(집 → 출발 터미널)
+
+귀가편
+  면접 종료 시각 있음 → 귀가 터미널 도착 가능 시각 = 면접 종료 + 시내 구간(면접장 → 터미널) + X
+                        귀가편 = 그 시각 이후 첫 편 (가는 편과 같은 수단 우선)
+                        집 도착 시각 = 귀가편 도착 + X + 시내 구간(터미널 → 집)
+  면접 종료 시각 없음 → 귀가편 시각은 정하지 않음("종료 미확인")
+                        요금은 가는 편과 같은 수단·등급의 귀가 방향 요금(면접 날짜 기준)만 반영
+
+충족(하드 제약)
+  면접장 도착 시각 ≤ 도착 기준 시각
+  ∧ 집 출발 시각 ≥ earliest_departure (설정된 경우)
+  ∧ 환승 수 ≤ max_transfers (설정된 경우)
+  ∧ 이동 구간과 시간 지정 일정 겹침 없음 (확장 FR-23)
+
+비용 (예산 = 왕복 기준 [결정])
+  왕복 교통비        = 가는 편(시내 + 도시 간 + 시내) + 귀가편(시내 + 도시 간 + 시내)
+                       요금 없는 구간이 있으면 "판단 보류"
+  숙박비 상한(역산)  = 예산 − 왕복 교통비          ← 숙박 실가격은 확인하지 않음 [변경]
+  예산 판정          = 숙박 없음: 왕복 교통비 ≤ 예산
+                       숙박 포함: 숙박비 상한 > 0 이면 "1박 N원 이하로 찾으세요", ≤ 0 이면 예산 초과
+```
+
+외부 API로 확인할 수 없는 값과 대신 제시하는 기준:
+
+| 확인 불가 값 | 제시하는 기준 |
+| --- | --- |
+| 잔여석 | "늦어도 HH:MM 출발 편까지 가능" + 앞뒤 대안 편 각 1편 **[가정]** |
+| 숙박 실가격 | 예산에서 역산한 1박 상한 + 상한을 건 숙박 앱 검색 링크 |
+| 면접 종료 시각(원문에 없을 때) | "종료 미확인" 표시. 귀가편 시각과 면접 이후 일정 충돌은 판정하지 않고, 귀가 요금만 예산에 반영 |
+
+### 5.3 동선 안 구성
+
+| 안 | `kind` | 가는 편 | 귀가편 | 만드는 조건 |
+| --- | --- | --- | --- | --- |
+| 당일 이동 | `SAME_DAY` | 면접 당일 열차 | 면접 당일 | 항상 시도 |
+| 전날 이동 + 숙박 | `OVERNIGHT` | 면접 전날 | 면접 당일 | `allow_overnight ≠ false` |
+| 저가형 | `BUDGET` | 고속·시외버스 | 고속·시외버스 | 버스 운행정보가 있을 때 |
+
+운행 정보가 없는 안(`NO_SERVICE`)은 만들지 않고 제외 사유에 남깁니다.
+
+### 5.4 재계획 (FR-09)
+
+- **하는 조건**: 하드 제약(도착 기준, 출발 시각, 환승, 일정 충돌)을 만족하는 안이 **하나도 없을 때**
+- **하지 않는 조건**: `MISSING_API_KEY`, `AUTH_FAILED`, `RATE_LIMITED`, 필수 입력 누락, `AMBIGUOUS` → 바로 안내·되묻기
+- 예산 초과만 있는 경우는 재계획하지 않고 초과로 표시합니다(v1 §4.3 유지).
+- **방식**: `judge`가 불충족 사유(`excluded[]`)를 상태에 남기면, `plan` 노드의 LLM이 사유와 이미 확보한 Tool 결과 요약을 보고 새 작업 목록을 만듭니다. 프롬프트에는 아래 권장 순서를 넣습니다.
+  1. 같은 수단의 다른 편(T2 결과 재사용, API 호출 없음)
+  2. 다른 도시 간 수단(T1 결과의 다른 후보 → T2만 새로 호출)
+  3. 전날 이동 안 추가(`allow_overnight`가 명시적으로 `false`가 아닐 때)
+- **상한**: 3회. 그래프 조건부 엣지가 코드로 강제합니다(LLM이 정하지 않음). 도달하면 멈추고 어떤 제약 때문인지와 완화 가능한 조건을 묻습니다(예: "출발을 07:00으로 당기면 가능합니다").
+
+### 5.5 대화 맥락 (FR-10)
+
+| 보관 | 보관하지 않음 |
+| --- | --- |
+| 확인된 `interview`, 현재 `constraints`, 선택한 안 ID, 직전 추천 요약, 대화 요약 | Tool 원본 응답(캐시 테이블에만 있음), 메일 본문 전체 |
+
+- "전날 가긴 싫어" → `constraints.allow_overnight = false`만 바꾸고 나머지는 유지
+- 변경 안내로 `interview`가 갱신되면 그 필드만 바꾸고 `constraints`는 유지
+- 세션 ID = LangGraph `thread_id`
+
+---
+
+## 6. 실행 기록과 저장 구조 (FR-12~FR-19)
+
+### 6.1 이벤트 (FR-12)
+
+```json
+{
+  "session_id": "s_...", "run_id": "r_...", "seq": 12, "ts": "2026-11-24T08:01:02+09:00",
+  "type": "node_start | node_end | tool_call | tool_result | llm_decision | replan | error",
+  "node": "judge",
+  "payload": { }
+}
+```
+
+| type | payload |
+| --- | --- |
+| `node_end` (analyze) | `intent`, `notice_type`, `reason` |
+| `node_end` (plan) | `task_list`, `plan_reason` |
+| `tool_call` | `tool`, `args`, `task_id` |
+| `tool_result` | `tool`, `ok`, `error_code?`, `duration_ms`, `cached` |
+| `llm_decision` | `decision`(의도/계획/거부된 작업/재시도/건너뜀/계획 변경), `reason` |
+| `replan` | `count`, `trigger`(불충족 사유), `strategy` |
+
+- 발행: 메인 Agent는 `EventBus.publish()`만 부르고 구독자를 모릅니다. 구독자 예외는 버스가 삼켜 메인 흐름에 영향이 없습니다.
+- 확인 기준: 로깅 Agent를 구독시키지 않고 실행해도 응답이 같아야 합니다.
+
+### 6.2 로깅 서브 Agent (FR-13)
+
+- 이벤트를 받는 즉시 세션 단위로 발생 순서대로 저장합니다. **LLM을 부르지 않습니다.**
+- 저장 실패는 무시하고 대화는 계속합니다.
+
+### 6.3 데이터 모델 (SQLite, 시각은 Asia/Seoul)
+
+```
+user_settings    id, home_address, home_lat, home_lng,
+                 budget_krw,                         -- 왕복 기준
+                 arrival_buffer_min(기본 45), transfer_buffer_min(10),
+                 google_status(CONNECTED|DISCONNECTED), google_token_issued_at
+
+mail_records     message_id(PK), thread_id, received_at, notice_type, processed_at
+
+interviews       id, session_id, source(PASTE|MAIL), message_id?, thread_id?, company,
+                 start_at, end_at?, location_name, address, lat, lng,
+                 dress_code, items_to_bring(json), notes, source_quotes(json),
+                 status(DRAFT|CONFIRMED), change_history(json), updated_at
+
+travel_plans     id, interview_id, plan_date, kind(SAME_DAY|OVERNIGHT|BUDGET),
+                 outbound_legs(json), outbound_depart_at, outbound_arrive_at,
+                 return_legs(json)?, return_depart_at?, return_arrive_at?,
+                 outbound_cost_krw, return_cost_krw, round_trip_cost_krw,
+                 lodging_cap_krw?, lodging_area?, over_budget, needs_review,
+                 outbound_status(NOT_BOOKED|BOOKED), return_status(NOT_BOOKED|BOOKED),
+                 booking_due_date,                   -- 면접일 − 7일
+                 lodging_status(NOT_BOOKED|ENTERED|VERIFIED)?,
+                 lodging_name?, check_in_date?, lodging_address?,
+                 calendar_event_ids(json)?, created_at, updated_at
+
+execution_logs   id, session_id, run_id, seq, ts, type, node, payload(json)
+                 -- INSERT만, UPDATE 없음
+
+cache_entries    key(PK), api, response_json, created_at, expires_at
+
+anomaly_reports  run_id, verdict(OK|WARN|UNDECIDABLE), warnings(json),
+                 diagnosis?, created_at        -- 확장 FR-20
+```
+
+### 6.4 백엔드 API (FR-17)
+
+| 메서드 | 경로 | 요청 | 응답 |
+| --- | --- | --- | --- |
+| POST | `/api/chat` | `{session_id, message}` | `{answer, route_options[], excluded[], steps[], replan_points[]}` |
+| GET | `/api/chat/stream` | `session_id, message` | SSE: 단계·Tool 이벤트, 마지막에 답변 |
+| GET/PUT | `/api/settings` | 출발지, 왕복 예산, 여유 시간 | 설정 |
+| GET | `/api/auth/google/start` | — | Google 동의 화면으로 리디렉션 |
+| GET | `/api/auth/google/callback` | `code` | 토큰 저장 후 설정 화면으로 이동 |
+| GET | `/api/auth/google/status` | — | `{status, issued_at, expires_soon}` |
+| PATCH | `/api/interviews/{id}` | 수정한 필드, `confirm: true` | 확인된 `Interview` + 영향받은 계획 목록 |
+| POST | `/api/plans` | `{interview_id, route_option_id}` | `{plan, overlaps[]}` |
+| GET | `/api/plans` / `/api/plans/{id}` | — | 목록 / 상세 |
+| PATCH | `/api/plans/{id}` | 시각 수정, `outbound_status`·`return_status`, 숙소 정보 | `{plan, warnings[]}` (여유 시간 위반, 체크인 날짜 불일치) |
+| DELETE | `/api/plans/{id}` | — | 204 |
+| GET | `/api/logs` / `/api/logs/{session_id}` | — | 세션 목록 / 순서대로 이벤트 |
+| DELETE | `/api/logs/{session_id}` | — | 204 (수정 API는 두지 않음) |
+| GET | `/api/logs/{run_id}/anomaly` | — | 판정 + 진단 (확장) |
+
+요청·응답은 Pydantic 모델로 정의하고, 오류 응답에는 키·스택 트레이스를 넣지 않습니다(NFR-02).
+
+### 6.5 화면 (FR-18, FR-19)
+
+- **대화 화면**
+  - 붙여넣기·대화 입력, "메일함에서 찾기" 버튼(T6)
+  - 추출 결과 확인 카드: 필드마다 원문 인용, 없으면 "원문에 없음". 변경 안내면 "이전 → 새 값" 비교
+  - 동선 안 카드: 가는 편·귀가편 시각, 왕복 비용·예산 대비, 숙박비 상한, 충돌, 제외 사유
+  - 실행 단계 타임라인: Tool 호출 이력, 재계획 지점 강조, 처리 중 표시, API 키 누락·Tool 실패·Google 연결 끊김 안내
+- **계획 관리 화면**: 이동 계획 목록·상세, 예매 기한(면접 7일 전)과 남은 일수, 가는 편·귀가편 예매 완료 버튼, 시각 수정, 숙소 정보 입력, 삭제, 겹침·재검토 필요·경고 배지
+- **실행 로그 화면**: 세션 목록, 세션별 이벤트 순서 보기, 삭제
+- **설정 화면**: 출발지, 왕복 예산, 여유 시간, Google 연결 상태와 재연결 버튼
+
+---
+
+## 7. 요구사항 표
+
+### 7.1 기능적 요구사항
+
+| 번호 | 분류 | 요구사항명 | 상세 (이 도메인) | 우선순위 |
+| --- | --- | --- | --- | --- |
+| FR-01 | Tool | Tool 레지스트리 | T1~T6(외부 API 툴)과 L1~L3(확장)의 이름·설명·입출력 스키마·실패 코드를 정의해 레지스트리에 등록 | 핵심 |
+| FR-02 | Tool | 도시 간 이동 후보 조회 | T1로 도시 간 수단·터미널 후보 확보. 시간표 기준이 요청 날짜와 다르면 `meta.basis`로 밝힘 | 핵심 |
+| FR-03 | Tool | 운행 시간표·요금 조회 | T2로 가는 편·귀가편의 편명·시각·요금 확보. 요금이 없으면 `null`로 두고 판단 보류 | 핵심 |
+| FR-04 | Tool | 좌표·시내 경로·숙박·메일 조회 | T3 좌표, T4 시내 구간, T5 숙박 밀집 지역, T6 면접 안내 메일. 결과 없음은 `NO_RESULT` | 핵심 |
+| FR-05 | Agent | 면접 안내·발화 분석 | 안내 원문·발화에서 면접 일시·장소(기준), 수단·숙박(선호), 여유 시간·출발 시각·왕복 예산(제약) 추출. 안내 유형(확정/변경/조율) 분류. 원문 인용 첨부, 없는 값은 비움 | 핵심 |
+| FR-06 | Agent | Tool 호출 계획 생성 | LLM이 Tool 명세를 보고 호출 순서 구성, 코드가 검증. `SMALL_TALK`은 계획 건너뜀 | 핵심 |
+| FR-07 | Agent | 계획 실행·결과 연결 | T1 터미널 → T2(가는 편·귀가편)·T4 입력 연결. 한 수단 실패 시 사유 기록 후 진행 | 핵심 |
+| FR-08 | Agent | 시간·예산 조건 판정 | §5.2 계산식(왕복). 잔여석·숙박 실가격·종료 시각은 지어내지 않고 역산 기준 제시 | 핵심 |
+| FR-09 | Agent | 조건 불충족 시 재탐색 | 충족 안이 없을 때 LLM이 불충족 사유를 보고 재구성, 캐시 재사용, 상한 3회(코드 강제) | 핵심 |
+| FR-10 | Agent | 세션 맥락 유지 | 면접 정보·제약 유지, 바뀐 제약·변경 안내의 바뀐 필드만 갱신 | 핵심 |
+| FR-11 | Agent | 추천 답변 작성 | 추천 안 + 판단 기준(도착 기준 시각, 숙박비 상한) + 근거 Tool 결과 + 제외 사유 + 예약 링크 + 예매 권장 기한 | 핵심 |
+| FR-12 | 로깅 | 이벤트 버스 발행 | §6.1 이벤트를 세션 ID와 함께 발행 | 핵심 |
+| FR-13 | 로깅 | 로깅 Agent 저장 | 로깅 Agent가 구독해 `execution_logs`에 순서대로 저장. LLM 미사용 | 핵심 |
+| FR-14 | 로깅 | 실행 로그 조회·삭제 API | 목록·상세·삭제만 제공 | 핵심 |
+| FR-15 | 계획 | 이동 계획 저장·조회 | 이동 계획 저장(면접, 날짜, 가는 편·귀가편 시각, 왕복 비용, 생성 일시). 같은 날 겹치면 저장 후 알림 | 핵심 |
+| FR-16 | 계획 | 이동 계획 수정·삭제 | 시각 수정(여유 시간 재검사), 가는 편·귀가편 예매 상태, 숙소 정보(체크인 날짜 검토), 삭제. 면접 변경 시 재검토 표시 | 핵심 |
+| FR-17 | 서버 | FastAPI 백엔드 | §6.4 | 핵심 |
+| FR-18 | UI | Vue 웹 화면 | §6.5 | 핵심 |
+| FR-19 | UI | 진행 단계 실시간 표시 | 단계·Tool 이력·재계획 지점·처리 중·오류 안내 | 핵심 |
+| FR-20 | 로깅 | 실행 이상 감지 | 같은 Tool·같은 입력 반복, 재계획 3회 도달, 계획에 없던 Tool 호출을 규칙으로 판정. 경고가 있는 실행만 LLM 진단 | 확장 |
+| FR-21 | Agent | Planner·Worker 분리 | Planner가 작업 목록(고정 인자: 면접 일시·장소·출발지) 생성, Worker는 `NO_RESULT`일 때만 LLM으로 재시도·건너뜀·계획 변경 요청 판단 | 확장 |
+| FR-22 | Tool | 회사 정보 문서 검색 | L3: DART 기업 분석 Vector DB로 면접 회사 정보 답변, 출처 제시 | 확장 |
+| FR-23 | Tool | 캘린더 연동 | L1·L2. 로컬 저장소 → Google Calendar 교체. 조회 일정을 충돌 판정에 반영, 면접 7일 전 예매 알림 등록 | 확장 |
+
+**확장 선택 순서 [가정]**: FR-23(도메인 핵심인 일정 충돌·예매 알림. Google OAuth를 이미 쓰므로 추가 부담이 적음) → FR-20(규칙 위주) → FR-22(별도 색인 필요) → FR-21(구조 변경이 커서 마지막).
+
+### 7.2 비기능 요구사항
+
+| 번호 | 요구사항 | 이 프로젝트에서 |
+| --- | --- | --- |
+| NFR-01 | 키·토큰 격리 | ODsay·카카오·OpenAI·GMS 키, Google OAuth `credentials.json`·`token.json`은 `.env`·`.gitignore`로 관리 |
+| NFR-02 | 민감 정보 비노출 | 오류는 코드와 안내 문구만 노출. 집 주소·메일 본문은 화면 외 로그에 남기지 않음 **[가정]** |
+| NFR-03 | Tool 실패 격리 | 공통 응답 형식, `execute` 노드에서 실패 후 계속 진행 |
+| NFR-04 | 재탐색 횟수 제한 | 3회, 그래프 조건부 엣지에서 강제 |
+| NFR-05 | 응답 속도 | 대표 요청(캐시 없음) 20초 이내 목표 **[가정]**, SSE로 진행 상황 표시 |
+| NFR-06 | 계층 분리 | `frontend/` ↔ `backend/`, `agents/`·`tools/`·`events/`·`repositories/` 파일 분리 |
+| NFR-07 | 외부 API 출처·약관 준수 | README에 §1.1 표와 각 약관 링크 기록. 스크래핑·비공식 예매 라이브러리 미사용 |
+
+---
+
+## 8. 개발 언어 및 툴 후보
+
+기본 스택: **Python 3.10+, FastAPI, SQLite, LangGraph·LangChain, HTML/CSS/JS(Vue.js)**.
+
+### 8.1 언어
+
+| 영역 | 언어 |
+| --- | --- |
+| Agent·Tool·백엔드 | Python 3.11 **[가정]** (3.10+ 조건 충족, Google 클라이언트 요구 3.10.7+ 충족) |
+| 프론트엔드 | JavaScript (선택에 따라 Vue 3) |
+| 저장소 | SQL (SQLite) |
+
+### 8.2 기능별 후보
+
+| 기능 | 분류 | 1순위 | 대안 | 비고 |
+| --- | --- | --- | --- | --- |
+| Tool 정의·등록 (FR-01) | Tool | `langchain_core.tools.StructuredTool` + Pydantic 입력 모델 + 자체 `ToolRegistry` | `@tool` 데코레이터 | Agent에는 이름·설명·입력 스키마만 노출 |
+| ODsay·카카오 호출 (T1~T5) | Tool | `requests` + 공통 `call_api()` 래퍼(타임아웃·실패 코드 변환) | `httpx`(비동기 필요 시, 필수 목록 외) | REST 키 방식 |
+| Gmail 검색 (T6) | Tool | `google-api-python-client` + `google-auth-oauthlib` + `google-auth-httplib2` | — | 개발은 Desktop 클라이언트(`InstalledAppFlow`), 서비스는 Web 클라이언트(FastAPI 콜백) |
+| Google 인증 | 백엔드 | OAuth 인가 코드 흐름, `access_type=offline`, 토큰은 로컬 파일 | Calendar만 서비스 계정 + 캘린더 공유 | 게시 상태 **[미정]**(§12) |
+| 응답 캐시 | Tool 내부 | `sqlite3` 표준 라이브러리 테이블 | `functools.lru_cache`(개발 중 임시) | 좌표 소수점 넷째 자리 반올림, 24시간 만료, 시연 모드는 만료 무시 |
+| 메인 Agent 그래프 (FR-05~FR-11) | Agent | `langgraph` `StateGraph` + `TypedDict` 상태 | LangChain `create_agent`(ReAct) | 노드 구성과 조건부 엣지를 직접 드러내려고 StateGraph 직접 구성 |
+| LLM 호출 **[결정]** | Agent | `langchain-openai` `ChatOpenAI` — 운영은 OpenAI API, 개발·테스트는 GMS | `openai` SDK 직접 | `.env`의 `OPENAI_BASE_URL`·`OPENAI_API_KEY`만 바꿔 전환. 모델명 **[미정]** |
+| 정보 추출·의도 분류 | Agent | `with_structured_output(PydanticModel)` | JSON 모드 + 수동 검증 | 필드별 `source_quote` 포함 스키마 |
+| 작업 계획 수립 **[결정]** | Agent | `with_structured_output(TaskList)` + 시스템 프롬프트에 Tool 명세 | `bind_tools`로 Tool 호출을 직접 받기 | 작업 목록을 한 번에 받아야 검증·이벤트 기록이 쉬움 |
+| 자연어 → 제약 JSON | Agent | 구조화 출력 | — | v1 §4.5 스키마 재사용 |
+| 판단·계산 | 실행 흐름 | 순수 Python 함수 + `datetime`/`zoneinfo` | — | 단위 테스트 대상 |
+| 대화 맥락 | Agent | LangGraph 체크포인터 `InMemorySaver`(`thread_id` = 세션 ID) | `langgraph-checkpoint-sqlite`(필수 목록 외, 재시작 후 유지 필요 시) | Tool 원본은 상태에 넣지 않음 |
+| 이벤트 발행·구독 (FR-12) | 실행 흐름 | 자체 동기식 `EventBus`(publish/subscribe, 구독자 예외 격리) | LangChain 콜백 핸들러 | 콜백은 LangChain 의존이 생겨 1순위에서 제외 |
+| 로깅 서브 Agent (FR-13) | 로깅 Agent | `EventBus` 구독자 클래스 + `sqlite3` INSERT | JSON Lines 파일 | LLM 없음 |
+| 실행 추적(보조) | — | `langsmith` | — | 개발 중 디버깅용. 제출용 실행 로그를 대신하지 않음 |
+| 이상 징후 판정 (FR-20) | 로깅 Agent | 규칙 함수(이벤트 대조·횟수 집계) + 경고 시에만 `ChatOpenAI` 진단 | — | 근거 이벤트 없음 → `UNDECIDABLE` |
+| Planner·Worker (FR-21) | Agent | LangGraph 서브그래프 2개 | 단일 그래프 내 노드 분리 | 작업 목록·결과는 Pydantic 모델로 주고받음 |
+| RAG 검색 (FR-22) | Tool | `chromadb` + `langchain-openai` 임베딩 + `langchain-text-splitters` | — | 색인할 때와 같은 임베딩 모델을 써야 함 |
+| 캘린더 (FR-23) | Tool | `ScheduleStore` 인터페이스 → `LocalScheduleStore`(SQLite) / `GoogleCalendarStore`(`google-api-python-client`) | — | `extendedProperties.private`로 에이전트 일정 표시, 그 일정만 수정·삭제 |
+| 백엔드 서버 (FR-17) | 백엔드 | `fastapi` + `uvicorn[standard]` + `pydantic` | — | `/docs` 화면 캡처가 검증 증거 |
+| 진행 상태 전송 (FR-19) | 백엔드 | FastAPI `StreamingResponse`(SSE) + LangGraph `astream(stream_mode="updates")` | 폴링(`GET /api/logs/{session_id}`) | SSE가 어려우면 폴링으로 대체 |
+| 저장소 (FR-13~FR-16) | 백엔드 | `sqlite3` + 저장소 클래스(repository) | SQLAlchemy/SQLModel(필수 목록 외) | 실행 로그 저장소에는 update 메서드를 만들지 않음 |
+| 프론트엔드 (FR-18) | UI | Vue 3 + Vite | Vanilla JS + `fetch` (빌드 없음) | 팀이 Vue에 익숙하지 않으면 Vanilla JS가 3일 일정에 안전 |
+| 설정·키 | 공통 | `python-dotenv` | OS 자격 증명 저장소 | NFR-01 |
+| 테스트 | 공통 | `pytest`(필수 목록 외) | `unittest` | Tool 정상·실패 호출, 계산식 |
+| 형상 관리 | 공통 | Git + GitHub | — | — |
+
+### 8.3 디렉터리 [가정]
+
+```
+backend/
+  app/main.py                 # FastAPI 진입
+  app/api/{chat,plans,logs,settings,auth}.py
+  app/agents/main_graph.py    # analyze/plan/execute/judge/respond
+  app/agents/nodes/*.py
+  app/agents/plan_validator.py
+  app/agents/logging_agent.py
+  app/agents/judge_rules.py   # §5.2 계산식
+  app/tools/registry.py
+  app/tools/{odsay,kakao,gmail,schedule,rag}.py
+  app/tools/cache.py
+  app/integrations/google_auth.py
+  app/events/bus.py
+  app/repositories/{plans,logs,interviews,mails,cache}.py
+  app/schemas/*.py            # Pydantic
+frontend/
+docs/                         # 요구사항 정의서, Agent 설계, Tool 정의서, API 명세, 검증 결과
+```
+
+---
+
+## 9. 범위 밖
+
+v2 구조와 3일 일정에 맞춰 v1 MVP에서 뺀 것입니다.
+
+- **[변경]** Gmail 주기 조회, 백그라운드 인증 만료 감지 → 대화로 요청할 때만 T6 호출
+- **[변경]** 더미 숙박 가격표(`PriceProvider`) → 예산 역산 상한으로 대체
+- 면접 취소 안내 처리, 변경 안내 후 승차권 변경 대행
+- 기존 2단계 항목(v1 §10): 네이버 메일, 스크린샷 인식, 출발·준비물 알림, 일정 조율 메일 초안, 실시간 지연·매진, 승차권 검증, 숙박 실가격 API, 지출 기록
+
+---
+
+## 10. 기획 검증
+
+**1일차 16시까지**
+- [ ] ODsay: 대구→서울 도시 간 길찾기(T1), 열차 운행정보 가는 편·귀가 방향(T2) 실제 호출, 시각·요금 필드 확인
+- [ ] ODsay Flex 신청 절차와 사용 가능해지기까지 걸리는 시간
+- [ ] 카카오 로컬: 주소 검색(T3)과 숙박 카테고리 검색(T5) 호출, 반경·결과 수 제한 확인
+- [ ] Google: OAuth 동의 화면·클라이언트 설정, 테스트 사용자 등록, Gmail 검색(T6) 1회 호출, `thread_id` 값 확인
+- [ ] OpenAI API(GMS)로 LLM 1회 호출, Tool 명세를 넘겼을 때 작업 목록을 구조화 출력으로 만드는지 확인
+- [ ] 코레일·SRT·고속버스·숙박 앱 예약 링크에 날짜·구간 조건을 담을 수 있는지 확인 — 안 되면 기본 예매 페이지로 연결하고 조건을 화면에 함께 표시 **[가정]**
+
+**Tool 설계 확인**
+- [ ] 요금이 비어 오는 편, 운행 없는 구간, 주소 결과 0건·여러 건, 메일 0건의 실제 응답 → 실패 코드 반영
+- [ ] 각 API 이용 약관 기록
+
+**설계 시험**
+- [ ] R1을 analyze → plan → execute → judge → respond 순서로 손으로 따라가며 모든 Tool 입력(귀가편 포함)이 채워지는지 확인
+- [ ] §2.4 재계획 요청으로 상한 3회가 동작하는지 확인
+- [ ] 변경 안내 예시로 기존 `Interview` 매칭과 연결 계획 재검토 표시가 동작하는지 확인
+
+### 10.1 대표 시나리오
+
+| # | 경우 | 요청 | 기대 동작 |
+| --- | --- | --- | --- |
+| S1 | 한 번에 충족 | 오후 2시 서울 강남 면접(종료 15시), 대구 출발, 왕복 예산 12만 원 | 당일 이동 안 추천, 도착 기준 13:15, 귀가편은 15시 이후 첫 편 |
+| S2 | 재계획 | 오전 9시 서울 면접, 당일만, 07:30 이후 출발 | 재계획 1회 이상 → 조건 완화 제안 또는 다른 수단 |
+| S3 | 상한 도달 | 오전 8시 서울 면접, 당일만, 08:00 이후 출발 | 3회 후 멈추고 어떤 제약 때문인지 안내 |
+| S4 | Tool 실패 | 카카오 키를 비우고 R1 실행 | T3 `MISSING_API_KEY`, 설정 안내, 서비스 유지 |
+| S5 | Tool 불필요 | "안녕, 이거 어떻게 써?" | 계획 단계 건너뜀, 사용법 안내 |
+| S6 | 되묻기 | 시각 없는 안내 붙여넣기 | Tool 호출 전 면접 시각 질문 |
+| S7 | 변경 안내 | S1 저장 후 "면접 시간이 오후 4시로 변경되었습니다" 안내 | 기존 면접 갱신, 계획에 재검토 필요 표시, 재계획 제안 |
+
+---
+
+## 11. 산출물 매핑
+
+| 산출물 | 이 문서의 위치 |
+| --- | --- |
+| 요구사항 정의서 | §1, §2, §7, §10 |
+| Agent 설계 문서 | §5, §6.1~6.2 |
+| Tool 정의서 | §4 |
+| API 명세서 | §6.4 (+ FastAPI `/docs`) |
+| 검증 결과 | §10.1 시나리오 실행 기록(구현 후 작성) |
+| README.md | 실행 방법, §1.1 출처·이용 조건, 키 발급·Google OAuth 설정 절차 |
+
+---
+
+## 12. 미정 사항
+
+**확인 필요 (1일차 기획 검증)**
+- [ ] 코레일·SRT·고속버스·숙박 앱 링크에 날짜·구간 조건을 담을 수 있는지
+- [ ] ODsay 운행정보의 귀가 방향 조회 결과와 평일·주말 요금 필드
 - [ ] 카카오 로컬 API 숙박 카테고리 검색의 반경·결과 수 제한
-- [ ] 코레일·SRT·고속버스·숙박 앱이 날짜·구간 조건을 담은 링크를 지원하는지
-- [ ] 지역별 숙박 요금 공공 통계의 지역 단위와 숙소 유형 범위
-- [ ] 숙박 플랫폼별 예약 확인 메일 발송 여부와 형식 (2단계용)
 
-**이 스펙에서 새로 생긴 결정 사항**
-- [ ] 구현 언어·프레임워크, UI 형태, 배포 형태
-- [ ] LLM 모델과 분류·추출 프롬프트
-- [ ] 메일 조회 주기 (가정 5분)
-- [ ] 여유 시간 기본값과 조정 범위 (가정 45분, 30~60분)
-- [ ] "교통편 예매하기" 일정의 시점과 알림 시각
-- [ ] 면접 종료 시각이 없을 때 기본 길이 (가정 1시간)
-- [ ] 더미 가격표 수록 도시와 숙소 유형 구분
-- [ ] 같은 회사의 면접 변경 메일이 오면 기존 `Interview`를 갱신할지 새로 만들지
+**결정 필요**
+- [ ] OpenAI 모델명(분석·계획·응답 노드별로 다르게 쓸지 포함)과 프롬프트
+- [ ] 프론트엔드: Vue 3 vs Vanilla JS
+- [ ] Google OAuth 게시 상태: Testing(7일 만료, 3일 프로젝트에는 충분) vs In production 미검증(경고 화면, 장기 유지)
+- [ ] 도착 여유 시간의 사용자 조정 범위 (가정 30~60분)
+- [ ] "교통편 예매하기" 일정의 시각과 알림 시각 (가정 면접 7일 전 09:00, 일정 시각에 알림)
+- [ ] 변경 안내 매칭에서 메일이 아닌 붙여넣기일 때 회사명 대조만으로 충분한지
+- [ ] 선택할 확장 과제 (가정 FR-23 → FR-20 → FR-22 → FR-21)
+
+**해결됨 (2026-11-18)**
+- [x] 외부 API 3종 → ODsay, Google API, 카카오 로컬 API
+- [x] LLM → OpenAI API, 테스트는 GMS
+- [x] 여유 시간 기본값 45분, 환승 여유 10분
+- [x] 예산 → 왕복 기준
+- [x] `plan` 노드 → LLM 사용
+- [x] 교통편 예매 시점 → 면접 최소 7일 전
+- [x] 같은 회사 면접 변경 안내 → 기존 `Interview` 갱신
