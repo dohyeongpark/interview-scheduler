@@ -10,7 +10,8 @@
 
 | 포함 (필수 FR-01~FR-19, NFR-01~NFR-07) | 제외 |
 | --- | --- |
-| T1~T6 Tool + 레지스트리 + 응답 캐시 | 확장 FR-20~FR-23 (§7 여유 시간이 있을 때만) |
+| T1~T6 Tool + 레지스트리 + 응답 캐시 | 확장 FR-20~FR-22 (§5 여유 시간이 있을 때만) |
+| **캘린더 Tool L1·L2 구현까지** (FR-23 일부, 2026-11-18 결정) | 캘린더의 Agent 연결: 레지스트리 등록, `judge` 일정 충돌 반영, 예매 상태 변경·면접 변경 시 일정 연동 → **[미정]** §5에서 결정 |
 | LangGraph 그래프 analyze → plan → execute → judge → respond, 재계획 3회 | SPEC §9 범위 밖 항목 전부 |
 | §5.2 판단 계산식(왕복 비용, 숙박비 상한, 귀가편) | 비동기(`httpx`), SQLAlchemy |
 | `EventBus` + 로깅 서브 Agent + 실행 로그 조회·삭제 | 대화 맥락의 재시작 후 유지(`InMemorySaver`로 충분) |
@@ -123,7 +124,7 @@ UI·API보다 **CLI로 R1이 끝까지 도는 것**을 먼저 만듭니다(M3 �
 
 완료 기준: `pytest`가 빈 테스트로 통과, DB 파일 생성
 
-### M1. Tool 계층 (FR-01~FR-04) — 1일차 14:30~18:00
+### M1. Tool 계층 (FR-01~FR-04, FR-23 Tool) — 1일차 14:30~20:00
 
 | 작업 | 파일 | 비고 |
 | --- | --- | --- |
@@ -131,10 +132,17 @@ UI·API보다 **CLI로 R1이 끝까지 도는 것**을 먼저 만듭니다(M3 �
 | T3 `geocode_place`, T5 `search_lodging_area` | `app/tools/kakao.py` | §2 G·H |
 | T1 `search_intercity_routes`, T2 `get_timetable`, T4 `search_city_route` | `app/tools/odsay.py` | §2 B·C·D·E·F |
 | T6 `search_interview_mails` | `app/tools/gmail.py`, `app/integrations/google_auth.py` | `extract_body()` 옮김, `processed` 표시는 `mail_records` 조회 |
-| `ToolRegistry`: `StructuredTool` + Pydantic 입력 모델, "언제 쓰는지" 설명 | `app/tools/registry.py` | |
+| `ScheduleStore` 인터페이스 + `LocalScheduleStore`(SQLite `schedule_events` 테이블 추가) + `GoogleCalendarStore` | `app/tools/schedule.py` | 두 구현체의 입출력 형식이 같아야 함(FR-23). Google은 `extendedProperties.private.agent`로 에이전트 일정 표시, 그 일정만 수정·삭제. 점검 스크립트 `to_l1()` 옮김 |
+| L1 `list_schedule` | `app/tools/schedule.py` | 반복 일정 펼침(`singleEvents`), 종일 일정 `all_day` |
+| L2 `register_plan_to_calendar(plan_id)` | `app/tools/schedule.py`, `app/repositories/plans.py`(조회 함수만) | 예매 알림 일정(면접 7일 전 09:00, 지났으면 다음 정시 + 경고), `BOOKED` 편은 교통편 일정 + 알림 삭제. 일정 내용은 순수 함수로 만들어 따로 테스트 |
+| `ToolRegistry`: `StructuredTool` + Pydantic 입력 모델, "언제 쓰는지" 설명 | `app/tools/registry.py` | **L1·L2는 등록하지 않음**(Agent 연결 미정) |
 | Tool 테스트: 정상 1건 + 실패 코드별 1건 (재생 모드) | `tests/tools/` | |
 
-완료 기준: 6개 Tool이 live·재생 모드 모두에서 정상·실패 응답을 공통 형식으로 돌려줌. 키를 비우면 `MISSING_API_KEY`(S4)
+완료 기준
+- 6개 Tool이 live·재생 모드 모두에서 정상·실패 응답을 공통 형식으로 돌려줌. 키를 비우면 `MISSING_API_KEY`(S4)
+- L1·L2가 두 구현체에서 같은 형식으로 답함. 없는 일정은 `NOT_FOUND`, 토큰 만료는 `AUTH_FAILED`. Google 구현체는 테스트 일정 등록 → 조회 → 삭제를 live로 1회 확인
+
+> 캘린더 Tool 작업이 18시를 넘기면 `GoogleCalendarStore`를 뒤로 미루고 `LocalScheduleStore`만 끝냅니다. 나머지 Tool이 먼저입니다.
 
 ### M2. 판단 로직 (FR-08) — 2일차 09:00~11:00
 
@@ -144,7 +152,7 @@ UI·API보다 **CLI로 R1이 끝까지 도는 것**을 먼저 만듭니다(M3 �
 | 가는 편 판정(도착 기준, 집 출발 시각, 환승 수), 앞뒤 대안 편 각 1편 | `app/agents/judge_rules.py` |
 | 귀가편 선택(종료 시각 있음/없음), 왕복 비용, `NO_FARE` → 판단 보류 | 〃 |
 | 숙박비 상한 역산, 예산 판정, 안 구성(`SAME_DAY`/`OVERNIGHT`/`BUDGET`) | 〃 |
-| 겹침 판정(같은 날 계획 간) — 저장 시 재사용 | 〃 |
+| 겹침 판정(같은 날 계획 간) — 저장 시 재사용. 기존 일정 목록(L1 출력 형식)도 입력으로 받게 만들어 두고, 연결 전에는 빈 목록을 넘김 | 〃 |
 | 테스트: S1(13:15 기준, 15시 이후 귀가편), S2·S3 불충족, 종료 미확인, 요금 null, 예산 초과 | `tests/test_judge_rules.py` |
 
 완료 기준: 계산식 테스트 전부 통과. 이 모듈은 LLM·네트워크를 import하지 않음
@@ -218,11 +226,11 @@ UI·API보다 **CLI로 R1이 끝까지 도는 것**을 먼저 만듭니다(M3 �
 
 | 날짜 | 오전 | 오후 | 저녁 |
 | --- | --- | --- | --- |
-| 1일차 11/18 | (완료) API 점검, ODsay Flex 전환 | M0, M1 / 16시: GMS에서 §1.1 모델 3종 호출 + 구조화 출력 확인 | M1 마무리, S1~S3 픽스처 record |
+| 1일차 11/18 | (완료) API 점검, ODsay Flex 전환 | (완료) M0 / M1 / 16시: GMS에서 §1.1 모델 3종 호출 + 구조화 출력 확인 | M1 마무리(캘린더 Tool 포함), S1~S3 픽스처 record |
 | 2일차 11/19 | M2 | M3 (15시 S1 관통 점검 → 축소안 판단) | M4 |
 | 3일차 11/20 | M5 | M6 | — |
 
-여유가 생기면 FR-23(L1·L2, 로컬 저장소 구현체 → Google) → FR-20 순으로 붙입니다. 2일차 저녁에 M4가 끝나지 않았으면 확장는 하지 않습니다.
+**캘린더 Agent 연결 결정 시점**: M4가 끝난 2일차 저녁. 연결하면 레지스트리 등록, `plan` 프롬프트에 L1 추가, `judge`에 일정 충돌 반영(M2에서 입력 자리를 만들어 둠), `PATCH /api/plans/{id}`에서 예매 상태가 바뀔 때 L2 호출, 면접 변경 시 일정 갱신(SPEC §2.6)을 합니다. 그다음 여유가 있으면 F3020을 붙입니다. 2일차 저녁에 M4가 끝나지 않았으면 확장는 하지 않습니다.
 
 ---
 
