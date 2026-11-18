@@ -1,0 +1,161 @@
+{
+  "request": {
+    "query": "스타벅스",
+    "size": 10
+  },
+  "status": 200,
+  "body": {
+    "documents": [
+      {
+        "address_name": "서울 은평구 진관동 277-11",
+        "category_group_code": "CE7",
+        "category_group_name": "카페",
+        "category_name": "음식점 > 카페 > 커피전문점 > 스타벅스",
+        "distance": "",
+        "id": "76206032",
+        "phone": "1522-3232",
+        "place_name": "스타벅스 더북한산점",
+        "place_url": "http://place.map.kakao.com/76206032",
+        "road_address_name": "서울 은평구 대서문길 24-11",
+        "x": "126.947556601185",
+        "y": "37.6554573891378"
+      },
+      {
+        "address_name": "경북 경주시 황남동 140-2",
+        "category_group_code": "CE7",
+        "category_group_name": "카페",
+        "category_name": "음식점 > 카페 > 커피전문점 > 스타벅스",
+        "distance": "",
+        "id": "24994872",
+        "phone": "1522-3232",
+        "place_name": "스타벅스 경주대릉원점",
+        "place_url": "http://place.map.kakao.com/24994872",
+        "road_address_name": "경북 경주시 첨성로 125",
+        "x": "129.214987136254",
+        "y": "35.8340500195735"
+      },
+      {
+        "address_name": "서울 중구 장충동1가 48-16",
+        "category_group_code": "CE7",
+        "category_group_name": "카페",
+        "category_name": "음식점 > 카페 > 커피전문점 > 스타벅스",
+        "distance": "",
+        "id": "375024953",
+        "phone": "1522-3232",
+        "place_name": "스타벅스 장충라운지R점",
+        "place_url": "http://place.map.kakao.com/375024953",
+        "road_address_name": "서울 중구 장충단로4길 25",
+        "x": "127.007443973952",
+        "y": "37.561098264309"
+      },
+      {
+        "address_name": "서울 동대문구 제기동 1019",
+        "category_group_code": "CE7",
+        "category_group_name": "카페",
+        "category_name": "음식점 > 카페 > 커피전문점 > 스타벅스",
+        "distance": "",
+        "id": "609996995",
+        "phone": "1522-3232",
+        "place_name": "스타벅스 경동1960점",
+        "place_url": "http://place.map.kakao.com/609996995",
+        "road_address_name": "서울 동대문구 고산자로36길 3",
+        "x": "127.03868043435175",
+        "y": "37.579612121447056"
+      },
+      {
+        "address_name": "강원특별자치도 강릉시 강문동 182-2",
+        "category_group_code": "CE7",
+        "category_group_name": "카페",
+        "category_name": "음식점 > 카페 > 커피전문점 > 스타벅스",
+        "distance": "",
+        "id": "397693663",
+        "phone": "1522-3232",
+        "place_name": "스타벅스 강릉강문해변점",
+        "place_url": "http://place.map.kakao.com/397693663",
+        "road_address_name": "강원특별자치도 강릉시 창해로350번길 3",
+        "x": "128.91855490234",
+        "y": "37.7947119397031"
+      },
+      {
+        "address_name": "제주특별자치도 제주시 용담삼동 2572-4",
+        "category_group_code": "CE7",
+        "category_group_name": "카페",
+        "category_name": "음식점 > 카페 > 커피전문점 > 스타벅스",
+        "distance": "",
+        "id": "26102947",
+        "phone": "1522-3232",
+        "place_name": "스타벅스 제주용담DT점",
+        "place_url": "http://place.map.kakao.com/26102947",
+        "road_address_name": "제주특별자치도 제주시 서해안로 380",
+        "x": "126.484480056159",
+        "y": "33.5124867330564"
+      },
+      {
+        "address_name": "제주특별자치도 서귀포시 색달동 2864-2",
+        "category_group_code": "CE7",
+        "category_group_name": "카페",
+        "category_name": "음식점 > 카페 > 커피전문점 > 스타벅스",
+        "distance": "",
+        "id": "17884787",
+        "phone": "1522-3232",
+        "place_name": "스타벅스 제주중문점",
+        "place_url": "http://place.map.kakao.com/17884787",
+        "road_address_name": "제주특별자치도 서귀포시 중문관광로110번길 32",
+        "x": "126.41268258774258",
+        "y": "33.251236988375084"
+      },
+      {
+        "address_name": "강원특별자치도 춘천시 동면 만천리 340-61",
+        "category_group_code": "CE7",
+        "category_group_name": "카페",
+        "category_name": "음식점 > 카페 > 커피전문점 > 스타벅스",
+        "distance": "",
+        "id": "1875212769",
+        "phone": "1522-3232",
+        "place_name": "스타벅스 춘천구봉산R",
+        "place_url": "http://place.map.kakao.com/1875212769",
+        "road_address_name": "강원특별자치도 춘천시 동면 순환대로 1154-63",
+        "x": "127.77596748318851",
+        "y": "37.888407365554706"
+      },
+      {
+        "address_name": "경기 남양주시 와부읍 도곡리 504-15",
+        "category_group_code": "CE7",
+        "category_group_name": "카페",
+        "category_name": "음식점 > 카페 > 커피전문점 > 스타벅스",
+        "distance": "",
+        "id": "2131363102",
+        "phone": "1522-3232",
+        "place_name": "스타벅스 리버사이드팔당DT점",
+        "place_url": "http://place.map.kakao.com/2131363102",
+        "road_address_name": "경기 남양주시 와부읍 경강로 772",
+        "x": "127.22839664513332",
+        "y": "37.56710976353759"
+      },
+      {
+        "address_name": "제주특별자치도 제주시 구좌읍 송당리 2860",
+        "category_group_code": "CE7",
+        "category_group_name": "카페",
+        "category_name": "음식점 > 카페 > 커피전문점 > 스타벅스",
+        "distance": "",
+        "id": "675287243",
+        "phone": "1522-3232",
+        "place_name": "스타벅스 더제주송당파크R점",
+        "place_url": "http://place.map.kakao.com/675287243",
+        "road_address_name": "제주특별자치도 제주시 구좌읍 비자림로 1189",
+        "x": "126.73143570780672",
+        "y": "33.43551932303755"
+      }
+    ],
+    "meta": {
+      "is_end": false,
+      "pageable_count": 45,
+      "same_name": {
+        "keyword": "스타벅스",
+        "region": [],
+        "selected_region": ""
+      },
+      "total_count": 2615
+    }
+  }
+}

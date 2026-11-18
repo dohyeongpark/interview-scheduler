@@ -47,6 +47,12 @@ class ErrorCode(str, Enum):
 class ToolError(BaseModel):
     code: ErrorCode
     message: str
+    details: dict[str, Any] | None = None  # 되묻기에 필요한 값. 예) AMBIGUOUS 의 candidates
+
+
+class LatLng(BaseModel):
+    lat: float = Field(ge=-90, le=90)
+    lng: float = Field(ge=-180, le=180)
 
 
 class ToolMeta(BaseModel):
@@ -73,5 +79,5 @@ class ToolResult(BaseModel):
         return cls(ok=True, data=data, meta=ToolMeta(cached=cached, basis=basis))
 
     @classmethod
-    def failure(cls, code: ErrorCode, message: str) -> "ToolResult":
-        return cls(ok=False, error=ToolError(code=code, message=message))
+    def failure(cls, code: ErrorCode, message: str, details: dict[str, Any] | None = None) -> "ToolResult":
+        return cls(ok=False, error=ToolError(code=code, message=message, details=details))

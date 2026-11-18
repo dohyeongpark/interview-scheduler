@@ -1,0 +1,20 @@
+{
+  "request": {
+    "category_group_code": "AD5",
+    "radius": 100,
+    "size": 15,
+    "sort": "distance",
+    "x": 124.5,
+    "y": 34.0
+  },
+  "status": 200,
+  "body": {
+    "documents": [],
+    "meta": {
+      "is_end": true,
+      "pageable_count": 0,
+      "same_name": null,
+      "total_count": 0
+    }
+  }
+}

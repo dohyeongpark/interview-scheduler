@@ -1,0 +1,63 @@
+{
+  "request": {
+    "query": "멀티캠퍼스 역삼",
+    "size": 10
+  },
+  "status": 200,
+  "body": {
+    "documents": [
+      {
+        "address_name": "서울 강남구 역삼동 718-5",
+        "category_group_code": "",
+        "category_group_name": "",
+        "category_name": "교육,학문 > 교육단체",
+        "distance": "",
+        "id": "21414107",
+        "phone": "1544-9001",
+        "place_name": "멀티캠퍼스 역삼",
+        "place_url": "http://place.map.kakao.com/21414107",
+        "road_address_name": "서울 강남구 테헤란로 212",
+        "x": "127.039604663862",
+        "y": "37.5012860931305"
+      },
+      {
+        "address_name": "서울 강남구 역삼동 701",
+        "category_group_code": "",
+        "category_group_name": "",
+        "category_name": "교육,학문 > 교육단체",
+        "distance": "",
+        "id": "12644066",
+        "phone": "1544-9001",
+        "place_name": "멀티캠퍼스 본사",
+        "place_url": "http://place.map.kakao.com/12644066",
+        "road_address_name": "서울 강남구 언주로 508",
+        "x": "127.042677741697",
+        "y": "37.5039411875689"
+      },
+      {
+        "address_name": "서울 강남구 역삼동 826-27",
+        "category_group_code": "AC5",
+        "category_group_name": "학원",
+        "category_name": "교육,학문 > 학원 > 컴퓨터학원",
+        "distance": "",
+        "id": "518168733",
+        "phone": "02-3672-6900",
+        "place_name": "KG아이티뱅크 강남학원",
+        "place_url": "http://place.map.kakao.com/518168733",
+        "road_address_name": "서울 강남구 강남대로84길 16",
+        "x": "127.03002396821812",
+        "y": "37.4966883787394"
+      }
+    ],
+    "meta": {
+      "is_end": true,
+      "pageable_count": 3,
+      "same_name": {
+        "keyword": "멀티캠퍼스 역삼",
+        "region": [],
+        "selected_region": ""
+      },
+      "total_count": 3
+    }
+  }
+}

@@ -1,0 +1,161 @@
+{
+  "request": {
+    "query": "동대구역",
+    "size": 10
+  },
+  "status": 200,
+  "body": {
+    "documents": [
+      {
+        "address_name": "대구 동구 신암동 294",
+        "category_group_code": "",
+        "category_group_name": "",
+        "category_name": "교통,수송 > 기차,철도 > 기차역 > KTX정차역",
+        "distance": "",
+        "id": "7842981",
+        "phone": "1544-7788",
+        "place_name": "동대구역",
+        "place_url": "http://place.map.kakao.com/7842981",
+        "road_address_name": "대구 동구 동대구로 550",
+        "x": "128.628393775388",
+        "y": "35.8793239931795"
+      },
+      {
+        "address_name": "대구 동구 신천동 329-5",
+        "category_group_code": "SW8",
+        "category_group_name": "지하철역",
+        "category_name": "교통,수송 > 지하철,전철 > 대구1호선",
+        "distance": "",
+        "id": "21161012",
+        "phone": "053-742-7787",
+        "place_name": "동대구역 대구1호선",
+        "place_url": "http://place.map.kakao.com/21161012",
+        "road_address_name": "대구 동구 동대구로 지하 530",
+        "x": "128.62791465030097",
+        "y": "35.87755434756526"
+      },
+      {
+        "address_name": "대구 동구 신암동 294",
+        "category_group_code": "SW8",
+        "category_group_name": "지하철역",
+        "category_name": "교통,수송 > 지하철,전철 > 대경선",
+        "distance": "",
+        "id": "634995915",
+        "phone": "",
+        "place_name": "동대구역 대경선",
+        "place_url": "http://place.map.kakao.com/634995915",
+        "road_address_name": "대구 동구 동대구로 550",
+        "x": "128.629035000544",
+        "y": "35.8792215783803"
+      },
+      {
+        "address_name": "대구 동구 신암동 296-1",
+        "category_group_code": "PK6",
+        "category_group_name": "주차장",
+        "category_name": "교통,수송 > 교통시설 > 주차장 > 공영주차장",
+        "distance": "",
+        "id": "20515335",
+        "phone": "02-6952-8100",
+        "place_name": "동대구역 2주차장",
+        "place_url": "http://place.map.kakao.com/20515335",
+        "road_address_name": "대구 동구 동대구로 550",
+        "x": "128.627499413207",
+        "y": "35.879988540372"
+      },
+      {
+        "address_name": "대구 동구 신천동 1506",
+        "category_group_code": "PK6",
+        "category_group_name": "주차장",
+        "category_name": "교통,수송 > 교통시설 > 주차장",
+        "distance": "",
+        "id": "1553330656",
+        "phone": "053-661-1615",
+        "place_name": "동대구역복합환승센터 주차장",
+        "place_url": "http://place.map.kakao.com/1553330656",
+        "road_address_name": "대구 동구 동부로 149",
+        "x": "128.629962986392",
+        "y": "35.8780915769547"
+      },
+      {
+        "address_name": "대구 동구 신암동 295",
+        "category_group_code": "PK6",
+        "category_group_name": "주차장",
+        "category_name": "교통,수송 > 교통시설 > 주차장",
+        "distance": "",
+        "id": "16265254",
+        "phone": "",
+        "place_name": "동대구역 맞이주차장",
+        "place_url": "http://place.map.kakao.com/16265254",
+        "road_address_name": "",
+        "x": "128.62626766127866",
+        "y": "35.879099584214096"
+      },
+      {
+        "address_name": "대구 동구 신암동 296-2",
+        "category_group_code": "PK6",
+        "category_group_name": "주차장",
+        "category_name": "교통,수송 > 교통시설 > 주차장",
+        "distance": "",
+        "id": "923327392",
+        "phone": "02-6952-8100",
+        "place_name": "동대구역 1주차장",
+        "place_url": "http://place.map.kakao.com/923327392",
+        "road_address_name": "대구 동구 동대구로 550",
+        "x": "128.62901734648625",
+        "y": "35.88041402190937"
+      },
+      {
+        "address_name": "대구 동구 신암동 1860",
+        "category_group_code": "",
+        "category_group_name": "",
+        "category_name": "부동산 > 주거시설 > 아파트",
+        "distance": "",
+        "id": "637200569",
+        "phone": "",
+        "place_name": "동대구역화성파크드림아파트",
+        "place_url": "http://place.map.kakao.com/637200569",
+        "road_address_name": "대구 동구 동대구로 590",
+        "x": "128.62632833556668",
+        "y": "35.88277089609892"
+      },
+      {
+        "address_name": "대구 동구 신암동 1903",
+        "category_group_code": "",
+        "category_group_name": "",
+        "category_name": "부동산 > 주거시설 > 아파트",
+        "distance": "",
+        "id": "1101705875",
+        "phone": "",
+        "place_name": "동대구역센텀화성파크드림아파트",
+        "place_url": "http://place.map.kakao.com/1101705875",
+        "road_address_name": "대구 동구 아양로 133",
+        "x": "128.62695084126148",
+        "y": "35.88711044717638"
+      },
+      {
+        "address_name": "대구 동구 신천동 1514",
+        "category_group_code": "",
+        "category_group_name": "",
+        "category_name": "부동산 > 주거시설 > 아파트",
+        "distance": "",
+        "id": "565632316",
+        "phone": "",
+        "place_name": "동대구역더샵센터시티아파트",
+        "place_url": "http://place.map.kakao.com/565632316",
+        "road_address_name": "대구 동구 동부로19길 18",
+        "x": "128.62343511642894",
+        "y": "35.87675890491178"
+      }
+    ],
+    "meta": {
+      "is_end": false,
+      "pageable_count": 43,
+      "same_name": {
+        "keyword": "동대구역",
+        "region": [],
+        "selected_region": ""
+      },
+      "total_count": 399
+    }
+  }
+}

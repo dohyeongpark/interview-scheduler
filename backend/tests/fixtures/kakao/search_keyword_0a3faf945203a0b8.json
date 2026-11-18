@@ -1,0 +1,20 @@
+{
+  "request": {
+    "query": "zzqx면접장없는장소8841",
+    "size": 10
+  },
+  "status": 200,
+  "body": {
+    "documents": [],
+    "meta": {
+      "is_end": true,
+      "pageable_count": 0,
+      "same_name": {
+        "keyword": "zzqx면접장없는장소8841",
+        "region": [],
+        "selected_region": ""
+      },
+      "total_count": 0
+    }
+  }
+}
