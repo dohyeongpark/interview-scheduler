@@ -112,7 +112,7 @@ CREATE TABLE IF NOT EXISTS schedule_events (
     end_at            TEXT NOT NULL,     -- 종일 일정은 다음 날 00:00 (끝 제외)
     all_day           INTEGER NOT NULL DEFAULT 0 CHECK (all_day IN (0, 1)),
     created_by_agent  INTEGER NOT NULL DEFAULT 0 CHECK (created_by_agent IN (0, 1)),
-    kind              TEXT,              -- 에이전트 일정: booking_reminder | outbound | return
+    kind              TEXT,              -- 에이전트 일정: booking_reminder_outbound | booking_reminder_return | outbound | return
     plan_id           INTEGER,
     description       TEXT,
     reminder_minutes  INTEGER,

@@ -149,7 +149,7 @@ def store(request, settings):
 
 def reminder(plan_id: int = 7) -> NewAgentEvent:
     return NewAgentEvent(title="교통편 예매하기", start_at=t("2026-11-17T09:00:00"), end_at=t("2026-11-17T09:30:00"),
-                         kind="booking_reminder", plan_id=plan_id, reminder_minutes=0)
+                         kind="booking_reminder_outbound", plan_id=plan_id, reminder_minutes=0)
 
 
 # ---- 두 구현체 공통 ----
@@ -170,7 +170,7 @@ def test_range_edges_are_exclusive(store):
 
 def test_create_list_update_delete_agent_event(store):
     created = store.create_event(reminder())
-    assert created.created_by_agent and created.kind == "booking_reminder" and created.plan_id == 7
+    assert created.created_by_agent and created.kind == "booking_reminder_outbound" and created.plan_id == 7
 
     assert [e.id for e in store.list_agent_events(7)] == [created.id]
     assert store.list_agent_events(8) == []
@@ -206,7 +206,7 @@ def test_google_body_has_agent_tag_and_popup(settings):
     st, ev = seed_google(settings)
     st.create_event(reminder())
     body = next(kw["body"] for name, kw in ev.calls if name == "insert")
-    assert body["extendedProperties"]["private"] == {AGENT_KEY: AGENT_VALUE, "kind": "booking_reminder", "plan_id": "7"}
+    assert body["extendedProperties"]["private"] == {AGENT_KEY: AGENT_VALUE, "kind": "booking_reminder_outbound", "plan_id": "7"}
     assert body["reminders"] == {"useDefault": False, "overrides": [{"method": "popup", "minutes": 0}]}
     assert body["start"] == {"dateTime": "2026-11-17T09:00:00+09:00", "timeZone": "Asia/Seoul"}
 

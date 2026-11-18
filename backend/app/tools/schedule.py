@@ -28,7 +28,7 @@ from app.tools.base import ApiError, safe_tool
 
 AGENT_KEY, AGENT_VALUE = "agent", "interview-scheduler"
 MAX_RANGE_DAYS = 62
-EventKind = Literal["booking_reminder", "outbound", "return"]
+EventKind = Literal["booking_reminder_outbound", "booking_reminder_return", "outbound", "return"]
 
 
 # ---- 모델 ----
@@ -305,3 +305,131 @@ def list_schedule(from_at: datetime | str, to_at: datetime | str, settings: Sett
     backend = "Google Calendar" if isinstance(st, GoogleCalendarStore) else "로컬 일정"
     return ToolResult.success({"events": [e.l1() for e in events]},
                               basis=f"{backend} {iso(args.from_at)} ~ {iso(args.to_at)}")
+
+
+# ---- L2 ----
+#
+# 동기화 방식: 계획에서 "있어야 할 에이전트 일정"을 계산하고, 지금 있는 에이전트 일정과 비교해
+# 만들기·시각 고치기·지우기를 한다. 여러 번 불러도 결과가 같다.
+#   편 NOT_BOOKED → "교통편 예매하기" 알림 (면접 7일 전 09:00, 지났으면 다음 정시 + 경고)
+#   편 BOOKED     → 교통편 일정 (출발~도착), 알림 일정은 지움
+#   면접 변경     → 있는 일정의 시각만 새 값으로 (SPEC §2.6)
+
+BOOKING_LEAD_DAYS = 7          # [결정] 면접 최소 7일 전 예매
+REMINDER_AT = time(9, 0)       # [가정]
+REMINDER_MINUTES = 30          # 알림 일정 길이 [가정]
+LEG_LABEL = {"outbound": "가는 편", "return": "귀가편"}
+
+
+class DesiredEvent(NewAgentEvent):
+    past_due: bool = False  # 권장 예매 시점이 지나 '다음 정시'로 잡은 알림
+
+
+def _next_hour(now: datetime) -> datetime:
+    return now.replace(minute=0, second=0, microsecond=0) + timedelta(hours=1)
+
+
+def _legs_text(legs: list | None) -> str:
+    parts = []
+    for leg in legs or []:
+        if isinstance(leg, dict):
+            parts.append(" ".join(str(leg[k]) for k in ("mode", "name", "service_no", "from", "to") if leg.get(k)))
+        else:
+            parts.append(str(leg))
+    return " → ".join(p for p in parts if p)
+
+
+def desired_events(plan: Any, now: datetime) -> tuple[list[DesiredEvent], list[str]]:
+    """계획 → 있어야 할 에이전트 일정 목록과 경고. 순수 함수 (저장소·네트워크 없음)."""
+    iv = plan.interview
+    if iv.start_at is None:
+        raise ApiError(ErrorCode.INVALID_INPUT, "면접 시작 시각이 없어 캘린더 일정을 만들 수 없습니다.")
+    interview_at = to_kst(iv.start_at)
+    company = iv.company or "면접"
+    place = iv.location_name or iv.address or "장소 미정"
+    about = f"면접: {company} {interview_at:%Y-%m-%d %H:%M} / {place}"
+
+    due = datetime.combine(interview_at.date() - timedelta(days=BOOKING_LEAD_DAYS), REMINDER_AT, tzinfo=TZ)
+    past_due = due <= now
+    reminder_start = _next_hour(now) if past_due else due
+
+    legs = {
+        "outbound": (plan.outbound_status, plan.outbound_depart_at, plan.outbound_arrive_at, plan.outbound_legs),
+        "return": (plan.return_status, plan.return_depart_at, plan.return_arrive_at, plan.return_legs),
+    }
+    out: list[DesiredEvent] = []
+    warnings: list[str] = []
+    for leg, (status, dep, arr, detail) in legs.items():
+        label = LEG_LABEL[leg]
+        when = f"{to_kst(dep):%m/%d %H:%M} 출발" if dep else "시각 미정(면접 종료 미확인)"
+        if status == "NOT_BOOKED":
+            out.append(DesiredEvent(
+                kind=f"booking_reminder_{leg}", plan_id=plan.id, past_due=past_due,
+                title=f"[교통편 예매] {company} {label}",
+                start_at=reminder_start, end_at=reminder_start + timedelta(minutes=REMINDER_MINUTES),
+                reminder_minutes=0,
+                description=f"{label} {when} 승차권을 예매하세요. {_legs_text(detail)}\n{about}".strip(),
+            ))
+            if past_due:
+                warnings.append(f"{label}: 권장 예매 시점({due:%m/%d})이 지났습니다. 알림을 {reminder_start:%m/%d %H:%M}로 잡았습니다.")
+        elif dep and arr:
+            out.append(DesiredEvent(
+                kind=leg, plan_id=plan.id, title=f"[면접 이동] {company} {label}",
+                start_at=dep, end_at=arr,
+                description=f"{_legs_text(detail)}\n{about}".strip(),
+            ))
+        else:
+            warnings.append(f"{label}: 예매 완료로 표시됐지만 시각이 없어 교통편 일정을 만들지 않았습니다.")
+    return out, warnings
+
+
+def _brief(ev: ScheduleEvent | DesiredEvent, event_id: str | None = None) -> dict[str, Any]:
+    return {"kind": ev.kind, "event_id": event_id or getattr(ev, "id", None), "title": ev.title,
+            "start_at": iso(ev.start_at), "end_at": iso(ev.end_at)}
+
+
+class RegisterPlanInput(BaseModel):
+    plan_id: int = Field(ge=1, description="저장된 이동 계획 ID. 제목·시각은 서버가 계획에서 읽는다")
+
+
+@safe_tool
+def register_plan_to_calendar(plan_id: int, settings: Settings | None = None, store: ScheduleStore | None = None,
+                              now: datetime | None = None) -> ToolResult:
+    """L2. 이동 계획 → 예매 알림·교통편 일정 동기화. 에이전트가 만든 그 계획의 일정만 건드린다."""
+    from app.repositories.plans import get_plan
+
+    s = settings or get_settings()
+    args = RegisterPlanInput(plan_id=plan_id)
+    plan = get_plan(args.plan_id, s.db_path)
+    if plan is None:
+        raise ApiError(ErrorCode.NOT_FOUND, f"이동 계획 {args.plan_id} 이 없습니다.")
+    want, warnings = desired_events(plan, to_kst(now or datetime.now(TZ)))
+
+    st = store or get_store(s)
+    existing: dict[str, list[ScheduleEvent]] = {}
+    for ev in st.list_agent_events(plan.id):
+        existing.setdefault(ev.kind or "", []).append(ev)
+
+    result: dict[str, list] = {"created": [], "updated": [], "deleted": [], "kept": []}
+    for d in want:
+        have = existing.pop(d.kind, [])
+        for extra in have[1:]:  # 같은 종류가 여러 개면 하나만 남긴다
+            st.delete_event(extra.id)
+            result["deleted"].append(_brief(extra))
+        if not have:
+            created = st.create_event(NewAgentEvent(**d.model_dump(exclude={"past_due"})))
+            result["created"].append(_brief(created))
+            continue
+        cur = have[0]
+        same = to_kst(cur.start_at) == d.start_at and to_kst(cur.end_at) == d.end_at
+        if same or (d.past_due and d.kind.startswith("booking_reminder")):
+            result["kept"].append(_brief(cur))  # 기한 지난 알림은 매번 다음 정시로 밀지 않는다
+        else:
+            result["updated"].append(_brief(st.update_event_time(cur.id, d.start_at, d.end_at)))
+    for leftovers in existing.values():  # 더 이상 필요 없는 일정 (예: 예매 완료된 편의 알림)
+        for ev in leftovers:
+            st.delete_event(ev.id)
+            result["deleted"].append(_brief(ev))
+
+    backend = "Google Calendar" if isinstance(st, GoogleCalendarStore) else "로컬 일정"
+    return ToolResult.success({"plan_id": plan.id, **result, "warnings": warnings}, basis=backend)
