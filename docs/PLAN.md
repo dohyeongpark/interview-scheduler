@@ -169,7 +169,7 @@ UI·API보다 **CLI로 R1이 끝까지 도는 것**을 먼저 만듭니다(M3 �
 | `plan`: `PLAN_MODEL`, Tool 명세 → `TaskList` 구조화 출력 + 검증기 | `app/agents/nodes/plan.py`, `app/agents/plan_validator.py` | 재계획 프롬프트에 SPEC §5.4 권장 순서 |
 | `execute`: `depends_on` 순서 실행, 앞 결과 → 다음 인자 연결, 실패 후 계속 | `app/agents/nodes/execute.py` | T1 → T2·T4 인자 연결이 핵심 |
 | `judge`: M2 함수 호출만 | `app/agents/nodes/judge.py` | |
-| `respond`: `PLAN_MODEL`, 추천 안 + 기준 + 근거 + 제외 사유 + 예약 링크 + 예매 기한 | `app/agents/nodes/respond.py`, `app/agents/links.py` | 링크는 날짜·구간 조건 불가 시 기본 페이지 + 조건 표시 |
+| `respond`: `PLAN_MODEL`, 추천 안 + 기준 + 근거 + 제외 사유 + 예약 링크 + 예매 기한 | `app/agents/nodes/respond.py`, `app/agents/links.py` | 링크는 `links.build_booking_link` (완료). 코레일은 조건 담은 링크, 나머지는 기본 페이지 + 조건 표시 |
 | 변경 안내 매칭(`thread_id` → 회사명), 연결 계획 `needs_review` | `app/agents/nodes/analyze_post.py` | §2.6 |
 | CLI 실행기 | `backend/cli.py` | `python cli.py "..."` |
 
