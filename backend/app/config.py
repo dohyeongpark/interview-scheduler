@@ -29,6 +29,11 @@ class ConfigError(RuntimeError):
     """필수 설정이 없거나 형식이 잘못됨."""
 
 
+class ScheduleBackend(str, Enum):
+    LOCAL = "local"    # SQLite schedule_events (FR-23 1단계)
+    GOOGLE = "google"  # Google Calendar primary
+
+
 class ToolMode(str, Enum):
     LIVE = "live"      # 실호출 + 캐시
     RECORD = "record"  # 실호출 후 픽스처 저장
@@ -49,6 +54,7 @@ class Settings:
     kakao_rest_api_key: str = field(repr=False)
     google_credentials_file: Path
     google_token_file: Path
+    schedule_backend: ScheduleBackend
 
     tool_mode: ToolMode
     cache_ttl_hours: int
@@ -103,6 +109,11 @@ def load_settings(env_file: Path | None = None) -> Settings:
         tool_mode = ToolMode(mode_raw)
     except ValueError as e:
         raise ConfigError(f"TOOL_MODE 는 live|record|replay 중 하나여야 합니다: {mode_raw!r}") from e
+    backend_raw = _str("SCHEDULE_BACKEND", "local").lower()
+    try:
+        schedule_backend = ScheduleBackend(backend_raw)
+    except ValueError as e:
+        raise ConfigError(f"SCHEDULE_BACKEND 는 local|google 중 하나여야 합니다: {backend_raw!r}") from e
 
     return Settings(
         llm_base_url=_str("LLM_BASE_URL"),
@@ -114,6 +125,7 @@ def load_settings(env_file: Path | None = None) -> Settings:
         kakao_rest_api_key=_str("KAKAO_REST_API_KEY"),
         google_credentials_file=_path("GOOGLE_CREDENTIALS_FILE", "secrets/credentials.json"),
         google_token_file=_path("GOOGLE_TOKEN_FILE", "secrets/token.json"),
+        schedule_backend=schedule_backend,
         tool_mode=tool_mode,
         cache_ttl_hours=_int("CACHE_TTL_HOURS", 24),
         cache_ignore_expiry=_bool("CACHE_IGNORE_EXPIRY"),

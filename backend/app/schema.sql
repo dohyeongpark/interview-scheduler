@@ -103,6 +103,26 @@ BEGIN
     SELECT RAISE(ABORT, 'execution_logs is append-only');
 END;
 
+-- 로컬 캘린더 (FR-23 LocalScheduleStore). Google Calendar 로 바꿔도 입출력 형식은 같다.
+-- created_by_agent = 0 인 행은 사용자의 기존 일정을 흉내 낸 것 (개발·시연용)
+CREATE TABLE IF NOT EXISTS schedule_events (
+    id                TEXT PRIMARY KEY,
+    title             TEXT NOT NULL,
+    start_at          TEXT NOT NULL,     -- 종일 일정은 그날 00:00
+    end_at            TEXT NOT NULL,     -- 종일 일정은 다음 날 00:00 (끝 제외)
+    all_day           INTEGER NOT NULL DEFAULT 0 CHECK (all_day IN (0, 1)),
+    created_by_agent  INTEGER NOT NULL DEFAULT 0 CHECK (created_by_agent IN (0, 1)),
+    kind              TEXT,              -- 에이전트 일정: booking_reminder | outbound | return
+    plan_id           INTEGER,
+    description       TEXT,
+    reminder_minutes  INTEGER,
+    created_at        TEXT NOT NULL,
+    updated_at        TEXT NOT NULL,
+    CHECK (end_at > start_at)
+);
+CREATE INDEX IF NOT EXISTS idx_schedule_events_range ON schedule_events(start_at, end_at);
+CREATE INDEX IF NOT EXISTS idx_schedule_events_plan  ON schedule_events(plan_id);
+
 CREATE TABLE IF NOT EXISTS cache_entries (
     key            TEXT PRIMARY KEY,
     api            TEXT NOT NULL,

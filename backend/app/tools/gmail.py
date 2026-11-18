@@ -12,17 +12,16 @@ import base64
 import html
 import logging
 import re
-import socket
 import sqlite3
 from datetime import date as Date
 from datetime import datetime, time, timedelta
 from typing import Any, Protocol
 
-from google.auth.exceptions import RefreshError, TransportError
 from pydantic import BaseModel, Field
 
 from app.config import TZ, Settings, ToolMode, get_settings
 from app.db import connect
+from app.integrations.google_auth import execute, load_credentials
 from app.schemas.tool import ErrorCode, ToolResult
 from app.tools.base import ApiError, safe_tool
 from app.tools.cache import FixtureStore, make_key
@@ -50,47 +49,17 @@ class GmailClient(Protocol):
     def get_message(self, message_id: str) -> dict: ...
 
 
-def _http_error(e: Exception) -> ApiError:
-    status = getattr(getattr(e, "resp", None), "status", None)
-    text = str(getattr(e, "content", b"") or b"").lower()
-    if status == 401:
-        return ApiError(ErrorCode.AUTH_FAILED, "Google 인증이 만료되었습니다. 설정 화면에서 Google 을 다시 연결하세요.")
-    if status == 429 or (status == 403 and "ratelimitexceeded" in text):  # rateLimitExceeded, userRateLimitExceeded
-        return ApiError(ErrorCode.RATE_LIMITED, "Gmail API 호출 한도를 넘었습니다.")
-    if status == 403:
-        return ApiError(ErrorCode.AUTH_FAILED, "Gmail 접근 권한이 없습니다. 설정 화면에서 Google 을 다시 연결하세요.")
-    if status == 404:
-        return ApiError(ErrorCode.NOT_FOUND, "메일을 찾을 수 없습니다.")
-    return ApiError(ErrorCode.UPSTREAM_ERROR, f"Gmail API 오류 (HTTP {status}).")
-
-
 class LiveGmailClient:
     def __init__(self, settings: Settings):
         from googleapiclient.discovery import build
 
-        from app.integrations.google_auth import load_credentials
-
         self._svc = build("gmail", "v1", credentials=load_credentials(settings), cache_discovery=False)
 
-    def _run(self, request) -> dict:
-        from googleapiclient.errors import HttpError
-
-        try:
-            return request.execute(num_retries=1)
-        except HttpError as e:
-            raise _http_error(e) from e
-        except RefreshError as e:
-            raise ApiError(ErrorCode.AUTH_FAILED, "Google 인증이 만료되었습니다. 설정 화면에서 Google 을 다시 연결하세요.") from e
-        except (socket.timeout, TimeoutError) as e:
-            raise ApiError(ErrorCode.TIMEOUT, "Gmail 응답 시간이 초과되었습니다.") from e
-        except (TransportError, OSError) as e:
-            raise ApiError(ErrorCode.UPSTREAM_ERROR, "Gmail 에 연결할 수 없습니다.") from e
-
     def list_messages(self, q: str, max_results: int) -> dict:
-        return self._run(self._svc.users().messages().list(userId="me", q=q, maxResults=max_results))
+        return execute(self._svc.users().messages().list(userId="me", q=q, maxResults=max_results), "Gmail")
 
     def get_message(self, message_id: str) -> dict:
-        return self._run(self._svc.users().messages().get(userId="me", id=message_id, format="full"))
+        return execute(self._svc.users().messages().get(userId="me", id=message_id, format="full"), "Gmail")
 
 
 class FixtureGmailClient:

@@ -9,7 +9,10 @@
 """
 from __future__ import annotations
 
-from google.auth.exceptions import RefreshError
+import socket
+from typing import Any
+
+from google.auth.exceptions import RefreshError, TransportError
 from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
 
@@ -49,3 +52,34 @@ def load_credentials(settings: Settings | None = None) -> Credentials:
         raise ApiError(ErrorCode.AUTH_FAILED, "Google 인증이 만료되었습니다. " + RECONNECT) from e
     path.write_text(creds.to_json(), encoding="utf-8")
     return creds
+
+
+def http_error(e: Exception, service: str) -> ApiError:
+    """googleapiclient HttpError → SPEC §4.2 실패 코드."""
+    status = getattr(getattr(e, "resp", None), "status", None)
+    text = str(getattr(e, "content", b"") or b"").lower()
+    if status == 401:
+        return ApiError(ErrorCode.AUTH_FAILED, "Google 인증이 만료되었습니다. " + RECONNECT)
+    if status == 429 or (status == 403 and "ratelimitexceeded" in text):  # rateLimitExceeded, userRateLimitExceeded
+        return ApiError(ErrorCode.RATE_LIMITED, f"{service} API 호출 한도를 넘었습니다.")
+    if status == 403:
+        return ApiError(ErrorCode.AUTH_FAILED, f"{service} 접근 권한이 없습니다. " + RECONNECT)
+    if status in (404, 410):  # 410: 이미 삭제된 일정
+        return ApiError(ErrorCode.NOT_FOUND, f"{service} 항목을 찾을 수 없습니다.")
+    return ApiError(ErrorCode.UPSTREAM_ERROR, f"{service} API 오류 (HTTP {status}).")
+
+
+def execute(request: Any, service: str) -> Any:
+    """googleapiclient 요청 실행. 모든 실패를 ApiError 로 바꾼다. 5xx 는 클라이언트가 1회 재시도."""
+    from googleapiclient.errors import HttpError
+
+    try:
+        return request.execute(num_retries=1)
+    except HttpError as e:
+        raise http_error(e, service) from e
+    except RefreshError as e:
+        raise ApiError(ErrorCode.AUTH_FAILED, "Google 인증이 만료되었습니다. " + RECONNECT) from e
+    except (socket.timeout, TimeoutError) as e:
+        raise ApiError(ErrorCode.TIMEOUT, f"{service} 응답 시간이 초과되었습니다.") from e
+    except (TransportError, OSError) as e:
+        raise ApiError(ErrorCode.UPSTREAM_ERROR, f"{service} 에 연결할 수 없습니다.") from e

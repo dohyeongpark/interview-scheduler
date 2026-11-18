@@ -170,8 +170,9 @@ def test_valid_token_loads(s, tmp_path):
     (403, b'{"error":{"errors":[{"reason":"userRateLimitExceeded"}]}}', ErrorCode.RATE_LIMITED),
     (429, b"", ErrorCode.RATE_LIMITED),
     (404, b"", ErrorCode.NOT_FOUND),
+    (410, b"", ErrorCode.NOT_FOUND),
     (500, b"", ErrorCode.UPSTREAM_ERROR),
 ])
 def test_http_error_mapping(status, content, code):
     err = SimpleNamespace(resp=SimpleNamespace(status=status), content=content)
-    assert gmail._http_error(err).code is code
+    assert google_auth.http_error(err, "Gmail").code is code
