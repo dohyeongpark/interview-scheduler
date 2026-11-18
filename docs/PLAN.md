@@ -1,0 +1,253 @@
+# 면접 이동 플래너 — MVP 개발 계획
+
+- 상태: v1 (2026-11-18)
+- 기준: [SPEC.md](../SPEC.md) v2.1, [API 점검 결과](../scripts/api_check/README.md) (2026-11-18 완료)
+- 일정 **[가정]**: 1일차 2026-11-18(수) 오후 ~ 3일차 2026-11-20(금). 3일차 오후는 산출물·시연 준비
+
+---
+
+## 1. MVP 범위
+
+| 포함 (필수 FR-01~FR-19, NFR-01~NFR-07) | 제외 |
+| --- | --- |
+| T1~T6 Tool + 레지스트리 + 응답 캐시 | 확장 FR-20~FR-23 (§7 여유 시간이 있을 때만) |
+| LangGraph 그래프 analyze → plan → execute → judge → respond, 재계획 3회 | SPEC §9 범위 밖 항목 전부 |
+| §5.2 판단 계산식(왕복 비용, 숙박비 상한, 귀가편) | 비동기(`httpx`), SQLAlchemy |
+| `EventBus` + 로깅 서브 Agent + 실행 로그 조회·삭제 | 대화 맥락의 재시작 후 유지(`InMemorySaver`로 충분) |
+| 이동 계획·면접 CRUD, 면접 변경 안내 처리(§2.6) | |
+| FastAPI 서버 + 화면 4개(대화, 계획 관리, 실행 로그, 설정) + SSE 진행 표시 | |
+| 시나리오 S1~S7 검증 기록 | |
+
+**미정 사항 기본값** (SPEC §12 — 바꾸려면 1일차 안에 결정)
+
+| 항목 | 기본값 | 이유 |
+| --- | --- | --- |
+| 프론트엔드 | **Vanilla JS + `fetch`** (빌드 없음, FastAPI가 정적 파일 서빙) | 3일 일정에서 빌드·CORS 설정 시간을 없앰 |
+| LLM 모델 | **[결정]** 작업별 3개 환경 변수 → §1.1 | — |
+| Google OAuth 게시 상태 | Testing | 3일 프로젝트에는 7일 만료로 충분 |
+| 도착 여유 시간 조정 범위 | 30~60분 | SPEC 가정 그대로 |
+| 붙여넣기 변경 안내 매칭 | 회사명 대조 + 후보 2개 이상이면 되묻기 | SPEC §2.6 그대로 |
+
+### 1.1 LLM 모델 설정 [결정]
+
+**작업별 모델**
+
+| 작업 | 환경 변수 | 기본 모델 | 쓰는 노드 | 비고 |
+| --- | --- | --- | --- | --- |
+| 메일 분류 + 면접 정보 추출 | `EXTRACT_MODEL` | `gpt-6.1-sol` | `analyze` (의도가 `PARSE_NOTICE`·`FETCH_MAIL`일 때) | 오추출이 치명적이라 정확도 우선. 후보 메일 본문 전체를 입력 |
+| 의도 분류, 자연어 조정 → 제약 변환 | `CHAT_MODEL` | `gpt-6-luna` | `analyze` (모든 발화의 첫 호출) | 대화 중에 호출되므로 응답 속도 우선 |
+| 작업 계획·재계획, 동선 안 선택·설명 | `PLAN_MODEL` | `gpt-6-luna` | `plan`, `respond` | 결과가 부족하면 `gpt-6.1-sol`로 교체 |
+
+- `analyze`는 LLM을 최대 두 번 부릅니다. 먼저 `CHAT_MODEL`이 의도·제약을 판정하고, 안내 원문이나 메일이 있을 때만 `EXTRACT_MODEL`이 분류·추출을 합니다.
+- 모델 이름은 코드에 하드코딩하지 않고 위 환경 변수로만 읽습니다.
+- 엔드포인트와 키도 `LLM_BASE_URL`, `LLM_API_KEY`로 분리합니다. 개발 중에는 SSAFY GMS, 최종 제출 때는 OpenAI API를 씁니다. SPEC §8.2의 `OPENAI_BASE_URL`·`OPENAI_API_KEY`는 이 이름으로 바꿉니다.
+
+**구조화 출력 규칙**
+- 추출과 제약 변환은 JSON 스키마를 강제하는 구조화 출력(Structured Outputs)으로 받습니다.
+- 스키마에 맞지 않으면 1회 재시도하고, 그래도 안 맞으면 사용자 확인으로 넘깁니다. 재시도는 `llm_decision` 이벤트에 남깁니다.
+- 추출 결과에는 필드마다 근거가 된 원문 문장(`source_quote`)을 함께 받습니다. 확인 화면에서 원문 인용으로 표시합니다.
+
+**메일 분류 값** (SPEC §2.2 분류와의 대응)
+
+| 분류 값 | SPEC §2.2 | 처리 |
+| --- | --- | --- |
+| `interview_confirmed` | `CONFIRMED` | **같은 호출에서** 장소·시간·준비물 추출 → `Interview` 초안 → 사용자 확인 |
+| `change_notice` **[유지]** | `CHANGE_NOTICE` | 기존 `Interview` 매칭·갱신(SPEC §2.6). 바뀐 필드만 같은 호출에서 추출 |
+| `schedule_request` | `RESCHEDULE_REQUEST` | MVP에서는 사용자에게 알리기만 함 |
+| `rejection_or_result` | `RESULT_OR_OTHER` | 무시 |
+| `ad_newsletter` | `AD_NEWSLETTER` | 무시 |
+| `unknown` | `UNCERTAIN` | 버리지 않고 "면접 안내인가요?" 질문 |
+
+> 받은 설정의 분류 값에는 변경 안내가 없습니다. 하지만 SPEC v2.1에서 변경 안내는 기존 `Interview`를 갱신하기로 결정했고 시나리오 S7이 이 분류에 의존하므로, `change_notice`를 남겨 두었습니다.
+
+---
+
+## 2. API 점검에서 확인한 사실 → 설계 반영
+
+SPEC §4.3을 구현하기 전에 아래를 반영합니다. 3일차 문서 정리 때 SPEC에도 옮깁니다.
+
+| # | 확인한 사실 | 반영 |
+| --- | --- | --- |
+| A | ODsay는 **Flex(건당 25원, VAT 별도, 후불)로 전환함**(2026-11-18). 하루 한도는 없지만 R1 한 번에 T1 1 + T2 4(열차·버스 × 왕복) + T4 4 ≈ 9건(약 225원) | 개발 중에는 실제 호출 + 응답 캐시. 테스트는 결과가 매번 같도록 **픽스처 재생 모드**(§3.1)를 씀. 호출 건수는 `tool_result` 이벤트로 셈 |
+| B | T1(`searchPubTransPathT`)이 대구→강남에 **후보 18개**를 줌(동대구→수서/서울/광명, 서대구·동대구 고속터미널, 항공 복합 등) | T1 정규화에서 `(mode, from_terminal, to_terminal)`로 중복 제거 후 **수단별 상위 2쌍**만 남김. 항공(`trafficType 7`)·복합(`pathType 20`)은 MVP에서 제외 사유로 기록 |
+| C | 열차 운행정보(`trainServiceTime`)는 **날짜 입력이 없음**. `runDay`와 `generalFare{weekday,weekend,holiday}`로 옴. 요금이 문자열 | T2가 면접 날짜의 요일로 `runDay` 필터 + 요금 선택, `meta.basis = "정적 시간표, 평일 요금"`. 공휴일 판정은 **[가정]** 하지 않고 평일/주말만 |
+| D | 버스(`searchInterBusSchedule`)는 **도착 시각이 없고 `wasteTime`(분)만** 있음. 데이터는 **금요일 기준**, `lastTime`이 `25:30`처럼 24시를 넘음 | `arrive_at = depart_at + wasteTime`을 Tool 안에서 계산하고 `meta.basis = "금요일 기준 시간표"`. `HH:MM` 파서는 24시 이상을 다음 날로 처리 |
+| E | 버스 `busClass`가 숫자 코드(1·2·3), 등급별 요금이 다름 | `BUS_CLASS` 매핑은 점검 스크립트 것을 옮김. 저가형 안(`BUDGET`)은 같은 시각대 최저 요금 등급 |
+| F | ODsay 키 오류가 `code 500` + `[ApiKeyAuthFailed]` 메시지로 옴 | 실패 코드 변환은 코드 + 메시지로 판정 (점검 README §3-4 표 그대로) |
+| G | 카카오 좌표가 문자열, 장소명은 주소 검색 0건 → 키워드 검색 필요 | T3: 주소 검색 → 0건이면 키워드 검색 → `float` 변환. 여러 건이면 `AMBIGUOUS` |
+| H | 카카오 숙박(AD5) 결과에 가격 없음, 한 번에 15건·반경 20km 한도 | T5 입력 검증에 한도 반영, `samples`는 최대 5건 |
+| I | Gmail·Calendar OAuth(Desktop, Testing) 동작, `token.json` 공유 가능 | MVP는 Desktop 흐름 토큰을 백엔드가 읽음. 웹 콜백(`/api/auth/google/*`)은 M5에서 붙이고 막히면 "토큰 파일 재생성 안내"로 대체 |
+
+---
+
+## 3. 개발 원칙
+
+### 3.1 픽스처 재생 (테스트 재현성·비용)
+
+ODsay를 Flex로 바꿔서 하루 한도는 없어졌습니다. 그래도 정적 시간표 응답은 바뀔 수 있고 호출마다 요금이 들므로, 자동 테스트는 녹화한 응답으로 돌립니다.
+
+```
+TOOL_MODE=live     # 개발·시연 기본. 실호출 + 응답 캐시(24시간)
+TOOL_MODE=record   # 실호출 후 픽스처로 저장 (캐시 계층과 같은 키 규칙)
+TOOL_MODE=replay   # pytest 기본. tests/fixtures/<api>/<요청 해시>.json 을 읽음. 없으면 NO_RESULT 가 아니라 FIXTURE_MISSING 로 실패
+```
+
+- 픽스처는 `scripts/api_check/out/`의 원본 JSON에서 시작합니다. 개인 메일·일정이 든 Gmail·Calendar 응답은 **가명 처리한 샘플만** 커밋합니다.
+- 캐시 키 규칙(SPEC §8.2: 좌표 소수점 넷째 자리 반올림)과 픽스처 키 규칙을 같게 해서 재생과 캐시가 한 함수를 씁니다.
+- S2·S3(재계획) 픽스처는 이른 시각 면접으로 **한 번만 record** 해 둡니다.
+
+### 3.2 판단 로직은 테스트 먼저
+
+`judge_rules.py`(§5.2 계산식)는 LLM·API와 무관한 순수 함수라 가장 먼저, 가장 촘촘하게 테스트합니다. 재계획·예산·귀가편 버그가 대부분 여기서 납니다.
+
+### 3.3 세로로 먼저 관통
+
+UI·API보다 **CLI로 R1이 끝까지 도는 것**을 먼저 만듭니다(M3 완료 기준). 그 뒤에 FastAPI·화면을 얹습니다.
+
+---
+
+## 4. 마일스톤
+
+각 마일스톤의 "완료 기준"을 만족해야 다음으로 넘어갑니다.
+
+### M0. 뼈대 — 1일차 13:30~14:30
+
+| 작업 | 파일 |
+| --- | --- |
+| `backend/` 디렉터리 구조(SPEC §8.3), `pyproject.toml` 또는 `requirements.txt`, `.env.example` | `backend/` |
+| 설정 로더(`python-dotenv`, `TOOL_MODE`, `LLM_BASE_URL`, `LLM_API_KEY`, `EXTRACT_MODEL`, `CHAT_MODEL`, `PLAN_MODEL`). 모델 변수가 비면 시작할 때 오류 | `app/config.py`, `backend/.env.example` |
+| LLM 클라이언트 팩토리: `get_llm("extract" \| "chat" \| "plan")` → `ChatOpenAI(base_url, api_key, model)` | `app/agents/llm.py` |
+| SQLite 스키마(SPEC §6.3 중 `anomaly_reports` 제외) + 초기화 | `app/db.py`, `app/schema.sql` |
+| Pydantic 공통 모델: `ToolResult{ok,data,meta,error}`, `ErrorCode` enum | `app/schemas/tool.py` |
+| `pytest` 설정, 픽스처 폴더 | `tests/` |
+
+완료 기준: `pytest`가 빈 테스트로 통과, DB 파일 생성
+
+### M1. Tool 계층 (FR-01~FR-04) — 1일차 14:30~18:00
+
+| 작업 | 파일 | 비고 |
+| --- | --- | --- |
+| `call_api()` 공통 래퍼: 타임아웃, 1회 재시도, 실패 코드 변환, 캐시·픽스처 | `app/tools/http.py`, `app/tools/cache.py` | 점검 스크립트 `call()`에서 옮김 |
+| T3 `geocode_place`, T5 `search_lodging_area` | `app/tools/kakao.py` | §2 G·H |
+| T1 `search_intercity_routes`, T2 `get_timetable`, T4 `search_city_route` | `app/tools/odsay.py` | §2 B·C·D·E·F |
+| T6 `search_interview_mails` | `app/tools/gmail.py`, `app/integrations/google_auth.py` | `extract_body()` 옮김, `processed` 표시는 `mail_records` 조회 |
+| `ToolRegistry`: `StructuredTool` + Pydantic 입력 모델, "언제 쓰는지" 설명 | `app/tools/registry.py` | |
+| Tool 테스트: 정상 1건 + 실패 코드별 1건 (재생 모드) | `tests/tools/` | |
+
+완료 기준: 6개 Tool이 live·재생 모드 모두에서 정상·실패 응답을 공통 형식으로 돌려줌. 키를 비우면 `MISSING_API_KEY`(S4)
+
+### M2. 판단 로직 (FR-08) — 2일차 09:00~11:00
+
+| 작업 | 파일 |
+| --- | --- |
+| 시각 유틸: `HH:MM`(24시 이상 포함) + 날짜 → `datetime(Asia/Seoul)` | `app/agents/timeutil.py` |
+| 가는 편 판정(도착 기준, 집 출발 시각, 환승 수), 앞뒤 대안 편 각 1편 | `app/agents/judge_rules.py` |
+| 귀가편 선택(종료 시각 있음/없음), 왕복 비용, `NO_FARE` → 판단 보류 | 〃 |
+| 숙박비 상한 역산, 예산 판정, 안 구성(`SAME_DAY`/`OVERNIGHT`/`BUDGET`) | 〃 |
+| 겹침 판정(같은 날 계획 간) — 저장 시 재사용 | 〃 |
+| 테스트: S1(13:15 기준, 15시 이후 귀가편), S2·S3 불충족, 종료 미확인, 요금 null, 예산 초과 | `tests/test_judge_rules.py` |
+
+완료 기준: 계산식 테스트 전부 통과. 이 모듈은 LLM·네트워크를 import하지 않음
+
+### M3. Agent 그래프 + 로깅 (FR-05~FR-13) — 2일차 11:00~17:00
+
+| 작업 | 파일 | 비고 |
+| --- | --- | --- |
+| `EventBus`(동기, 구독자 예외 격리), 이벤트 모델(§6.1) | `app/events/bus.py` | |
+| 로깅 서브 Agent: 구독 → `execution_logs` INSERT | `app/agents/logging_agent.py` | LLM 없음 |
+| 그래프 상태 `TypedDict`, `StateGraph` 조립, 재계획 조건부 엣지(상한 3) | `app/agents/main_graph.py` | |
+| `analyze`: ① `CHAT_MODEL`로 의도·제약 ② 원문이 있으면 `EXTRACT_MODEL`로 메일 분류 + 추출(필드별 `source_quote`). 스키마 불일치 1회 재시도 → 사용자 확인. 되묻기 판정 | `app/agents/nodes/analyze.py`, `app/schemas/extract.py` | §1.1 분류 값 |
+| `plan`: `PLAN_MODEL`, Tool 명세 → `TaskList` 구조화 출력 + 검증기 | `app/agents/nodes/plan.py`, `app/agents/plan_validator.py` | 재계획 프롬프트에 SPEC §5.4 권장 순서 |
+| `execute`: `depends_on` 순서 실행, 앞 결과 → 다음 인자 연결, 실패 후 계속 | `app/agents/nodes/execute.py` | T1 → T2·T4 인자 연결이 핵심 |
+| `judge`: M2 함수 호출만 | `app/agents/nodes/judge.py` | |
+| `respond`: `PLAN_MODEL`, 추천 안 + 기준 + 근거 + 제외 사유 + 예약 링크 + 예매 기한 | `app/agents/nodes/respond.py`, `app/agents/links.py` | 링크는 날짜·구간 조건 불가 시 기본 페이지 + 조건 표시 |
+| 변경 안내 매칭(`thread_id` → 회사명), 연결 계획 `needs_review` | `app/agents/nodes/analyze_post.py` | §2.6 |
+| CLI 실행기 | `backend/cli.py` | `python cli.py "..."` |
+
+완료 기준 (재생 모드, CLI)
+- S1: 당일 이동 안, 귀가편 포함 응답
+- S2: `replan` 이벤트 1회 이상
+- S3: 3회 후 멈추고 완화 조건 제시
+- S5: `plan` 노드 미통과
+- S6: Tool 호출 없이 면접 시각 질문
+- 로깅 Agent를 구독시키지 않아도 응답이 같음(FR-12 확인 기준)
+
+> **리스크 지점**: `plan` 노드 LLM이 인자를 잘못 만드는 경우. 검증기가 거부·되묻기를 하므로 흐름은 멈추지 않지만, 2일차 15시까지 S1이 안 돌면 **plan 출력을 의도별 템플릿 작업 목록으로 대체하고 LLM은 재계획에서만 쓰는** 축소안으로 전환합니다(LLM이 작업 목록을 구성한다는 설계는 재계획에서 유지).
+
+### M4. 백엔드 API (FR-14~FR-17) — 2일차 17:00~20:00
+
+| 작업 | 파일 |
+| --- | --- |
+| 저장소 클래스: plans, interviews, logs(update 없음), mails, settings | `app/repositories/*.py` |
+| `/api/chat`, `/api/chat/stream`(SSE, `astream(stream_mode="updates")`) | `app/api/chat.py` |
+| `/api/plans` CRUD + 겹침 목록 + PATCH 경고(여유 시간 재검사, 체크인 날짜) | `app/api/plans.py` |
+| `/api/interviews/{id}` PATCH(확인·변경 이력) | `app/api/interviews.py` |
+| `/api/logs` 목록·상세·삭제 | `app/api/logs.py` |
+| `/api/settings`, `/api/auth/google/status` | `app/api/settings.py`, `app/api/auth.py` |
+| 오류 응답 미들웨어: 코드·안내 문구만(NFR-02) | `app/main.py` |
+| API 테스트(`TestClient`) 주요 경로 | `tests/api/` |
+
+완료 기준: `/docs`에서 S1 → 계획 저장 → 예매 완료 PATCH → 로그 조회 → 삭제가 됨. Postman CLI로 컬렉션 실행 가능하게 정리 **[가정]**
+
+### M5. 화면 (FR-18, FR-19) — 3일차 09:00~13:00
+
+| 화면 | 핵심 요소 |
+| --- | --- |
+| 대화 | 입력·붙여넣기, "메일함에서 찾기", 추출 확인 카드(원문 인용·이전→새 값), 동선 안 카드, **실행 단계 타임라인**(SSE, 재계획 지점 강조), 오류 안내 |
+| 계획 관리 | 목록·상세, 예매 기한·남은 일수, 가는 편·귀가편 예매 완료, 시각 수정, 숙소 입력, 삭제, 겹침·재검토·경고 배지 |
+| 실행 로그 | 세션 목록, 이벤트 순서 보기, 삭제 |
+| 설정 | 출발지, 왕복 예산, 여유 시간, Google 연결 상태 |
+
+파일: `frontend/index.html`, `frontend/js/{api,chat,plans,logs,settings}.js`, `frontend/css/app.css`
+
+완료 기준: S1·S4·S7을 화면에서 끝까지 수행. SSE가 막히면 `GET /api/logs/{session_id}` 폴링으로 대체
+
+### M6. 검증·산출물 — 3일차 13:00~18:00
+
+| 작업 | 산출물 |
+| --- | --- |
+| `TOOL_MODE=live`로 S1~S7 실행, 화면·로그 캡처 | `docs/verification.md` |
+| SPEC §2 발견 사항 반영, §10·§12 체크 | `SPEC.md` |
+| 요구사항 정의서·Agent 설계·Tool 정의서·API 명세(`/docs` 캡처) | `docs/` (SPEC §11 매핑) |
+| README: 실행 방법, 키 발급·OAuth 절차(점검 README 재사용), 출처·약관(NFR-07) | `README.md` |
+| 키·토큰·개인 데이터 미포함 확인(`git ls-files`, `.gitignore`) | — |
+
+---
+
+## 5. 일정표
+
+| 날짜 | 오전 | 오후 | 저녁 |
+| --- | --- | --- | --- |
+| 1일차 11/18 | (완료) API 점검, ODsay Flex 전환 | M0, M1 / 16시: GMS에서 §1.1 모델 3종 호출 + 구조화 출력 확인 | M1 마무리, S1~S3 픽스처 record |
+| 2일차 11/19 | M2 | M3 (15시 S1 관통 점검 → 축소안 판단) | M4 |
+| 3일차 11/20 | M5 | M6 | — |
+
+여유가 생기면 FR-23(L1·L2, 로컬 저장소 구현체 → Google) → FR-20 순으로 붙입니다. 2일차 저녁에 M4가 끝나지 않았으면 확장는 하지 않습니다.
+
+---
+
+## 6. 시나리오 ↔ 검증 지점
+
+| 시나리오 | 처음 통과해야 하는 곳 | 최종 확인 |
+| --- | --- | --- |
+| S1 한 번에 충족 | M2 단위 테스트 → M3 CLI | M5 화면 + live |
+| S2 재계획 | M3 CLI (`replan` 이벤트) | 실행 로그 화면에서 재계획 지점 |
+| S3 상한 도달 | M3 CLI (3회 후 종료) | 화면 안내 문구 |
+| S4 Tool 실패 | M1 (`MISSING_API_KEY`) | 화면 오류 안내, 서버 유지 |
+| S5 Tool 불필요 | M3 (`plan` 미통과) | 로그에 `plan` 노드 없음 |
+| S6 되묻기 | M3 (Tool 호출 0건) | 화면 질문 |
+| S7 변경 안내 | M3 매칭 + M4 `needs_review` | 계획 관리 화면 재검토 배지 |
+
+---
+
+## 7. 리스크
+
+| 리스크 | 영향 | 대응 |
+| --- | --- | --- |
+| ODsay Flex 요금 누적(후불) | 예상 밖 비용 | 응답 캐시 필수, 테스트는 재생 모드(§3.1). 같은 Tool·같은 입력 반복 호출은 로그로 확인. 재계획 상한 3회가 호출 수 상한도 됨 |
+| 공인 IP 변경(교육장↔집) | ODsay 전부 `AUTH_FAILED` | ODsay 콘솔에 IP 추가(최대 5개), 재생 모드로 계속 개발 |
+| GMS에서 §1.1 모델을 쓸 수 없거나 구조화 출력(JSON 스키마 강제)을 지원하지 않음 | 추출·계획 노드 동작 불가 | 1일차 16시 확인. 안 되면 GMS에서 되는 모델로 환경 변수만 바꾸고, 구조화 출력은 JSON 모드 + Pydantic 검증으로 대체(SPEC §8.2 대안) |
+| `plan` LLM 출력 불안정 | S1 실패 | 검증기 + 2일차 15시 축소안(M3 리스크 지점) |
+| 정적 시간표가 실제와 다름(요일·공휴일·금요일 기준 버스) | 판단 오차 | `meta.basis`를 응답·화면에 노출, 예매 페이지 확인 안내(SPEC §1.4) |
+| Google refresh token 7일 만료 | T6 `AUTH_FAILED` | 시연 전날 재동의, 화면에 재연결 안내 |
+| SSE + LangGraph 스트리밍 연결 지연 | FR-19 일정 압박 | 폴링 대체안 |
