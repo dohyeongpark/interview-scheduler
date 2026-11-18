@@ -1,0 +1,626 @@
+{
+  "request": {
+    "EX": 127.0276,
+    "EY": 37.4979,
+    "SX": 128.5936,
+    "SY": 35.8655
+  },
+  "status": 200,
+  "body": {
+    "result": {
+      "searchType": 1,
+      "busCount": 7,
+      "trainCount": 10,
+      "airCount": 0,
+      "mixedCount": 1,
+      "path": [
+        {
+          "pathType": 11,
+          "info": {
+            "totalTime": 91,
+            "totalPayment": 37500,
+            "transitCount": 1,
+            "firstStartStation": "동대구",
+            "lastEndStation": "수서",
+            "totalDistance": 261899
+          },
+          "subPath": [
+            {
+              "trafficType": 4,
+              "trainType": 1,
+              "distance": 261899,
+              "sectionTime": 91,
+              "payment": 37500,
+              "trainSpSeatYn": "Y",
+              "trainSpSeatPayment": 54400,
+              "startName": "동대구",
+              "endName": "수서",
+              "startID": 3300074,
+              "endID": 3300333,
+              "startCityCode": 4000,
+              "endCityCode": 1000,
+              "startX": 128.628464,
+              "startY": 35.879655,
+              "endX": 127.104375,
+              "endY": 37.485544,
+              "intervalTime": 23,
+              "intervalCount": 42
+            }
+          ]
+        },
+        {
+          "pathType": 11,
+          "info": {
+            "totalTime": 102,
+            "totalPayment": 39000,
+            "transitCount": 1,
+            "firstStartStation": "동대구",
+            "lastEndStation": "서울",
+            "totalDistance": 286600
+          },
+          "subPath": [
+            {
+              "trafficType": 4,
+              "trainType": 1,
+              "distance": 286600,
+              "sectionTime": 102,
+              "payment": 39000,
+              "trainSpSeatYn": "Y",
+              "trainSpSeatPayment": 56600,
+              "startName": "동대구",
+              "endName": "서울",
+              "startID": 3300074,
+              "endID": 3300128,
+              "startCityCode": 4000,
+              "endCityCode": 1000,
+              "startX": 128.628464,
+              "startY": 35.879655,
+              "endX": 126.970681,
+              "endY": 37.554522,
+              "intervalTime": 10,
+              "intervalCount": 87
+            }
+          ]
+        },
+        {
+          "pathType": 11,
+          "info": {
+            "totalTime": 97,
+            "totalPayment": 37900,
+            "transitCount": 1,
+            "firstStartStation": "서대구",
+            "lastEndStation": "서울",
+            "totalDistance": 280800
+          },
+          "subPath": [
+            {
+              "trafficType": 4,
+              "trainType": 1,
+              "distance": 280800,
+              "sectionTime": 97,
+              "payment": 37900,
+              "trainSpSeatYn": "Y",
+              "trainSpSeatPayment": 55000,
+              "startName": "서대구",
+              "endName": "서울",
+              "startID": 3300371,
+              "endID": 3300128,
+              "startCityCode": 4000,
+              "endCityCode": 1000,
+              "startX": 128.539954,
+              "startY": 35.881484,
+              "endX": 126.970681,
+              "endY": 37.554522,
+              "intervalTime": 61,
+              "intervalCount": 15
+            }
+          ]
+        },
+        {
+          "pathType": 11,
+          "info": {
+            "totalTime": 96,
+            "totalPayment": 36500,
+            "transitCount": 1,
+            "firstStartStation": "서대구",
+            "lastEndStation": "수서",
+            "totalDistance": 254500
+          },
+          "subPath": [
+            {
+              "trafficType": 4,
+              "trainType": 1,
+              "distance": 254500,
+              "sectionTime": 96,
+              "payment": 36500,
+              "trainSpSeatYn": "Y",
+              "trainSpSeatPayment": 52900,
+              "startName": "서대구",
+              "endName": "수서",
+              "startID": 3300371,
+              "endID": 3300333,
+              "startCityCode": 4000,
+              "endCityCode": 1000,
+              "startX": 128.539954,
+              "startY": 35.881484,
+              "endX": 127.104375,
+              "endY": 37.485544,
+              "intervalTime": 88,
+              "intervalCount": 6
+            }
+          ]
+        },
+        {
+          "pathType": 11,
+          "info": {
+            "totalTime": 134,
+            "totalPayment": 31800,
+            "transitCount": 1,
+            "firstStartStation": "동대구",
+            "lastEndStation": "영등포",
+            "totalDistance": 277600
+          },
+          "subPath": [
+            {
+              "trafficType": 4,
+              "trainType": 1,
+              "distance": 277600,
+              "sectionTime": 134,
+              "payment": 31800,
+              "trainSpSeatYn": "Y",
+              "trainSpSeatPayment": 46100,
+              "startName": "동대구",
+              "endName": "영등포",
+              "startID": 3300074,
+              "endID": 3300177,
+              "startCityCode": 4000,
+              "endCityCode": 1000,
+              "startX": 128.628464,
+              "startY": 35.879655,
+              "endX": 126.907779,
+              "endY": 37.515519,
+              "intervalTime": 171,
+              "intervalCount": 4
+            }
+          ]
+        },
+        {
+          "pathType": 12,
+          "info": {
+            "totalTime": 190,
+            "totalPayment": 30000,
+            "transitCount": 1,
+            "firstStartStation": "서대구고속버스터미널",
+            "lastEndStation": "서울고속버스터미널",
+            "totalDistance": 278031
+          },
+          "subPath": [
+            {
+              "trafficType": 5,
+              "distance": 278031,
+              "sectionTime": 190,
+              "payment": 30000,
+              "startName": "서대구고속버스터미널",
+              "endName": "서울고속버스터미널",
+              "startID": 3400053,
+              "endID": 4000057,
+              "startCityCode": 4000,
+              "endCityCode": 1000,
+              "startX": 128.561413,
+              "startY": 35.890236,
+              "endX": 127.005847,
+              "endY": 37.50568,
+              "intervalTime": 43,
+              "intervalCount": 21
+            }
+          ]
+        },
+        {
+          "pathType": 11,
+          "info": {
+            "totalTime": 189,
+            "totalPayment": 30300,
+            "transitCount": 1,
+            "firstStartStation": "대구",
+            "lastEndStation": "영등포",
+            "totalDistance": 314000
+          },
+          "subPath": [
+            {
+              "trafficType": 4,
+              "trainType": 6,
+              "distance": 314000,
+              "sectionTime": 189,
+              "payment": 30300,
+              "trainSpSeatYn": "N",
+              "trainSpSeatPayment": 0,
+              "startName": "대구",
+              "endName": "영등포",
+              "startID": 3300062,
+              "endID": 3300177,
+              "startCityCode": 4000,
+              "endCityCode": 1000,
+              "startX": 128.596031,
+              "startY": 35.876081,
+              "endX": 126.907779,
+              "endY": 37.515519,
+              "intervalTime": 77,
+              "intervalCount": 11
+            }
+          ]
+        },
+        {
+          "pathType": 12,
+          "info": {
+            "totalTime": 210,
+            "totalPayment": 30000,
+            "transitCount": 1,
+            "firstStartStation": "동대구터미널",
+            "lastEndStation": "서울고속버스터미널",
+            "totalDistance": 282647
+          },
+          "subPath": [
+            {
+              "trafficType": 5,
+              "distance": 282647,
+              "sectionTime": 210,
+              "payment": 30000,
+              "startName": "동대구터미널",
+              "endName": "서울고속버스터미널",
+              "startID": 4000298,
+              "endID": 4000057,
+              "startCityCode": 4000,
+              "endCityCode": 1000,
+              "startX": 128.630225,
+              "startY": 35.878258,
+              "endX": 127.005847,
+              "endY": 37.50568,
+              "intervalTime": 43,
+              "intervalCount": 21
+            }
+          ]
+        },
+        {
+          "pathType": 11,
+          "info": {
+            "totalTime": 202,
+            "totalPayment": 31100,
+            "transitCount": 1,
+            "firstStartStation": "대구",
+            "lastEndStation": "서울",
+            "totalDistance": 323100
+          },
+          "subPath": [
+            {
+              "trafficType": 4,
+              "trainType": 6,
+              "distance": 323100,
+              "sectionTime": 202,
+              "payment": 31100,
+              "trainSpSeatYn": "N",
+              "trainSpSeatPayment": 0,
+              "startName": "대구",
+              "endName": "서울",
+              "startID": 3300062,
+              "endID": 3300128,
+              "startCityCode": 4000,
+              "endCityCode": 1000,
+              "startX": 128.596031,
+              "startY": 35.876081,
+              "endX": 126.970681,
+              "endY": 37.554522,
+              "intervalTime": 70,
+              "intervalCount": 11
+            }
+          ]
+        },
+        {
+          "pathType": 11,
+          "info": {
+            "totalTime": 195,
+            "totalPayment": 30600,
+            "transitCount": 1,
+            "firstStartStation": "동대구",
+            "lastEndStation": "영등포",
+            "totalDistance": 317200
+          },
+          "subPath": [
+            {
+              "trafficType": 4,
+              "trainType": 6,
+              "distance": 317200,
+              "sectionTime": 195,
+              "payment": 30600,
+              "trainSpSeatYn": "N",
+              "trainSpSeatPayment": 0,
+              "startName": "동대구",
+              "endName": "영등포",
+              "startID": 3300074,
+              "endID": 3300177,
+              "startCityCode": 4000,
+              "endCityCode": 1000,
+              "startX": 128.628464,
+              "startY": 35.879655,
+              "endX": 126.907779,
+              "endY": 37.515519,
+              "intervalTime": 77,
+              "intervalCount": 11
+            }
+          ]
+        },
+        {
+          "pathType": 11,
+          "info": {
+            "totalTime": 208,
+            "totalPayment": 31400,
+            "transitCount": 1,
+            "firstStartStation": "동대구",
+            "lastEndStation": "서울",
+            "totalDistance": 326300
+          },
+          "subPath": [
+            {
+              "trafficType": 4,
+              "trainType": 6,
+              "distance": 326300,
+              "sectionTime": 208,
+              "payment": 31400,
+              "trainSpSeatYn": "N",
+              "trainSpSeatPayment": 0,
+              "startName": "동대구",
+              "endName": "서울",
+              "startID": 3300074,
+              "endID": 3300128,
+              "startCityCode": 4000,
+              "endCityCode": 1000,
+              "startX": 128.628464,
+              "startY": 35.879655,
+              "endX": 126.970681,
+              "endY": 37.554522,
+              "intervalTime": 70,
+              "intervalCount": 11
+            }
+          ]
+        },
+        {
+          "pathType": 12,
+          "info": {
+            "totalTime": 210,
+            "totalPayment": 30200,
+            "transitCount": 1,
+            "firstStartStation": "동대구터미널",
+            "lastEndStation": "동서울종합터미널",
+            "totalDistance": 279956
+          },
+          "subPath": [
+            {
+              "trafficType": 5,
+              "distance": 279956,
+              "sectionTime": 210,
+              "payment": 30200,
+              "startName": "동대구터미널",
+              "endName": "동서울종합터미널",
+              "startID": 4000298,
+              "endID": 4000035,
+              "startCityCode": 4000,
+              "endCityCode": 1000,
+              "startX": 128.630225,
+              "startY": 35.878258,
+              "endX": 127.094062,
+              "endY": 37.534393,
+              "intervalTime": 79,
+              "intervalCount": 10
+            }
+          ]
+        },
+        {
+          "pathType": 12,
+          "info": {
+            "totalTime": 210,
+            "totalPayment": 30200,
+            "transitCount": 1,
+            "firstStartStation": "서대구고속버스터미널",
+            "lastEndStation": "동서울종합터미널",
+            "totalDistance": 275340
+          },
+          "subPath": [
+            {
+              "trafficType": 5,
+              "distance": 275340,
+              "sectionTime": 210,
+              "payment": 30200,
+              "startName": "서대구고속버스터미널",
+              "endName": "동서울종합터미널",
+              "startID": 3400053,
+              "endID": 4000035,
+              "startCityCode": 4000,
+              "endCityCode": 1000,
+              "startX": 128.561413,
+              "startY": 35.890236,
+              "endX": 127.094062,
+              "endY": 37.534393,
+              "intervalTime": 79,
+              "intervalCount": 10
+            }
+          ]
+        },
+        {
+          "pathType": 11,
+          "info": {
+            "totalTime": 194,
+            "totalPayment": 30300,
+            "transitCount": 1,
+            "firstStartStation": "대구",
+            "lastEndStation": "영등포",
+            "totalDistance": 314000
+          },
+          "subPath": [
+            {
+              "trafficType": 4,
+              "trainType": 6,
+              "distance": 314000,
+              "sectionTime": 194,
+              "payment": 30300,
+              "trainSpSeatYn": "N",
+              "trainSpSeatPayment": 0,
+              "startName": "대구",
+              "endName": "영등포",
+              "startID": 3300062,
+              "endID": 3300177,
+              "startCityCode": 4000,
+              "endCityCode": 1000,
+              "startX": 128.596031,
+              "startY": 35.876081,
+              "endX": 126.907779,
+              "endY": 37.515519,
+              "intervalTime": 68,
+              "intervalCount": 2
+            }
+          ]
+        },
+        {
+          "pathType": 12,
+          "info": {
+            "totalTime": 210,
+            "totalPayment": 30600,
+            "transitCount": 1,
+            "firstStartStation": "현풍시외버스터미널",
+            "lastEndStation": "서울남부터미널",
+            "totalDistance": 289566
+          },
+          "subPath": [
+            {
+              "trafficType": 6,
+              "distance": 289566,
+              "sectionTime": 210,
+              "payment": 30600,
+              "startName": "현풍시외버스터미널",
+              "endName": "서울남부터미널",
+              "startID": 3601037,
+              "endID": 4000022,
+              "startCityCode": 4000,
+              "endCityCode": 1000,
+              "startX": 128.441676,
+              "startY": 35.699041,
+              "endX": 127.01558,
+              "endY": 37.484532,
+              "intervalTime": 165,
+              "intervalCount": 4
+            }
+          ]
+        },
+        {
+          "pathType": 12,
+          "info": {
+            "totalTime": 231,
+            "totalPayment": 29100,
+            "transitCount": 1,
+            "firstStartStation": "현풍시외버스터미널",
+            "lastEndStation": "동서울종합터미널",
+            "totalDistance": 289410
+          },
+          "subPath": [
+            {
+              "trafficType": 6,
+              "distance": 289410,
+              "sectionTime": 231,
+              "payment": 29100,
+              "startName": "현풍시외버스터미널",
+              "endName": "동서울종합터미널",
+              "startID": 3601037,
+              "endID": 4000035,
+              "startCityCode": 4000,
+              "endCityCode": 1000,
+              "startX": 128.441676,
+              "startY": 35.699041,
+              "endX": 127.094062,
+              "endY": 37.534393,
+              "intervalTime": 158,
+              "intervalCount": 3
+            }
+          ]
+        },
+        {
+          "pathType": 20,
+          "info": {
+            "totalTime": 145,
+            "totalPayment": 108000,
+            "transitCount": 2,
+            "firstStartStation": "동대구터미널",
+            "lastEndStation": "김포국제공항",
+            "totalDistance": 427594
+          },
+          "subPath": [
+            {
+              "trafficType": 6,
+              "distance": 100002,
+              "sectionTime": 80,
+              "payment": 11100,
+              "startName": "동대구터미널",
+              "endName": "김해공항정류소",
+              "startID": 4000298,
+              "endID": 4000221,
+              "startCityCode": 4000,
+              "endCityCode": 7000,
+              "startX": 128.630225,
+              "startY": 35.878258,
+              "endX": 128.947377,
+              "endY": 35.172605,
+              "intervalTime": 30,
+              "intervalCount": 29
+            },
+            {
+              "trafficType": 7,
+              "distance": 327592,
+              "sectionTime": 65,
+              "payment": 96900,
+              "startName": "김해국제공항",
+              "endName": "김포국제공항",
+              "startID": 3500004,
+              "endID": 3500001,
+              "startCityCode": 7000,
+              "endCityCode": 1000,
+              "startX": 128.948527,
+              "startY": 35.170523,
+              "endX": 126.802652,
+              "endY": 37.559157,
+              "intervalTime": 33,
+              "intervalCount": 25
+            }
+          ]
+        },
+        {
+          "pathType": 12,
+          "info": {
+            "totalTime": 210,
+            "totalPayment": 35300,
+            "transitCount": 1,
+            "firstStartStation": "군위시외버스공용터미널",
+            "lastEndStation": "동서울종합터미널",
+            "totalDistance": 249612
+          },
+          "subPath": [
+            {
+              "trafficType": 6,
+              "distance": 249612,
+              "sectionTime": 210,
+              "payment": 35300,
+              "startName": "군위시외버스공용터미널",
+              "endName": "동서울종합터미널",
+              "startID": 3600123,
+              "endID": 4000035,
+              "startCityCode": 4000,
+              "endCityCode": 1000,
+              "startX": 128.568466,
+              "startY": 36.230028,
+              "endX": 127.094062,
+              "endY": 37.534393,
+              "intervalTime": 150,
+              "intervalCount": 4
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
