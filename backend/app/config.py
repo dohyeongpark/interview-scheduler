@@ -7,7 +7,7 @@
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import Enum
 from functools import lru_cache
 from pathlib import Path
@@ -37,14 +37,16 @@ class ToolMode(str, Enum):
 
 @dataclass(frozen=True)
 class Settings:
+    """키 필드는 repr 에서 뺀다 — 예외 메시지·테스트 실패 출력·로그에 키가 남지 않게 (NFR-01, NFR-02)."""
+
     llm_base_url: str
-    llm_api_key: str
+    llm_api_key: str = field(repr=False)
     extract_model: str
     chat_model: str
     plan_model: str
 
-    odsay_api_key: str
-    kakao_rest_api_key: str
+    odsay_api_key: str = field(repr=False)
+    kakao_rest_api_key: str = field(repr=False)
     google_credentials_file: Path
     google_token_file: Path
 

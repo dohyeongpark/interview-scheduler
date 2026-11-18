@@ -56,6 +56,14 @@ def test_get_llm_uses_env_model(clean_llm_env):
     assert llm.model_name == "model-plan"
 
 
+def test_repr_hides_keys(monkeypatch):
+    for name in ("LLM_API_KEY", "ODSAY_API_KEY", "KAKAO_REST_API_KEY"):
+        monkeypatch.setenv(name, f"KEYVALUE-{name}")
+    text = repr(load_settings(NO_ENV_FILE))
+    assert "KEYVALUE" not in text
+    assert "llm_api_key" not in text
+
+
 def test_invalid_tool_mode(monkeypatch):
     monkeypatch.setenv("TOOL_MODE", "mock")
     with pytest.raises(ConfigError):
