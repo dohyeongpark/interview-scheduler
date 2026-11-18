@@ -33,7 +33,7 @@ def require_key(value: str, env_name: str) -> str:
     return value
 
 
-def _validation_message(e: ValidationError) -> str:
+def validation_message(e: ValidationError) -> str:
     parts = []
     for err in e.errors():
         loc = ".".join(str(x) for x in err["loc"]) or "입력"
@@ -49,7 +49,7 @@ def safe_tool(fn: Callable[P, ToolResult]) -> Callable[P, ToolResult]:
         except ApiError as e:
             return ToolResult.failure(e.code, e.message, e.details)
         except ValidationError as e:
-            return ToolResult.failure(ErrorCode.INVALID_INPUT, _validation_message(e))
+            return ToolResult.failure(ErrorCode.INVALID_INPUT, validation_message(e))
         except Exception:  # noqa: BLE001 - Tool 은 예외를 밖으로 던지지 않는다
             log.exception("tool %s 예상 못 한 오류", fn.__name__)
             return ToolResult.failure(ErrorCode.UPSTREAM_ERROR, "외부 서비스 처리 중 오류가 발생했습니다.")
