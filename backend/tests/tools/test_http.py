@@ -151,6 +151,15 @@ def test_record_saves_fixture_without_secrets(settings_for, fake_http):
     assert json.loads(text) == {"request": {"q": "강남"}, "status": 200, "body": {"error": "bad"}}
 
 
+def test_record_reuses_existing_fixture(settings_for, fake_http):
+    s = settings_for(ToolMode.RECORD)
+    FixtureStore(s.fixture_dir).save(make_key("fake", "search", {"q": "강남"}), {"q": "강남"},
+                                     RawResponse(200, {"v": "old"}))
+    r = http.call_api(req(), parse_error, s)
+    assert (r.data, r.cached) == ({"v": "old"}, True)
+    assert fake_http.calls == []  # 이미 녹화한 요청은 다시 호출하지 않음 (요금 절약)
+
+
 def test_replay_reads_fixture_and_parses_errors(settings_for, fake_http):
     s = settings_for(ToolMode.REPLAY)
     store = FixtureStore(s.fixture_dir)

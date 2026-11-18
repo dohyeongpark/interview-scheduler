@@ -4,7 +4,7 @@
 
 TOOL_MODE 에 따라 (PLAN §3.1)
 - live   : 캐시 확인 → 없으면 실호출 → 정상 응답이면 캐시 저장
-- record : live 와 같고, 실호출·캐시 응답을 모두 픽스처로 저장 (오류 응답 포함)
+- record : 픽스처가 있으면 그것을 쓰고, 없으면 live 처럼 호출해 픽스처로 저장 (오류 응답 포함)
 - replay : 픽스처만 읽음. 없으면 FIXTURE_MISSING. 캐시·네트워크를 쓰지 않음
 
 오류 해석은 API 마다 다르므로 parse_error(status, body) 를 받는다. 실호출과 재생이 같은 함수를 지난다.
@@ -77,11 +77,12 @@ def call_api(req: ApiRequest, parse_error: ErrorParser, settings: Settings | Non
     key = make_key(req.api, req.endpoint, req.params)
     fixtures = FixtureStore(s.fixture_dir)
 
-    if s.tool_mode is ToolMode.REPLAY:
+    if s.tool_mode in (ToolMode.REPLAY, ToolMode.RECORD):
         raw = fixtures.load(key)
-        if raw is None:
+        if raw is not None:  # record 도 이미 있는 픽스처는 다시 호출하지 않는다 (다시 받으려면 파일 삭제)
+            return ApiResponse(_interpret(raw, parse_error), cached=True)
+        if s.tool_mode is ToolMode.REPLAY:
             raise ApiError(ErrorCode.FIXTURE_MISSING, f"픽스처가 없습니다: {fixtures.path_for(key).name}")
-        return ApiResponse(_interpret(raw, parse_error), cached=True)
 
     cache = ResponseCache(s.db_path, s.cache_ttl_hours, s.cache_ignore_expiry)
     hit = cache.get(key)
