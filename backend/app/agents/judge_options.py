@@ -19,6 +19,10 @@ judge(routes, inp) → JudgeResult(options, excluded, satisfied, relax)
 - 숙박 포함: 숙박비 상한 = 예산 − 왕복 교통비. > 0 이면 "1박 N원 이하", ≤ 0 이면 초과. 숙박 실가격은 확인하지 않음
 - 요금 없는 구간이 있으면 PENDING (판단 보류)
 - 예산 초과만으로는 재계획하지 않는다 (SPEC §5.4) → satisfied 는 하드 제약만 본다
+
+겹치는 일정 (FR-23): 안은 기존 일정이 없다고 보고 만든 뒤, schedule_events(L1 형식)와 겹치는 일정을
+overlapping_events 에 붙여 보여 주기만 한다. 순서·재계획에 영향 없음, 조정은 사용자가 한다 [변경 2026-11-18].
+판정 규칙은 judge_overlap. 캘린더 연결 전에는 빈 목록
 """
 from __future__ import annotations
 
@@ -31,6 +35,7 @@ from pydantic import BaseModel, Field
 from app.agents.judge_rules import (Buffers, CityLeg, Constraints, OutboundCheck, OutboundChoice, ReturnChoice,
                                     ReturnStatus, RoundTripCost, Service, choose_outbound, choose_return,
                                     outbound_timeline, return_timeline, round_trip_cost, summarize)
+from app.agents.judge_overlap import OverlappingEvent, find_overlapping_events, window_of_option
 from app.agents.timeutil import TZ, iso, minutes, to_kst
 
 EVENING_ARRIVAL_BY = time(21, 0)   # 전날 이동은 이 시각까지 면접장 근처 도착 [가정]
@@ -78,6 +83,7 @@ class JudgeInput(BaseModel):
     budget_krw: int | None = Field(default=None, ge=0)   # 왕복 기준
     allow_overnight: bool | None = None                  # None = 정하지 않음(시도함), False = 제외
     lodging_area: dict[str, Any] | None = None           # T5 결과 (숙박 밀집 지역)
+    schedule_events: list[dict[str, Any]] = Field(default_factory=list)   # L1 형식 기존 일정 (표시 전용, 연결 전에는 빈 목록)
 
 
 # ---- 출력 ----
@@ -112,6 +118,7 @@ class RouteOption(BaseModel):
     lodging_area: dict[str, Any] | None = None
     lodging_depart_by: datetime | None = None   # 전날 이동: 숙소에서 늦어도 이 시각에 출발
     notes: list[str] = Field(default_factory=list)
+    overlapping_events: list[OverlappingEvent] = Field(default_factory=list)   # 겹치는 기존 일정 (표시 전용)
     timeline_outbound: list[dict[str, Any]] = Field(default_factory=list)
     timeline_return: list[dict[str, Any]] = Field(default_factory=list)
 
@@ -131,7 +138,7 @@ class RouteOption(BaseModel):
                      "return_krw": self.cost.return_krw, "pending": self.cost.pending},
             "budget": self.budget.model_dump(mode="json"),
             "lodging_depart_by": iso(self.lodging_depart_by) if self.lodging_depart_by else None,
-            "notes": self.notes,
+            "notes": self.notes, "overlapping_events": [c.view() for c in self.overlapping_events],
             "timeline_outbound": self.timeline_outbound, "timeline_return": self.timeline_return,
         }
 
@@ -145,7 +152,7 @@ class Excluded(BaseModel):
 class JudgeResult(BaseModel):
     options: list[RouteOption]
     excluded: list[Excluded]
-    satisfied: bool                       # 하드 제약을 지키는 안이 하나라도 있는가 (재계획 판단)
+    satisfied: bool                       # 하드 제약을 지키는 안이 하나라도 있는가 (재계획 판단. 예산·겹치는 일정 제외)
     relax: list[str] = Field(default_factory=list)   # 완화 제안
 
 
@@ -401,6 +408,9 @@ def judge(routes: list[RouteData], inp: JudgeInput) -> JudgeResult:
     budget = _budget(routes, inp, same_day[0] if same_day else None)
     built = same_day + overnight + budget
     satisfied = bool(built)   # 하드 제약만 본다 (예산 제외는 재계획 사유가 아님)
+    for o in built:   # 겹치는 일정은 표시만 (판정·순서에 쓰지 않음)
+        o.overlapping_events = find_overlapping_events(
+            window_of_option(o, inp.interview_start, inp.interview_end), inp.schedule_events)
 
     options: list[RouteOption] = []
     for o in built:
