@@ -1,0 +1,214 @@
+{
+  "request": {
+    "endStationID": 4000298,
+    "startStationID": 4000057,
+    "stationClass": 4
+  },
+  "status": 200,
+  "body": {
+    "result": {
+      "count": 32,
+      "stationClass": 4,
+      "startStationID": 4000057,
+      "startStationName": "서울고속버스터미널",
+      "endStationID": 4000298,
+      "endStationName": "동대구터미널",
+      "firstTime": "06:00",
+      "lastTime": "21:20",
+      "schedule": [
+        {
+          "busClass": 2,
+          "departureTime": "06:00",
+          "wasteTime": 210,
+          "fare": 30000
+        },
+        {
+          "busClass": 1,
+          "departureTime": "06:40",
+          "wasteTime": 210,
+          "fare": 20300
+        },
+        {
+          "busClass": 2,
+          "departureTime": "07:20",
+          "wasteTime": 210,
+          "fare": 30000
+        },
+        {
+          "busClass": 3,
+          "departureTime": "08:00",
+          "wasteTime": 210,
+          "fare": 33200
+        },
+        {
+          "busClass": 2,
+          "departureTime": "08:40",
+          "wasteTime": 210,
+          "fare": 30000
+        },
+        {
+          "busClass": 2,
+          "departureTime": "09:20",
+          "wasteTime": 210,
+          "fare": 30000
+        },
+        {
+          "busClass": 3,
+          "departureTime": "10:00",
+          "wasteTime": 210,
+          "fare": 33200
+        },
+        {
+          "busClass": 1,
+          "departureTime": "10:40",
+          "wasteTime": 210,
+          "fare": 20300
+        },
+        {
+          "busClass": 2,
+          "departureTime": "11:20",
+          "wasteTime": 210,
+          "fare": 30000
+        },
+        {
+          "busClass": 2,
+          "departureTime": "12:00",
+          "wasteTime": 210,
+          "fare": 30000
+        },
+        {
+          "busClass": 3,
+          "departureTime": "12:30",
+          "wasteTime": 210,
+          "fare": 33200
+        },
+        {
+          "busClass": 2,
+          "departureTime": "13:00",
+          "wasteTime": 210,
+          "fare": 30000
+        },
+        {
+          "busClass": 2,
+          "departureTime": "13:30",
+          "wasteTime": 210,
+          "fare": 30000
+        },
+        {
+          "busClass": 3,
+          "departureTime": "14:00",
+          "wasteTime": 210,
+          "fare": 33200
+        },
+        {
+          "busClass": 1,
+          "departureTime": "14:30",
+          "wasteTime": 210,
+          "fare": 20300
+        },
+        {
+          "busClass": 2,
+          "departureTime": "15:00",
+          "wasteTime": 210,
+          "fare": 30000
+        },
+        {
+          "busClass": 2,
+          "departureTime": "15:30",
+          "wasteTime": 210,
+          "fare": 30000
+        },
+        {
+          "busClass": 3,
+          "departureTime": "16:00",
+          "wasteTime": 210,
+          "fare": 33200
+        },
+        {
+          "busClass": 2,
+          "departureTime": "16:30",
+          "wasteTime": 210,
+          "fare": 30000
+        },
+        {
+          "busClass": 3,
+          "departureTime": "16:45",
+          "wasteTime": 210,
+          "fare": 33200
+        },
+        {
+          "busClass": 2,
+          "departureTime": "17:00",
+          "wasteTime": 210,
+          "fare": 30000
+        },
+        {
+          "busClass": 1,
+          "departureTime": "17:30",
+          "wasteTime": 210,
+          "fare": 20300
+        },
+        {
+          "busClass": 2,
+          "departureTime": "17:45",
+          "wasteTime": 210,
+          "fare": 30000
+        },
+        {
+          "busClass": 2,
+          "departureTime": "18:00",
+          "wasteTime": 210,
+          "fare": 30000
+        },
+        {
+          "busClass": 3,
+          "departureTime": "18:30",
+          "wasteTime": 210,
+          "fare": 33200
+        },
+        {
+          "busClass": 2,
+          "departureTime": "18:45",
+          "wasteTime": 210,
+          "fare": 30000
+        },
+        {
+          "busClass": 2,
+          "departureTime": "19:00",
+          "wasteTime": 210,
+          "fare": 30000
+        },
+        {
+          "busClass": 2,
+          "departureTime": "19:30",
+          "wasteTime": 210,
+          "fare": 30000
+        },
+        {
+          "busClass": 2,
+          "departureTime": "19:45",
+          "wasteTime": 210,
+          "fare": 30000
+        },
+        {
+          "busClass": 3,
+          "departureTime": "20:00",
+          "wasteTime": 210,
+          "fare": 33200
+        },
+        {
+          "busClass": 2,
+          "departureTime": "20:40",
+          "wasteTime": 210,
+          "fare": 30000
+        },
+        {
+          "busClass": 1,
+          "departureTime": "21:20",
+          "wasteTime": 210,
+          "fare": 20300
+        }
+      ]
+    }
+  }
+}

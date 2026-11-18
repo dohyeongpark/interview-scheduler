@@ -1,0 +1,161 @@
+{
+  "request": {
+    "query": "반월당역",
+    "size": 10
+  },
+  "status": 200,
+  "body": {
+    "documents": [
+      {
+        "address_name": "대구 중구 덕산동 88",
+        "category_group_code": "SW8",
+        "category_group_name": "지하철역",
+        "category_name": "교통,수송 > 지하철,전철 > 대구1호선",
+        "distance": "",
+        "id": "21160914",
+        "phone": "053-255-7735",
+        "place_name": "반월당역 대구1호선",
+        "place_url": "http://place.map.kakao.com/21160914",
+        "road_address_name": "대구 중구 달구벌대로 지하 2100",
+        "x": "128.59333739255734",
+        "y": "35.86449822913336"
+      },
+      {
+        "address_name": "대구 중구 덕산동 88",
+        "category_group_code": "SW8",
+        "category_group_name": "지하철역",
+        "category_name": "교통,수송 > 지하철,전철 > 대구2호선",
+        "distance": "",
+        "id": "21160479",
+        "phone": "053-252-0689",
+        "place_name": "반월당역 대구2호선",
+        "place_url": "http://place.map.kakao.com/21160479",
+        "road_address_name": "대구 중구 달구벌대로 지하 2100",
+        "x": "128.59356694578094",
+        "y": "35.865457605444135"
+      },
+      {
+        "address_name": "대구 중구 남산동 938-1",
+        "category_group_code": "",
+        "category_group_name": "",
+        "category_name": "부동산 > 주거시설 > 아파트",
+        "distance": "",
+        "id": "1114297131",
+        "phone": "",
+        "place_name": "반월당역반도유보라아파트",
+        "place_url": "http://place.map.kakao.com/1114297131",
+        "road_address_name": "대구 중구 달구벌대로 2082",
+        "x": "128.591349679699",
+        "y": "35.8654131085904"
+      },
+      {
+        "address_name": "대구 중구 남산동 3043",
+        "category_group_code": "",
+        "category_group_name": "",
+        "category_name": "부동산 > 주거시설 > 아파트",
+        "distance": "",
+        "id": "27070824",
+        "phone": "",
+        "place_name": "반월당역서한포레스트아파트",
+        "place_url": "http://place.map.kakao.com/27070824",
+        "road_address_name": "대구 중구 중앙대로67길 11",
+        "x": "128.5920823543247",
+        "y": "35.86258011440134"
+      },
+      {
+        "address_name": "대구 중구 봉산동 150-1",
+        "category_group_code": "HP8",
+        "category_group_name": "병원",
+        "category_name": "의료,건강 > 병원 > 이비인후과",
+        "distance": "",
+        "id": "385495142",
+        "phone": "053-422-1811",
+        "place_name": "더원이비인후과의원 반월당역점",
+        "place_url": "http://place.map.kakao.com/385495142",
+        "road_address_name": "대구 중구 달구벌대로 2127",
+        "x": "128.59657955709764",
+        "y": "35.8652490841809"
+      },
+      {
+        "address_name": "대구 중구 봉산동 50",
+        "category_group_code": "",
+        "category_group_name": "",
+        "category_name": "부동산 > 주거시설 > 오피스텔",
+        "distance": "",
+        "id": "1169221570",
+        "phone": "",
+        "place_name": "반월당역클래시아2차오피스텔",
+        "place_url": "http://place.map.kakao.com/1169221570",
+        "road_address_name": "대구 중구 명륜로23길 106",
+        "x": "128.59487098613963",
+        "y": "35.864789671371184"
+      },
+      {
+        "address_name": "대구 중구 덕산동 88",
+        "category_group_code": "",
+        "category_group_name": "",
+        "category_name": "가정,생활 > 생활용품점 > 다이소",
+        "distance": "",
+        "id": "1228658190",
+        "phone": "1522-4400",
+        "place_name": "다이소 대구반월당환승역점",
+        "place_url": "http://place.map.kakao.com/1228658190",
+        "road_address_name": "대구 중구 달구벌대로 지하 2100",
+        "x": "128.593331306089",
+        "y": "35.8644154046279"
+      },
+      {
+        "address_name": "대구 중구 남산동 937-11",
+        "category_group_code": "CS2",
+        "category_group_name": "편의점",
+        "category_name": "가정,생활 > 편의점 > CU",
+        "distance": "",
+        "id": "684007187",
+        "phone": "",
+        "place_name": "CU 대구반월당역점",
+        "place_url": "http://place.map.kakao.com/684007187",
+        "road_address_name": "대구 중구 달구벌대로 2078",
+        "x": "128.5909416386773",
+        "y": "35.86565821835765"
+      },
+      {
+        "address_name": "대구 중구 남산동 3043",
+        "category_group_code": "",
+        "category_group_name": "",
+        "category_name": "부동산 > 주거시설 > 오피스텔",
+        "distance": "",
+        "id": "1122572213",
+        "phone": "",
+        "place_name": "반월당역서한포레스트오피스텔",
+        "place_url": "http://place.map.kakao.com/1122572213",
+        "road_address_name": "대구 중구 중앙대로67길 11",
+        "x": "128.59136554042084",
+        "y": "35.8629951283765"
+      },
+      {
+        "address_name": "대구 중구 덕산동 88",
+        "category_group_code": "PM9",
+        "category_group_name": "약국",
+        "category_name": "의료,건강 > 약국",
+        "distance": "",
+        "id": "136101340",
+        "phone": "053-422-7584",
+        "place_name": "반월당약국",
+        "place_url": "http://place.map.kakao.com/136101340",
+        "road_address_name": "대구 중구 달구벌대로 지하 2100",
+        "x": "128.59315265151014",
+        "y": "35.86555591916738"
+      }
+    ],
+    "meta": {
+      "is_end": false,
+      "pageable_count": 17,
+      "same_name": {
+        "keyword": "반월당역",
+        "region": [],
+        "selected_region": ""
+      },
+      "total_count": 88
+    }
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "request": {
+    "endStationID": 3300371,
+    "startStationID": 3300333
+  },
+  "status": 200,
+  "body": {
+    "result": {
+      "count": 4,
+      "startStationID": 3300333,
+      "startStationName": "수서",
+      "endStationID": 3300371,
+      "endStationName": "서대구",
+      "station": [
+        {
+          "railName": "KTX경부선",
+          "trainClass": "KTX",
+          "trainNo": 311,
+          "departureTime": "08:00",
+          "arrivalTime": "09:36",
+          "wasteTime": "01:36",
+          "runDay": "매일",
+          "generalFare": {
+            "weekday": "36500",
+            "weekend": "36500",
+            "holiday": "36500"
+          },
+          "specialFare": {
+            "weekday": "52900",
+            "weekend": "52900",
+            "holiday": "52900"
+          },
+          "standingFare": {
+            "weekday": "31025",
+            "weekend": "31025",
+            "holiday": "31025"
+          },
+          "fare": {
+            "general": "36500",
+            "special": "52900",
+            "standing": "31025"
+          }
+        },
+        {
+          "railName": "KTX경부선",
+          "trainClass": "KTX",
+          "trainNo": 327,
+          "departureTime": "12:50",
+          "arrivalTime": "14:24",
+          "wasteTime": "01:34",
+          "runDay": "매일",
+          "generalFare": {
+            "weekday": "36500",
+            "weekend": "36500",
+            "holiday": "36500"
+          },
+          "specialFare": {
+            "weekday": "52900",
+            "weekend": "52900",
+            "holiday": "52900"
+          },
+          "standingFare": {
+            "weekday": "31025",
+            "weekend": "31025",
+            "holiday": "31025"
+          },
+          "fare": {
+            "general": "36500",
+            "special": "52900",
+            "standing": "31025"
+          }
+        },
+        {
+          "railName": "KTX경부선",
+          "trainClass": "KTX",
+          "trainNo": 341,
+          "departureTime": "15:51",
+          "arrivalTime": "17:32",
+          "wasteTime": "01:41",
+          "runDay": "매일",
+          "generalFare": {
+            "weekday": "36500",
+            "weekend": "36500",
+            "holiday": "36500"
+          },
+          "specialFare": {
+            "weekday": "52900",
+            "weekend": "52900",
+            "holiday": "52900"
+          },
+          "standingFare": {
+            "weekday": "31025",
+            "weekend": "31025",
+            "holiday": "31025"
+          },
+          "fare": {
+            "general": "36500",
+            "special": "52900",
+            "standing": "31025"
+          }
+        },
+        {
+          "railName": "KTX경부선",
+          "trainClass": "KTX",
+          "trainNo": 347,
+          "departureTime": "17:30",
+          "arrivalTime": "19:00",
+          "wasteTime": "01:30",
+          "runDay": "매일",
+          "generalFare": {
+            "weekday": "36500",
+            "weekend": "36500",
+            "holiday": "36500"
+          },
+          "specialFare": {
+            "weekday": "52900",
+            "weekend": "52900",
+            "holiday": "52900"
+          },
+          "standingFare": {
+            "weekday": "31025",
+            "weekend": "31025",
+            "holiday": "31025"
+          },
+          "fare": {
+            "general": "36500",
+            "special": "52900",
+            "standing": "31025"
+          }
+        }
+      ]
+    }
+  }
+}

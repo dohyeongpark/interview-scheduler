@@ -1,0 +1,4616 @@
+{
+  "request": {
+    "EX": 127.0396,
+    "EY": 37.5013,
+    "SX": 127.0058,
+    "SY": 37.5057
+  },
+  "status": 200,
+  "body": {
+    "result": {
+      "searchType": 0,
+      "outTrafficCheck": 0,
+      "busCount": 10,
+      "subwayCount": 2,
+      "subwayBusCount": 10,
+      "pointDistance": 3024,
+      "startRadius": 700,
+      "endRadius": 700,
+      "path": [
+        {
+          "pathType": 1,
+          "info": {
+            "trafficDistance": 3600.0,
+            "totalWalk": 409,
+            "totalTime": 16,
+            "payment": 1550,
+            "busTransitCount": 0,
+            "subwayTransitCount": 2,
+            "mapObj": "3:2:339:340@2:2:223:221",
+            "firstStartStation": "고속터미널",
+            "lastEndStation": "역삼",
+            "totalStationCount": 3,
+            "busStationCount": 0,
+            "subwayStationCount": 3,
+            "totalDistance": 4009.0,
+            "totalWalkTime": -1,
+            "checkIntervalTime": 100,
+            "checkIntervalTimeOverYn": "N",
+            "totalIntervalTime": 11
+          },
+          "subPath": [
+            {
+              "trafficType": 3,
+              "distance": 115,
+              "sectionTime": 2
+            },
+            {
+              "trafficType": 1,
+              "distance": 1600,
+              "sectionTime": 2,
+              "stationCount": 1,
+              "lane": [
+                {
+                  "name": "수도권 3호선",
+                  "subwayCode": 3,
+                  "subwayCityCode": 1000
+                }
+              ],
+              "intervalTime": 6,
+              "startName": "고속터미널",
+              "startX": 127.004975,
+              "startY": 37.504906,
+              "endName": "교대",
+              "endX": 127.013818,
+              "endY": 37.493033,
+              "way": "교대",
+              "wayCode": 2,
+              "door": "4-1",
+              "startID": 339,
+              "endID": 340,
+              "startExitNo": "1",
+              "startExitX": 127.00554013427383,
+              "startExitY": 37.50604151371528,
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 339,
+                    "stationName": "고속터미널",
+                    "x": "127.004975",
+                    "y": "37.504906"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 340,
+                    "stationName": "교대",
+                    "x": "127.01382",
+                    "y": "37.493031"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 0,
+              "sectionTime": 2
+            },
+            {
+              "trafficType": 1,
+              "distance": 2000,
+              "sectionTime": 4,
+              "stationCount": 2,
+              "lane": [
+                {
+                  "name": "수도권 2호선",
+                  "subwayCode": 2,
+                  "subwayCityCode": 1000
+                }
+              ],
+              "intervalTime": 5,
+              "startName": "교대",
+              "startX": 127.014394,
+              "startY": 37.493902,
+              "endName": "역삼",
+              "endX": 127.036371,
+              "endY": 37.500643,
+              "way": "역삼",
+              "wayCode": 1,
+              "door": "null",
+              "startID": 223,
+              "endID": 221,
+              "endExitNo": "8",
+              "endExitX": 127.03723438525931,
+              "endExitY": 37.50112209922957,
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 223,
+                    "stationName": "교대",
+                    "x": "127.014395",
+                    "y": "37.493902"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 222,
+                    "stationName": "강남",
+                    "x": "127.027619",
+                    "y": "37.497952"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 221,
+                    "stationName": "역삼",
+                    "x": "127.036377",
+                    "y": "37.500643"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 294,
+              "sectionTime": 4
+            }
+          ]
+        },
+        {
+          "pathType": 2,
+          "info": {
+            "trafficDistance": 4249.0,
+            "totalWalk": 259,
+            "totalTime": 20,
+            "payment": 1500,
+            "busTransitCount": 1,
+            "subwayTransitCount": 0,
+            "mapObj": "1440:1:65:72",
+            "firstStartStation": "고속터미널",
+            "lastEndStation": "대한사회복지회",
+            "totalStationCount": 7,
+            "busStationCount": 7,
+            "subwayStationCount": 0,
+            "totalDistance": 4508.0,
+            "totalWalkTime": -1,
+            "checkIntervalTime": 100,
+            "checkIntervalTimeOverYn": "N",
+            "totalIntervalTime": 6
+          },
+          "subPath": [
+            {
+              "trafficType": 3,
+              "distance": 193,
+              "sectionTime": 3
+            },
+            {
+              "trafficType": 2,
+              "distance": 4249,
+              "sectionTime": 16,
+              "stationCount": 7,
+              "lane": [
+                {
+                  "busNo": "360",
+                  "type": 11,
+                  "busID": 1440,
+                  "busLocalBlID": "100100057",
+                  "busCityCode": 1000,
+                  "busProviderCode": 4
+                }
+              ],
+              "intervalTime": 6,
+              "startName": "고속터미널",
+              "startX": 127.003663,
+              "startY": 37.505769,
+              "endName": "대한사회복지회",
+              "endX": 127.038875,
+              "endY": 37.50115,
+              "startID": 105267,
+              "startStationCityCode": 1000,
+              "startStationProviderCode": 4,
+              "startLocalStationID": "121000020",
+              "startArsID": "22020",
+              "endID": 106709,
+              "endStationCityCode": 1000,
+              "endStationProviderCode": 4,
+              "endLocalStationID": "122000201",
+              "endArsID": "23305",
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 105267,
+                    "stationName": "고속터미널",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000020",
+                    "arsID": "22020",
+                    "x": "127.003663",
+                    "y": "37.505769",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 105515,
+                    "stationName": "반포역",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000018",
+                    "arsID": "22018",
+                    "x": "127.011268",
+                    "y": "37.508014",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 105861,
+                    "stationName": "논현역6번출구",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000114",
+                    "arsID": "22190",
+                    "x": "127.019224",
+                    "y": "37.510306",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 105917,
+                    "stationName": "논현역",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000013",
+                    "arsID": "22013",
+                    "x": "127.023144",
+                    "y": "37.507202",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 4,
+                    "stationID": 106046,
+                    "stationName": "지하철2호선강남역",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000011",
+                    "arsID": "22011",
+                    "x": "127.025771",
+                    "y": "37.501719",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 5,
+                    "stationID": 160678,
+                    "stationName": "강남역1번출구.역삼세무서",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000184",
+                    "arsID": "23287",
+                    "x": "127.029322",
+                    "y": "37.498243",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 6,
+                    "stationID": 106478,
+                    "stationName": "역삼역.포스코타워역삼",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000185",
+                    "arsID": "23288",
+                    "x": "127.033783",
+                    "y": "37.499631",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 7,
+                    "stationID": 106709,
+                    "stationName": "대한사회복지회",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000201",
+                    "arsID": "23305",
+                    "x": "127.038875",
+                    "y": "37.50115",
+                    "isNonStop": "N"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 66,
+              "sectionTime": 1
+            }
+          ]
+        },
+        {
+          "pathType": 3,
+          "info": {
+            "trafficDistance": 3656.0,
+            "totalWalk": 397,
+            "totalTime": 19,
+            "payment": 1550,
+            "busTransitCount": 1,
+            "subwayTransitCount": 1,
+            "mapObj": "9:2:923:925@2822539:1:68:71",
+            "firstStartStation": "고속터미널",
+            "lastEndStation": "대한사회복지회",
+            "totalStationCount": 5,
+            "busStationCount": 3,
+            "subwayStationCount": 2,
+            "totalDistance": 4053.0,
+            "totalWalkTime": -1,
+            "checkIntervalTime": 100,
+            "checkIntervalTimeOverYn": "N",
+            "totalIntervalTime": 11
+          },
+          "subPath": [
+            {
+              "trafficType": 3,
+              "distance": 139,
+              "sectionTime": 2
+            },
+            {
+              "trafficType": 1,
+              "distance": 2000,
+              "sectionTime": 4,
+              "stationCount": 2,
+              "lane": [
+                {
+                  "name": "수도권 9호선",
+                  "subwayCode": 9,
+                  "subwayCityCode": 1000
+                }
+              ],
+              "intervalTime": 6,
+              "startName": "고속터미널",
+              "startX": 127.004316,
+              "startY": 37.506,
+              "endName": "신논현",
+              "endX": 127.024525,
+              "endY": 37.504466,
+              "way": "신논현",
+              "wayCode": 1,
+              "door": "null",
+              "startID": 923,
+              "endID": 925,
+              "startExitNo": "1",
+              "startExitX": 127.00554013427383,
+              "startExitY": 37.50604151371528,
+              "endExitNo": "7",
+              "endExitX": 127.02480307226438,
+              "endExitY": 37.50326005352059,
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 923,
+                    "stationName": "고속터미널",
+                    "x": "127.004318",
+                    "y": "37.506003"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 924,
+                    "stationName": "사평",
+                    "x": "127.015073",
+                    "y": "37.504381"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 925,
+                    "stationName": "신논현",
+                    "x": "127.024504",
+                    "y": "37.504454"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 192,
+              "sectionTime": 3
+            },
+            {
+              "trafficType": 2,
+              "distance": 1656,
+              "sectionTime": 9,
+              "stationCount": 3,
+              "lane": [
+                {
+                  "busNo": "8146(새벽맞춤버스.평일운행)",
+                  "type": 12,
+                  "busID": 2822539,
+                  "busLocalBlID": "110000004",
+                  "busCityCode": 1000,
+                  "busProviderCode": 4
+                },
+                {
+                  "busNo": "146",
+                  "type": 11,
+                  "busID": 875,
+                  "busLocalBlID": "100100025",
+                  "busCityCode": 1000,
+                  "busProviderCode": 4
+                }
+              ],
+              "intervalTime": 5,
+              "startName": "신논현역7번출구.교보타워사거리",
+              "startX": 127.025,
+              "startY": 37.502776,
+              "endName": "대한사회복지회",
+              "endX": 127.038875,
+              "endY": 37.50115,
+              "startID": 106116,
+              "startStationCityCode": 1000,
+              "startStationProviderCode": 4,
+              "startLocalStationID": "121000096",
+              "startArsID": "22172",
+              "endID": 106709,
+              "endStationCityCode": 1000,
+              "endStationProviderCode": 4,
+              "endLocalStationID": "122000201",
+              "endArsID": "23305",
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 106116,
+                    "stationName": "신논현역7번출구.교보타워사거리",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000096",
+                    "arsID": "22172",
+                    "x": "127.025",
+                    "y": "37.502776",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 160678,
+                    "stationName": "강남역1번출구.역삼세무서",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000184",
+                    "arsID": "23287",
+                    "x": "127.029322",
+                    "y": "37.498243",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 106478,
+                    "stationName": "역삼역.포스코타워역삼",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000185",
+                    "arsID": "23288",
+                    "x": "127.033783",
+                    "y": "37.499631",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 106709,
+                    "stationName": "대한사회복지회",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000201",
+                    "arsID": "23305",
+                    "x": "127.038875",
+                    "y": "37.50115",
+                    "isNonStop": "N"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 66,
+              "sectionTime": 1
+            }
+          ]
+        },
+        {
+          "pathType": 2,
+          "info": {
+            "trafficDistance": 4240.0,
+            "totalWalk": 620,
+            "totalTime": 26,
+            "payment": 1500,
+            "busTransitCount": 1,
+            "subwayTransitCount": 0,
+            "mapObj": "1062:1:59:67",
+            "firstStartStation": "고속터미널",
+            "lastEndStation": "KT강남지사",
+            "totalStationCount": 8,
+            "busStationCount": 8,
+            "subwayStationCount": 0,
+            "totalDistance": 4860.0,
+            "totalWalkTime": -1,
+            "checkIntervalTime": 100,
+            "checkIntervalTimeOverYn": "N",
+            "totalIntervalTime": 11
+          },
+          "subPath": [
+            {
+              "trafficType": 3,
+              "distance": 193,
+              "sectionTime": 3
+            },
+            {
+              "trafficType": 2,
+              "distance": 4240,
+              "sectionTime": 17,
+              "stationCount": 8,
+              "lane": [
+                {
+                  "busNo": "361",
+                  "type": 11,
+                  "busID": 1062,
+                  "busLocalBlID": "100100454",
+                  "busCityCode": 1000,
+                  "busProviderCode": 4
+                }
+              ],
+              "intervalTime": 11,
+              "startName": "고속터미널",
+              "startX": 127.003663,
+              "startY": 37.505769,
+              "endName": "KT강남지사",
+              "endX": 127.04152,
+              "endY": 37.504803,
+              "startID": 105267,
+              "startStationCityCode": 1000,
+              "startStationProviderCode": 4,
+              "startLocalStationID": "121000020",
+              "startArsID": "22020",
+              "endID": 106855,
+              "endStationCityCode": 1000,
+              "endStationProviderCode": 4,
+              "endLocalStationID": "122000176",
+              "endArsID": "23279",
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 105267,
+                    "stationName": "고속터미널",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000020",
+                    "arsID": "22020",
+                    "x": "127.003663",
+                    "y": "37.505769",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 105515,
+                    "stationName": "반포역",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000018",
+                    "arsID": "22018",
+                    "x": "127.011268",
+                    "y": "37.508014",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 105861,
+                    "stationName": "논현역6번출구",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000114",
+                    "arsID": "22190",
+                    "x": "127.019224",
+                    "y": "37.510306",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 105917,
+                    "stationName": "논현역",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000013",
+                    "arsID": "22013",
+                    "x": "127.023144",
+                    "y": "37.507202",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 4,
+                    "stationID": 166182,
+                    "stationName": "신논현역4번출구",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000163",
+                    "arsID": "23266",
+                    "x": "127.025666",
+                    "y": "37.504628",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 5,
+                    "stationID": 106395,
+                    "stationName": "삼정호텔앞",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000164",
+                    "arsID": "23267",
+                    "x": "127.031118",
+                    "y": "37.506313",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 6,
+                    "stationID": 106524,
+                    "stationName": "언주역5번출구.차병원사거리",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000167",
+                    "arsID": "23270",
+                    "x": "127.035163",
+                    "y": "37.507535",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 7,
+                    "stationID": 106706,
+                    "stationName": "시티프라디움더강남.라움아트센터",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000168",
+                    "arsID": "23271",
+                    "x": "127.038856",
+                    "y": "37.50798",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 8,
+                    "stationID": 106855,
+                    "stationName": "KT강남지사",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000176",
+                    "arsID": "23279",
+                    "x": "127.04152",
+                    "y": "37.504803",
+                    "isNonStop": "N"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 427,
+              "sectionTime": 6
+            }
+          ]
+        },
+        {
+          "pathType": 3,
+          "info": {
+            "trafficDistance": 3548.0,
+            "totalWalk": 508,
+            "totalTime": 20,
+            "payment": 1550,
+            "busTransitCount": 1,
+            "subwayTransitCount": 1,
+            "mapObj": "9:2:923:926@876:1:45:47",
+            "firstStartStation": "고속터미널",
+            "lastEndStation": "역삼역6번출구",
+            "totalStationCount": 5,
+            "busStationCount": 2,
+            "subwayStationCount": 3,
+            "totalDistance": 4056.0,
+            "totalWalkTime": -1,
+            "checkIntervalTime": 100,
+            "checkIntervalTimeOverYn": "N",
+            "totalIntervalTime": 15
+          },
+          "subPath": [
+            {
+              "trafficType": 3,
+              "distance": 139,
+              "sectionTime": 2
+            },
+            {
+              "trafficType": 1,
+              "distance": 2800,
+              "sectionTime": 6,
+              "stationCount": 3,
+              "lane": [
+                {
+                  "name": "수도권 9호선",
+                  "subwayCode": 9,
+                  "subwayCityCode": 1000
+                }
+              ],
+              "intervalTime": 6,
+              "startName": "고속터미널",
+              "startX": 127.004316,
+              "startY": 37.506,
+              "endName": "언주",
+              "endX": 127.03391,
+              "endY": 37.507327,
+              "way": "언주",
+              "wayCode": 1,
+              "door": "null",
+              "startID": 923,
+              "endID": 926,
+              "startExitNo": "1",
+              "startExitX": 127.00554013427383,
+              "startExitY": 37.50604151371528,
+              "endExitNo": "2",
+              "endExitX": 127.03357433527555,
+              "endExitY": 37.50768132503217,
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 923,
+                    "stationName": "고속터미널",
+                    "x": "127.004318",
+                    "y": "37.506003"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 924,
+                    "stationName": "사평",
+                    "x": "127.015073",
+                    "y": "37.504381"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 925,
+                    "stationName": "신논현",
+                    "x": "127.024504",
+                    "y": "37.504454"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 926,
+                    "stationName": "언주",
+                    "x": "127.033909",
+                    "y": "37.507323"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 80,
+              "sectionTime": 1
+            },
+            {
+              "trafficType": 2,
+              "distance": 748,
+              "sectionTime": 7,
+              "stationCount": 2,
+              "lane": [
+                {
+                  "busNo": "147",
+                  "type": 11,
+                  "busID": 876,
+                  "busLocalBlID": "100100026",
+                  "busCityCode": 1000,
+                  "busProviderCode": 4
+                },
+                {
+                  "busNo": "463",
+                  "type": 11,
+                  "busID": 987,
+                  "busLocalBlID": "100100605",
+                  "busCityCode": 1000,
+                  "busProviderCode": 4
+                },
+                {
+                  "busNo": "4211",
+                  "type": 12,
+                  "busID": 980,
+                  "busLocalBlID": "100100604",
+                  "busCityCode": 1000,
+                  "busProviderCode": 4
+                }
+              ],
+              "intervalTime": 9,
+              "startName": "언주역2번출구.차병원사거리",
+              "startX": 127.033405,
+              "startY": 37.507926,
+              "endName": "역삼역6번출구",
+              "endX": 127.036359,
+              "endY": 37.501607,
+              "startID": 151529,
+              "startStationCityCode": 1000,
+              "startStationProviderCode": 4,
+              "startLocalStationID": "122000324",
+              "startArsID": "23431",
+              "endID": 106592,
+              "endStationCityCode": 1000,
+              "endStationProviderCode": 4,
+              "endLocalStationID": "122000179",
+              "endArsID": "23282",
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 151529,
+                    "stationName": "언주역2번출구.차병원사거리",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000324",
+                    "arsID": "23431",
+                    "x": "127.033405",
+                    "y": "37.507926",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 106504,
+                    "stationName": "차병원",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000165",
+                    "arsID": "23268",
+                    "x": "127.034451",
+                    "y": "37.505745",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 106592,
+                    "stationName": "역삼역6번출구",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000179",
+                    "arsID": "23282",
+                    "x": "127.036359",
+                    "y": "37.501607",
+                    "isNonStop": "N"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 289,
+              "sectionTime": 4
+            }
+          ]
+        },
+        {
+          "pathType": 2,
+          "info": {
+            "trafficDistance": 5493.0,
+            "totalWalk": 616,
+            "totalTime": 29,
+            "payment": 1500,
+            "busTransitCount": 1,
+            "subwayTransitCount": 0,
+            "mapObj": "1188:1:48:58",
+            "firstStartStation": "고속터미널",
+            "lastEndStation": "서울상록회관.한국기술센터",
+            "totalStationCount": 10,
+            "busStationCount": 10,
+            "subwayStationCount": 0,
+            "totalDistance": 6109.0,
+            "totalWalkTime": -1,
+            "checkIntervalTime": 100,
+            "checkIntervalTimeOverYn": "N",
+            "totalIntervalTime": 12
+          },
+          "subPath": [
+            {
+              "trafficType": 3,
+              "distance": 193,
+              "sectionTime": 3
+            },
+            {
+              "trafficType": 2,
+              "distance": 5493,
+              "sectionTime": 20,
+              "stationCount": 10,
+              "lane": [
+                {
+                  "busNo": "6411",
+                  "type": 12,
+                  "busID": 1188,
+                  "busLocalBlID": "100100290",
+                  "busCityCode": 1000,
+                  "busProviderCode": 4
+                }
+              ],
+              "intervalTime": 12,
+              "startName": "고속터미널",
+              "startX": 127.003663,
+              "startY": 37.505769,
+              "endName": "서울상록회관.한국기술센터",
+              "endX": 127.043758,
+              "endY": 37.503154,
+              "startID": 105267,
+              "startStationCityCode": 1000,
+              "startStationProviderCode": 4,
+              "startLocalStationID": "121000020",
+              "startArsID": "22020",
+              "endID": 106957,
+              "endStationCityCode": 1000,
+              "endStationProviderCode": 4,
+              "endLocalStationID": "122000174",
+              "endArsID": "23277",
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 105267,
+                    "stationName": "고속터미널",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000020",
+                    "arsID": "22020",
+                    "x": "127.003663",
+                    "y": "37.505769",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 105515,
+                    "stationName": "반포역",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000018",
+                    "arsID": "22018",
+                    "x": "127.011268",
+                    "y": "37.508014",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 105861,
+                    "stationName": "논현역6번출구",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000114",
+                    "arsID": "22190",
+                    "x": "127.019224",
+                    "y": "37.510306",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 106027,
+                    "stationName": "영동시장.논현역1번출구",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000017",
+                    "arsID": "23117",
+                    "x": "127.022446",
+                    "y": "37.511278",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 4,
+                    "stationID": 106349,
+                    "stationName": "학동역5번출구",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000018",
+                    "arsID": "23118",
+                    "x": "127.030187",
+                    "y": "37.513622",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 5,
+                    "stationID": 106535,
+                    "stationName": "펜트힐루논현.임피리얼팰리스호텔",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000041",
+                    "arsID": "23141",
+                    "x": "127.035164",
+                    "y": "37.513617",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 6,
+                    "stationID": 106572,
+                    "stationName": "논현아이파크",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000042",
+                    "arsID": "23142",
+                    "x": "127.035919",
+                    "y": "37.511191",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 7,
+                    "stationID": 106775,
+                    "stationName": "아크로힐스논현",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000170",
+                    "arsID": "23273",
+                    "x": "127.040605",
+                    "y": "37.509165",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 8,
+                    "stationID": 106952,
+                    "stationName": "선정릉역.국가무형유산전수교육관",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000172",
+                    "arsID": "23275",
+                    "x": "127.044076",
+                    "y": "37.509302",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 9,
+                    "stationID": 107204,
+                    "stationName": "선릉역7번출구",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000173",
+                    "arsID": "23276",
+                    "x": "127.048169",
+                    "y": "37.505875",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 10,
+                    "stationID": 106957,
+                    "stationName": "서울상록회관.한국기술센터",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000174",
+                    "arsID": "23277",
+                    "x": "127.043758",
+                    "y": "37.503154",
+                    "isNonStop": "N"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 423,
+              "sectionTime": 6
+            }
+          ]
+        },
+        {
+          "pathType": 2,
+          "info": {
+            "trafficDistance": 4850.0,
+            "totalWalk": 661,
+            "totalTime": 29,
+            "payment": 1500,
+            "busTransitCount": 1,
+            "subwayTransitCount": 0,
+            "mapObj": "1273:1:33:42",
+            "firstStartStation": "반포대교남단.한강시민공원입구",
+            "lastEndStation": "대한사회복지회",
+            "totalStationCount": 9,
+            "busStationCount": 9,
+            "subwayStationCount": 0,
+            "totalDistance": 5511.0,
+            "totalWalkTime": -1,
+            "checkIntervalTime": 100,
+            "checkIntervalTimeOverYn": "N",
+            "totalIntervalTime": 12
+          },
+          "subPath": [
+            {
+              "trafficType": 3,
+              "distance": 595,
+              "sectionTime": 9
+            },
+            {
+              "trafficType": 2,
+              "distance": 4850,
+              "sectionTime": 19,
+              "stationCount": 9,
+              "lane": [
+                {
+                  "busNo": "740",
+                  "type": 11,
+                  "busID": 1273,
+                  "busLocalBlID": "100100537",
+                  "busCityCode": 1000,
+                  "busProviderCode": 4
+                }
+              ],
+              "intervalTime": 12,
+              "startName": "반포대교남단.한강시민공원입구",
+              "startX": 126.9996,
+              "startY": 37.507672,
+              "endName": "대한사회복지회",
+              "endX": 127.038875,
+              "endY": 37.50115,
+              "startID": 193939,
+              "startStationCityCode": 1000,
+              "startStationProviderCode": 4,
+              "startLocalStationID": "121000302",
+              "startArsID": "22381",
+              "endID": 106709,
+              "endStationCityCode": 1000,
+              "endStationProviderCode": 4,
+              "endLocalStationID": "122000201",
+              "endArsID": "23305",
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 193939,
+                    "stationName": "반포대교남단.한강시민공원입구",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000302",
+                    "arsID": "22381",
+                    "x": "126.9996",
+                    "y": "37.507672",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 105280,
+                    "stationName": "서울지방조달청.서울성모병원",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000136",
+                    "arsID": "22212",
+                    "x": "127.003908",
+                    "y": "37.499293",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 105325,
+                    "stationName": "공소청·서울중앙지방공소청",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000062",
+                    "arsID": "22138",
+                    "x": "127.006189",
+                    "y": "37.494401",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 105390,
+                    "stationName": "서초역1번출구",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000060",
+                    "arsID": "22136",
+                    "x": "127.008991",
+                    "y": "37.492046",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 4,
+                    "stationID": 157342,
+                    "stationName": "교대역2번출구",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000027",
+                    "arsID": "22103",
+                    "x": "127.015332",
+                    "y": "37.494",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 5,
+                    "stationID": 157352,
+                    "stationName": "서초동유원아파트",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000028",
+                    "arsID": "22104",
+                    "x": "127.020198",
+                    "y": "37.495482",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 6,
+                    "stationID": 157356,
+                    "stationName": "롯데칠성",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000038",
+                    "arsID": "22114",
+                    "x": "127.023971",
+                    "y": "37.496649",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 7,
+                    "stationID": 160678,
+                    "stationName": "강남역1번출구.역삼세무서",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000184",
+                    "arsID": "23287",
+                    "x": "127.029322",
+                    "y": "37.498243",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 8,
+                    "stationID": 106478,
+                    "stationName": "역삼역.포스코타워역삼",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000185",
+                    "arsID": "23288",
+                    "x": "127.033783",
+                    "y": "37.499631",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 9,
+                    "stationID": 106709,
+                    "stationName": "대한사회복지회",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000201",
+                    "arsID": "23305",
+                    "x": "127.038875",
+                    "y": "37.50115",
+                    "isNonStop": "N"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 66,
+              "sectionTime": 1
+            }
+          ]
+        },
+        {
+          "pathType": 3,
+          "info": {
+            "trafficDistance": 4007.0,
+            "totalWalk": 581,
+            "totalTime": 23,
+            "payment": 1550,
+            "busTransitCount": 1,
+            "subwayTransitCount": 1,
+            "mapObj": "1186:1:35:40@2:2:222:221",
+            "firstStartStation": "고속터미널",
+            "lastEndStation": "역삼",
+            "totalStationCount": 6,
+            "busStationCount": 5,
+            "subwayStationCount": 1,
+            "totalDistance": 4588.0,
+            "totalWalkTime": -1,
+            "checkIntervalTime": 100,
+            "checkIntervalTimeOverYn": "N",
+            "totalIntervalTime": 15
+          },
+          "subPath": [
+            {
+              "trafficType": 3,
+              "distance": 192,
+              "sectionTime": 3
+            },
+            {
+              "trafficType": 2,
+              "distance": 3207,
+              "sectionTime": 13,
+              "stationCount": 5,
+              "lane": [
+                {
+                  "busNo": "640",
+                  "type": 11,
+                  "busID": 1186,
+                  "busLocalBlID": "100100093",
+                  "busCityCode": 1000,
+                  "busProviderCode": 4
+                },
+                {
+                  "busNo": "N75",
+                  "type": 11,
+                  "busID": 2811223,
+                  "busLocalBlID": "111000016",
+                  "busCityCode": 1000,
+                  "busProviderCode": 4
+                }
+              ],
+              "intervalTime": 10,
+              "startName": "고속터미널",
+              "startX": 127.003663,
+              "startY": 37.505769,
+              "endName": "강남역9번출구",
+              "endX": 127.026557,
+              "endY": 37.497824,
+              "startID": 105267,
+              "startStationCityCode": 1000,
+              "startStationProviderCode": 4,
+              "startLocalStationID": "121000020",
+              "startArsID": "22020",
+              "endID": 157359,
+              "endStationCityCode": 1000,
+              "endStationProviderCode": 4,
+              "endLocalStationID": "121000091",
+              "endArsID": "22167",
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 105267,
+                    "stationName": "고속터미널",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000020",
+                    "arsID": "22020",
+                    "x": "127.003663",
+                    "y": "37.505769",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 105515,
+                    "stationName": "반포역",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000018",
+                    "arsID": "22018",
+                    "x": "127.011268",
+                    "y": "37.508014",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 105861,
+                    "stationName": "논현역6번출구",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000114",
+                    "arsID": "22190",
+                    "x": "127.019224",
+                    "y": "37.510306",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 105917,
+                    "stationName": "논현역",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000013",
+                    "arsID": "22013",
+                    "x": "127.023144",
+                    "y": "37.507202",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 4,
+                    "stationID": 106186,
+                    "stationName": "강남역10번출구",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000097",
+                    "arsID": "22173",
+                    "x": "127.026267",
+                    "y": "37.500083",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 5,
+                    "stationID": 157359,
+                    "stationName": "강남역9번출구",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000091",
+                    "arsID": "22167",
+                    "x": "127.026557",
+                    "y": "37.497824",
+                    "isNonStop": "N"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 95,
+              "sectionTime": 1
+            },
+            {
+              "trafficType": 1,
+              "distance": 800,
+              "sectionTime": 2,
+              "stationCount": 1,
+              "lane": [
+                {
+                  "name": "수도권 2호선",
+                  "subwayCode": 2,
+                  "subwayCityCode": 1000
+                }
+              ],
+              "intervalTime": 5,
+              "startName": "강남",
+              "startX": 127.027618,
+              "startY": 37.497949,
+              "endName": "역삼",
+              "endX": 127.036371,
+              "endY": 37.500643,
+              "way": "역삼",
+              "wayCode": 1,
+              "door": "null",
+              "startID": 222,
+              "endID": 221,
+              "startExitNo": "9",
+              "startExitX": 127.0268638682503,
+              "startExitY": 37.4979524585247,
+              "endExitNo": "8",
+              "endExitX": 127.03723438525931,
+              "endExitY": 37.50112209922957,
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 222,
+                    "stationName": "강남",
+                    "x": "127.027619",
+                    "y": "37.497952"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 221,
+                    "stationName": "역삼",
+                    "x": "127.036377",
+                    "y": "37.500643"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 294,
+              "sectionTime": 4
+            }
+          ]
+        },
+        {
+          "pathType": 3,
+          "info": {
+            "trafficDistance": 3829.0,
+            "totalWalk": 458,
+            "totalTime": 22,
+            "payment": 1550,
+            "busTransitCount": 1,
+            "subwayTransitCount": 1,
+            "mapObj": "1620:1:9:15@2:2:223:221",
+            "firstStartStation": "경부고속터미널",
+            "lastEndStation": "역삼",
+            "totalStationCount": 8,
+            "busStationCount": 6,
+            "subwayStationCount": 2,
+            "totalDistance": 4287.0,
+            "totalWalkTime": -1,
+            "checkIntervalTime": 100,
+            "checkIntervalTimeOverYn": "N",
+            "totalIntervalTime": 18
+          },
+          "subPath": [
+            {
+              "trafficType": 3,
+              "distance": 134,
+              "sectionTime": 2
+            },
+            {
+              "trafficType": 2,
+              "distance": 1829,
+              "sectionTime": 11,
+              "stationCount": 6,
+              "lane": [
+                {
+                  "busNo": "서초10",
+                  "type": 3,
+                  "busID": 1620,
+                  "busLocalBlID": "121900003",
+                  "busCityCode": 1000,
+                  "busProviderCode": 10
+                }
+              ],
+              "intervalTime": 13,
+              "startName": "경부고속터미널",
+              "startX": 127.006865,
+              "startY": 37.506571,
+              "endName": "교대역5번출구",
+              "endX": 127.014701,
+              "endY": 37.493797,
+              "startID": 195698,
+              "startStationCityCode": 1000,
+              "startStationProviderCode": 10,
+              "startLocalStationID": "121900251",
+              "startArsID": "22520",
+              "endID": 105357,
+              "endStationCityCode": 1000,
+              "endStationProviderCode": 10,
+              "endLocalStationID": "121900007",
+              "endArsID": "22345",
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 195698,
+                    "stationName": "경부고속터미널",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 10,
+                    "localStationID": "121900251",
+                    "arsID": "22520",
+                    "x": "127.006865",
+                    "y": "37.506571",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 194182,
+                    "stationName": "반포자이아파트",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 10,
+                    "localStationID": "121000979",
+                    "arsID": "22533",
+                    "x": "127.009381",
+                    "y": "37.506214",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 124895,
+                    "stationName": "반포미도아파트앞",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 10,
+                    "localStationID": "121900096",
+                    "arsID": "22546",
+                    "x": "127.011621",
+                    "y": "37.501845",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 124898,
+                    "stationName": "반포래미안아이파크아파트",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 10,
+                    "localStationID": "121900103",
+                    "arsID": "22555",
+                    "x": "127.012029",
+                    "y": "37.500055",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 4,
+                    "stationID": 124885,
+                    "stationName": "아크로비스타.미도아파트",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 10,
+                    "localStationID": "121900112",
+                    "arsID": "22565",
+                    "x": "127.012532",
+                    "y": "37.497942",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 5,
+                    "stationID": 105543,
+                    "stationName": "법조단지",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 10,
+                    "localStationID": "121000057",
+                    "arsID": "22133",
+                    "x": "127.01288",
+                    "y": "37.496395",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 6,
+                    "stationID": 105357,
+                    "stationName": "교대역5번출구",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 10,
+                    "localStationID": "121900007",
+                    "arsID": "22345",
+                    "x": "127.014701",
+                    "y": "37.493797",
+                    "isNonStop": "N"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 30,
+              "sectionTime": 1
+            },
+            {
+              "trafficType": 1,
+              "distance": 2000,
+              "sectionTime": 4,
+              "stationCount": 2,
+              "lane": [
+                {
+                  "name": "수도권 2호선",
+                  "subwayCode": 2,
+                  "subwayCityCode": 1000
+                }
+              ],
+              "intervalTime": 5,
+              "startName": "교대",
+              "startX": 127.014394,
+              "startY": 37.493902,
+              "endName": "역삼",
+              "endX": 127.036371,
+              "endY": 37.500643,
+              "way": "역삼",
+              "wayCode": 1,
+              "door": "null",
+              "startID": 223,
+              "endID": 221,
+              "startExitNo": "5",
+              "startExitX": 127.0144040932339,
+              "startExitY": 37.493758135411106,
+              "endExitNo": "8",
+              "endExitX": 127.03723438525931,
+              "endExitY": 37.50112209922957,
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 223,
+                    "stationName": "교대",
+                    "x": "127.014395",
+                    "y": "37.493902"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 222,
+                    "stationName": "강남",
+                    "x": "127.027619",
+                    "y": "37.497952"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 221,
+                    "stationName": "역삼",
+                    "x": "127.036377",
+                    "y": "37.500643"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 294,
+              "sectionTime": 4
+            }
+          ]
+        },
+        {
+          "pathType": 3,
+          "info": {
+            "trafficDistance": 4218.0,
+            "totalWalk": 570,
+            "totalTime": 22,
+            "payment": 1550,
+            "busTransitCount": 1,
+            "subwayTransitCount": 1,
+            "mapObj": "2820597:1:34:37@2:2:223:221",
+            "firstStartStation": "고속터미널",
+            "lastEndStation": "역삼",
+            "totalStationCount": 5,
+            "busStationCount": 3,
+            "subwayStationCount": 2,
+            "totalDistance": 4788.0,
+            "totalWalkTime": -1,
+            "checkIntervalTime": 100,
+            "checkIntervalTimeOverYn": "N",
+            "totalIntervalTime": 17
+          },
+          "subPath": [
+            {
+              "trafficType": 3,
+              "distance": 192,
+              "sectionTime": 3
+            },
+            {
+              "trafficType": 2,
+              "distance": 2218,
+              "sectionTime": 10,
+              "stationCount": 3,
+              "lane": [
+                {
+                  "busNo": "0411",
+                  "type": 12,
+                  "busID": 2820597,
+                  "busLocalBlID": "104000012",
+                  "busCityCode": 1000,
+                  "busProviderCode": 4
+                }
+              ],
+              "intervalTime": 12,
+              "startName": "고속터미널",
+              "startX": 127.003663,
+              "startY": 37.505769,
+              "endName": "교대역2번출구",
+              "endX": 127.015332,
+              "endY": 37.494,
+              "startID": 105267,
+              "startStationCityCode": 1000,
+              "startStationProviderCode": 4,
+              "startLocalStationID": "121000020",
+              "startArsID": "22020",
+              "endID": 157342,
+              "endStationCityCode": 1000,
+              "endStationProviderCode": 4,
+              "endLocalStationID": "121000027",
+              "endArsID": "22103",
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 105267,
+                    "stationName": "고속터미널",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000020",
+                    "arsID": "22020",
+                    "x": "127.003663",
+                    "y": "37.505769",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 193749,
+                    "stationName": "반포미도아파트앞",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000142",
+                    "arsID": "22218",
+                    "x": "127.011633",
+                    "y": "37.501809",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 105543,
+                    "stationName": "법조단지",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000057",
+                    "arsID": "22133",
+                    "x": "127.01288",
+                    "y": "37.496395",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 157342,
+                    "stationName": "교대역2번출구",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000027",
+                    "arsID": "22103",
+                    "x": "127.015332",
+                    "y": "37.494",
+                    "isNonStop": "N"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 84,
+              "sectionTime": 1
+            },
+            {
+              "trafficType": 1,
+              "distance": 2000,
+              "sectionTime": 4,
+              "stationCount": 2,
+              "lane": [
+                {
+                  "name": "수도권 2호선",
+                  "subwayCode": 2,
+                  "subwayCityCode": 1000
+                }
+              ],
+              "intervalTime": 5,
+              "startName": "교대",
+              "startX": 127.014394,
+              "startY": 37.493902,
+              "endName": "역삼",
+              "endX": 127.036371,
+              "endY": 37.500643,
+              "way": "역삼",
+              "wayCode": 1,
+              "door": "null",
+              "startID": 223,
+              "endID": 221,
+              "startExitX": 127.01513710323538,
+              "startExitY": 37.49397985551591,
+              "endExitNo": "8",
+              "endExitX": 127.03723438525931,
+              "endExitY": 37.50112209922957,
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 223,
+                    "stationName": "교대",
+                    "x": "127.014395",
+                    "y": "37.493902"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 222,
+                    "stationName": "강남",
+                    "x": "127.027619",
+                    "y": "37.497952"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 221,
+                    "stationName": "역삼",
+                    "x": "127.036377",
+                    "y": "37.500643"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 294,
+              "sectionTime": 4
+            }
+          ]
+        },
+        {
+          "pathType": 3,
+          "info": {
+            "trafficDistance": 4919.0,
+            "totalWalk": 638,
+            "totalTime": 25,
+            "payment": 1550,
+            "busTransitCount": 1,
+            "subwayTransitCount": 1,
+            "mapObj": "1101:1:45:48@2:2:224:221",
+            "firstStartStation": "고속터미널역3번출구",
+            "lastEndStation": "역삼",
+            "totalStationCount": 6,
+            "busStationCount": 3,
+            "subwayStationCount": 3,
+            "totalDistance": 5557.0,
+            "totalWalkTime": -1,
+            "checkIntervalTime": 100,
+            "checkIntervalTimeOverYn": "N",
+            "totalIntervalTime": 12
+          },
+          "subPath": [
+            {
+              "trafficType": 3,
+              "distance": 246,
+              "sectionTime": 4
+            },
+            {
+              "trafficType": 2,
+              "distance": 2219,
+              "sectionTime": 10,
+              "stationCount": 3,
+              "lane": [
+                {
+                  "busNo": "5413",
+                  "type": 12,
+                  "busID": 1101,
+                  "busLocalBlID": "100100249",
+                  "busCityCode": 1000,
+                  "busProviderCode": 4
+                }
+              ],
+              "intervalTime": 7,
+              "startName": "고속터미널역3번출구",
+              "startX": 127.006216,
+              "startY": 37.503484,
+              "endName": "서초역3번출구",
+              "endX": 127.007829,
+              "endY": 37.490982,
+              "startID": 105311,
+              "startStationCityCode": 1000,
+              "startStationProviderCode": 4,
+              "startLocalStationID": "121000137",
+              "startArsID": "22213",
+              "endID": 166985,
+              "endStationCityCode": 1000,
+              "endStationProviderCode": 4,
+              "endLocalStationID": "121000300",
+              "endArsID": "22379",
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 105311,
+                    "stationName": "고속터미널역3번출구",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000137",
+                    "arsID": "22213",
+                    "x": "127.006216",
+                    "y": "37.503484",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 105280,
+                    "stationName": "서울지방조달청.서울성모병원",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000136",
+                    "arsID": "22212",
+                    "x": "127.003908",
+                    "y": "37.499293",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 105325,
+                    "stationName": "공소청·서울중앙지방공소청",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000062",
+                    "arsID": "22138",
+                    "x": "127.006189",
+                    "y": "37.494401",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 166985,
+                    "stationName": "서초역3번출구",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000300",
+                    "arsID": "22379",
+                    "x": "127.007829",
+                    "y": "37.490982",
+                    "isNonStop": "N"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 98,
+              "sectionTime": 1
+            },
+            {
+              "trafficType": 1,
+              "distance": 2700,
+              "sectionTime": 6,
+              "stationCount": 3,
+              "lane": [
+                {
+                  "name": "수도권 2호선",
+                  "subwayCode": 2,
+                  "subwayCityCode": 1000
+                }
+              ],
+              "intervalTime": 5,
+              "startName": "서초",
+              "startX": 127.007704,
+              "startY": 37.491855,
+              "endName": "역삼",
+              "endX": 127.036371,
+              "endY": 37.500643,
+              "way": "역삼",
+              "wayCode": 1,
+              "door": "null",
+              "startID": 224,
+              "endID": 221,
+              "startExitNo": "3",
+              "startExitX": 127.00764879122819,
+              "startExitY": 37.491297349008114,
+              "endExitNo": "8",
+              "endExitX": 127.03723438525931,
+              "endExitY": 37.50112209922957,
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 224,
+                    "stationName": "서초",
+                    "x": "127.007702",
+                    "y": "37.491852"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 223,
+                    "stationName": "교대",
+                    "x": "127.014395",
+                    "y": "37.493902"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 222,
+                    "stationName": "강남",
+                    "x": "127.027619",
+                    "y": "37.497952"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 221,
+                    "stationName": "역삼",
+                    "x": "127.036377",
+                    "y": "37.500643"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 294,
+              "sectionTime": 4
+            }
+          ]
+        },
+        {
+          "pathType": 3,
+          "info": {
+            "trafficDistance": 3962.0,
+            "totalWalk": 595,
+            "totalTime": 23,
+            "payment": 1550,
+            "busTransitCount": 1,
+            "subwayTransitCount": 1,
+            "mapObj": "9:2:923:926@980:1:61:64",
+            "firstStartStation": "고속터미널",
+            "lastEndStation": "영동중앙교회",
+            "totalStationCount": 6,
+            "busStationCount": 3,
+            "subwayStationCount": 3,
+            "totalDistance": 4557.0,
+            "totalWalkTime": -1,
+            "checkIntervalTime": 100,
+            "checkIntervalTimeOverYn": "N",
+            "totalIntervalTime": 19
+          },
+          "subPath": [
+            {
+              "trafficType": 3,
+              "distance": 139,
+              "sectionTime": 2
+            },
+            {
+              "trafficType": 1,
+              "distance": 2800,
+              "sectionTime": 6,
+              "stationCount": 3,
+              "lane": [
+                {
+                  "name": "수도권 9호선",
+                  "subwayCode": 9,
+                  "subwayCityCode": 1000
+                }
+              ],
+              "intervalTime": 6,
+              "startName": "고속터미널",
+              "startX": 127.004316,
+              "startY": 37.506,
+              "endName": "언주",
+              "endX": 127.03391,
+              "endY": 37.507327,
+              "way": "언주",
+              "wayCode": 1,
+              "door": "null",
+              "startID": 923,
+              "endID": 926,
+              "startExitNo": "1",
+              "startExitX": 127.00554013427383,
+              "startExitY": 37.50604151371528,
+              "endExitNo": "2",
+              "endExitX": 127.03357433527555,
+              "endExitY": 37.50768132503217,
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 923,
+                    "stationName": "고속터미널",
+                    "x": "127.004318",
+                    "y": "37.506003"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 924,
+                    "stationName": "사평",
+                    "x": "127.015073",
+                    "y": "37.504381"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 925,
+                    "stationName": "신논현",
+                    "x": "127.024504",
+                    "y": "37.504454"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 926,
+                    "stationName": "언주",
+                    "x": "127.033909",
+                    "y": "37.507323"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 80,
+              "sectionTime": 1
+            },
+            {
+              "trafficType": 2,
+              "distance": 1162,
+              "sectionTime": 8,
+              "stationCount": 3,
+              "lane": [
+                {
+                  "busNo": "4211",
+                  "type": 12,
+                  "busID": 980,
+                  "busLocalBlID": "100100604",
+                  "busCityCode": 1000,
+                  "busProviderCode": 4
+                }
+              ],
+              "intervalTime": 13,
+              "startName": "언주역2번출구.차병원사거리",
+              "startX": 127.033405,
+              "startY": 37.507926,
+              "endName": "영동중앙교회",
+              "endX": 127.03802,
+              "endY": 37.498134,
+              "startID": 151529,
+              "startStationCityCode": 1000,
+              "startStationProviderCode": 4,
+              "startLocalStationID": "122000324",
+              "startArsID": "23431",
+              "endID": 106704,
+              "endStationCityCode": 1000,
+              "endStationProviderCode": 4,
+              "endLocalStationID": "122000186",
+              "endArsID": "23289",
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 151529,
+                    "stationName": "언주역2번출구.차병원사거리",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000324",
+                    "arsID": "23431",
+                    "x": "127.033405",
+                    "y": "37.507926",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 106504,
+                    "stationName": "차병원",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000165",
+                    "arsID": "23268",
+                    "x": "127.034451",
+                    "y": "37.505745",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 106592,
+                    "stationName": "역삼역6번출구",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000179",
+                    "arsID": "23282",
+                    "x": "127.036359",
+                    "y": "37.501607",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 106704,
+                    "stationName": "영동중앙교회",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000186",
+                    "arsID": "23289",
+                    "x": "127.03802",
+                    "y": "37.498134",
+                    "isNonStop": "N"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 376,
+              "sectionTime": 6
+            }
+          ]
+        },
+        {
+          "pathType": 3,
+          "info": {
+            "trafficDistance": 4371.0,
+            "totalWalk": 706,
+            "totalTime": 26,
+            "payment": 1550,
+            "busTransitCount": 1,
+            "subwayTransitCount": 1,
+            "mapObj": "7:2:734:731@876:1:43:47",
+            "firstStartStation": "고속터미널",
+            "lastEndStation": "역삼역6번출구",
+            "totalStationCount": 7,
+            "busStationCount": 4,
+            "subwayStationCount": 3,
+            "totalDistance": 5077.0,
+            "totalWalkTime": -1,
+            "checkIntervalTime": 100,
+            "checkIntervalTimeOverYn": "N",
+            "totalIntervalTime": 15
+          },
+          "subPath": [
+            {
+              "trafficType": 3,
+              "distance": 271,
+              "sectionTime": 4
+            },
+            {
+              "trafficType": 1,
+              "distance": 2800,
+              "sectionTime": 6,
+              "stationCount": 3,
+              "lane": [
+                {
+                  "name": "수도권 7호선",
+                  "subwayCode": 7,
+                  "subwayCityCode": 1000
+                }
+              ],
+              "intervalTime": 6,
+              "startName": "고속터미널",
+              "startX": 127.004519,
+              "startY": 37.50347,
+              "endName": "학동",
+              "endX": 127.031615,
+              "endY": 37.514255,
+              "way": "학동",
+              "wayCode": 1,
+              "door": "null",
+              "startID": 734,
+              "endID": 731,
+              "startExitNo": "1",
+              "startExitX": 127.00554013427383,
+              "startExitY": 37.50604151371528,
+              "endExitNo": "7",
+              "endExitX": 127.03047929429567,
+              "endExitY": 37.51428252203647,
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 734,
+                    "stationName": "고속터미널",
+                    "x": "127.004524",
+                    "y": "37.503471"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 733,
+                    "stationName": "반포",
+                    "x": "127.011741",
+                    "y": "37.508221"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 732,
+                    "stationName": "논현",
+                    "x": "127.021356",
+                    "y": "37.511135"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 731,
+                    "stationName": "학동",
+                    "x": "127.031619",
+                    "y": "37.514251"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 146,
+              "sectionTime": 2
+            },
+            {
+              "trafficType": 2,
+              "distance": 1571,
+              "sectionTime": 10,
+              "stationCount": 4,
+              "lane": [
+                {
+                  "busNo": "147",
+                  "type": 11,
+                  "busID": 876,
+                  "busLocalBlID": "100100026",
+                  "busCityCode": 1000,
+                  "busProviderCode": 4
+                },
+                {
+                  "busNo": "463",
+                  "type": 11,
+                  "busID": 987,
+                  "busLocalBlID": "100100605",
+                  "busCityCode": 1000,
+                  "busProviderCode": 4
+                },
+                {
+                  "busNo": "4211",
+                  "type": 12,
+                  "busID": 980,
+                  "busLocalBlID": "100100604",
+                  "busCityCode": 1000,
+                  "busProviderCode": 4
+                }
+              ],
+              "intervalTime": 9,
+              "startName": "학동역",
+              "startX": 127.030159,
+              "startY": 37.514883,
+              "endName": "역삼역6번출구",
+              "endX": 127.036359,
+              "endY": 37.501607,
+              "startID": 106336,
+              "startStationCityCode": 1000,
+              "startStationProviderCode": 4,
+              "startLocalStationID": "122000014",
+              "startArsID": "23114",
+              "endID": 106592,
+              "endStationCityCode": 1000,
+              "endStationProviderCode": 4,
+              "endLocalStationID": "122000179",
+              "endArsID": "23282",
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 106336,
+                    "stationName": "학동역",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000014",
+                    "arsID": "23114",
+                    "x": "127.030159",
+                    "y": "37.514883",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 106440,
+                    "stationName": "논현동고개",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000019",
+                    "arsID": "23119",
+                    "x": "127.032335",
+                    "y": "37.510188",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 151529,
+                    "stationName": "언주역2번출구.차병원사거리",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000324",
+                    "arsID": "23431",
+                    "x": "127.033405",
+                    "y": "37.507926",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 106504,
+                    "stationName": "차병원",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000165",
+                    "arsID": "23268",
+                    "x": "127.034451",
+                    "y": "37.505745",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 4,
+                    "stationID": 106592,
+                    "stationName": "역삼역6번출구",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000179",
+                    "arsID": "23282",
+                    "x": "127.036359",
+                    "y": "37.501607",
+                    "isNonStop": "N"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 289,
+              "sectionTime": 4
+            }
+          ]
+        },
+        {
+          "pathType": 3,
+          "info": {
+            "trafficDistance": 5155.0,
+            "totalWalk": 465,
+            "totalTime": 25,
+            "payment": 1550,
+            "busTransitCount": 1,
+            "subwayTransitCount": 1,
+            "mapObj": "9:2:923:927@1028:1:51:55",
+            "firstStartStation": "고속터미널",
+            "lastEndStation": "역삼역6번출구",
+            "totalStationCount": 8,
+            "busStationCount": 4,
+            "subwayStationCount": 4,
+            "totalDistance": 5620.0,
+            "totalWalkTime": -1,
+            "checkIntervalTime": 100,
+            "checkIntervalTimeOverYn": "N",
+            "totalIntervalTime": 20
+          },
+          "subPath": [
+            {
+              "trafficType": 3,
+              "distance": 139,
+              "sectionTime": 2
+            },
+            {
+              "trafficType": 1,
+              "distance": 3600,
+              "sectionTime": 8,
+              "stationCount": 4,
+              "lane": [
+                {
+                  "name": "수도권 9호선",
+                  "subwayCode": 9,
+                  "subwayCityCode": 1000
+                }
+              ],
+              "intervalTime": 6,
+              "startName": "고속터미널",
+              "startX": 127.004316,
+              "startY": 37.506,
+              "endName": "선정릉",
+              "endX": 127.043409,
+              "endY": 37.510134,
+              "way": "선정릉",
+              "wayCode": 1,
+              "door": "null",
+              "startID": 923,
+              "endID": 927,
+              "startExitNo": "1",
+              "startExitX": 127.00554013427383,
+              "startExitY": 37.50604151371528,
+              "endExitNo": "1",
+              "endExitX": 127.04326636328747,
+              "endExitY": 37.5102461782404,
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 923,
+                    "stationName": "고속터미널",
+                    "x": "127.004318",
+                    "y": "37.506003"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 924,
+                    "stationName": "사평",
+                    "x": "127.015073",
+                    "y": "37.504381"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 925,
+                    "stationName": "신논현",
+                    "x": "127.024504",
+                    "y": "37.504454"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 926,
+                    "stationName": "언주",
+                    "x": "127.033909",
+                    "y": "37.507323"
+                  },
+                  {
+                    "index": 4,
+                    "stationID": 927,
+                    "stationName": "선정릉",
+                    "x": "127.043412",
+                    "y": "37.510138"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 37,
+              "sectionTime": 1
+            },
+            {
+              "trafficType": 2,
+              "distance": 1555,
+              "sectionTime": 10,
+              "stationCount": 4,
+              "lane": [
+                {
+                  "busNo": "3412",
+                  "type": 12,
+                  "busID": 1028,
+                  "busLocalBlID": "100100224",
+                  "busCityCode": 1000,
+                  "busProviderCode": 4
+                }
+              ],
+              "intervalTime": 14,
+              "startName": "선정릉역1번출구.시니어플라자",
+              "startX": 127.04299,
+              "startY": 37.510185,
+              "endName": "역삼역6번출구",
+              "endX": 127.036359,
+              "endY": 37.501607,
+              "startID": 106923,
+              "startStationCityCode": 1000,
+              "startStationProviderCode": 4,
+              "startLocalStationID": "122000037",
+              "startArsID": "23137",
+              "endID": 106592,
+              "endStationCityCode": 1000,
+              "endStationProviderCode": 4,
+              "endLocalStationID": "122000179",
+              "endArsID": "23282",
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 106923,
+                    "stationName": "선정릉역1번출구.시니어플라자",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000037",
+                    "arsID": "23137",
+                    "x": "127.04299",
+                    "y": "37.510185",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 106764,
+                    "stationName": "아크로힐스논현",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000038",
+                    "arsID": "23138",
+                    "x": "127.039576",
+                    "y": "37.509184",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 106666,
+                    "stationName": "국민은행논현동지점",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000043",
+                    "arsID": "23143",
+                    "x": "127.037446",
+                    "y": "37.508527",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 106504,
+                    "stationName": "차병원",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000165",
+                    "arsID": "23268",
+                    "x": "127.034451",
+                    "y": "37.505745",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 4,
+                    "stationID": 106592,
+                    "stationName": "역삼역6번출구",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000179",
+                    "arsID": "23282",
+                    "x": "127.036359",
+                    "y": "37.501607",
+                    "isNonStop": "N"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 289,
+              "sectionTime": 4
+            }
+          ]
+        },
+        {
+          "pathType": 2,
+          "info": {
+            "trafficDistance": 4391.0,
+            "totalWalk": 395,
+            "totalTime": 27,
+            "payment": 1500,
+            "busTransitCount": 2,
+            "subwayTransitCount": 0,
+            "mapObj": "1357:1:71:75@2822539:1:68:71",
+            "firstStartStation": "고속터미널",
+            "lastEndStation": "대한사회복지회",
+            "totalStationCount": 7,
+            "busStationCount": 7,
+            "subwayStationCount": 0,
+            "totalDistance": 4786.0,
+            "totalWalkTime": -1,
+            "checkIntervalTime": 100,
+            "checkIntervalTimeOverYn": "N",
+            "totalIntervalTime": 16
+          },
+          "subPath": [
+            {
+              "trafficType": 3,
+              "distance": 193,
+              "sectionTime": 3
+            },
+            {
+              "trafficType": 2,
+              "distance": 2735,
+              "sectionTime": 12,
+              "stationCount": 4,
+              "lane": [
+                {
+                  "busNo": "452",
+                  "type": 11,
+                  "busID": 1357,
+                  "busLocalBlID": "113000002",
+                  "busCityCode": 1000,
+                  "busProviderCode": 4
+                }
+              ],
+              "intervalTime": 11,
+              "startName": "고속터미널",
+              "startX": 127.003663,
+              "startY": 37.505769,
+              "endName": "지하철2호선강남역",
+              "endX": 127.025771,
+              "endY": 37.501719,
+              "startID": 105267,
+              "startStationCityCode": 1000,
+              "startStationProviderCode": 4,
+              "startLocalStationID": "121000020",
+              "startArsID": "22020",
+              "endID": 106046,
+              "endStationCityCode": 1000,
+              "endStationProviderCode": 4,
+              "endLocalStationID": "121000011",
+              "endArsID": "22011",
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 105267,
+                    "stationName": "고속터미널",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000020",
+                    "arsID": "22020",
+                    "x": "127.003663",
+                    "y": "37.505769",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 105515,
+                    "stationName": "반포역",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000018",
+                    "arsID": "22018",
+                    "x": "127.011268",
+                    "y": "37.508014",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 105861,
+                    "stationName": "논현역6번출구",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000114",
+                    "arsID": "22190",
+                    "x": "127.019224",
+                    "y": "37.510306",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 105917,
+                    "stationName": "논현역",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000013",
+                    "arsID": "22013",
+                    "x": "127.023144",
+                    "y": "37.507202",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 4,
+                    "stationID": 106046,
+                    "stationName": "지하철2호선강남역",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000011",
+                    "arsID": "22011",
+                    "x": "127.025771",
+                    "y": "37.501719",
+                    "isNonStop": "N"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 136,
+              "sectionTime": 2
+            },
+            {
+              "trafficType": 2,
+              "distance": 1656,
+              "sectionTime": 9,
+              "stationCount": 3,
+              "lane": [
+                {
+                  "busNo": "8146(새벽맞춤버스.평일운행)",
+                  "type": 12,
+                  "busID": 2822539,
+                  "busLocalBlID": "110000004",
+                  "busCityCode": 1000,
+                  "busProviderCode": 4
+                },
+                {
+                  "busNo": "146",
+                  "type": 11,
+                  "busID": 875,
+                  "busLocalBlID": "100100025",
+                  "busCityCode": 1000,
+                  "busProviderCode": 4
+                }
+              ],
+              "intervalTime": 5,
+              "startName": "신논현역7번출구.교보타워사거리",
+              "startX": 127.025,
+              "startY": 37.502776,
+              "endName": "대한사회복지회",
+              "endX": 127.038875,
+              "endY": 37.50115,
+              "startID": 106116,
+              "startStationCityCode": 1000,
+              "startStationProviderCode": 4,
+              "startLocalStationID": "121000096",
+              "startArsID": "22172",
+              "endID": 106709,
+              "endStationCityCode": 1000,
+              "endStationProviderCode": 4,
+              "endLocalStationID": "122000201",
+              "endArsID": "23305",
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 106116,
+                    "stationName": "신논현역7번출구.교보타워사거리",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000096",
+                    "arsID": "22172",
+                    "x": "127.025",
+                    "y": "37.502776",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 160678,
+                    "stationName": "강남역1번출구.역삼세무서",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000184",
+                    "arsID": "23287",
+                    "x": "127.029322",
+                    "y": "37.498243",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 106478,
+                    "stationName": "역삼역.포스코타워역삼",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000185",
+                    "arsID": "23288",
+                    "x": "127.033783",
+                    "y": "37.499631",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 106709,
+                    "stationName": "대한사회복지회",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000201",
+                    "arsID": "23305",
+                    "x": "127.038875",
+                    "y": "37.50115",
+                    "isNonStop": "N"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 66,
+              "sectionTime": 1
+            }
+          ]
+        },
+        {
+          "pathType": 3,
+          "info": {
+            "trafficDistance": 3243.0,
+            "totalWalk": 828,
+            "totalTime": 25,
+            "payment": 1550,
+            "busTransitCount": 1,
+            "subwayTransitCount": 1,
+            "mapObj": "1729:1:37:41@2:2:222:221",
+            "firstStartStation": "고속터미널",
+            "lastEndStation": "역삼",
+            "totalStationCount": 5,
+            "busStationCount": 4,
+            "subwayStationCount": 1,
+            "totalDistance": 4071.0,
+            "totalWalkTime": -1,
+            "checkIntervalTime": 100,
+            "checkIntervalTimeOverYn": "N",
+            "totalIntervalTime": 15
+          },
+          "subPath": [
+            {
+              "trafficType": 3,
+              "distance": 192,
+              "sectionTime": 3
+            },
+            {
+              "trafficType": 2,
+              "distance": 2443,
+              "sectionTime": 11,
+              "stationCount": 4,
+              "lane": [
+                {
+                  "busNo": "643",
+                  "type": 11,
+                  "busID": 1729,
+                  "busLocalBlID": "100100096",
+                  "busCityCode": 1000,
+                  "busProviderCode": 4
+                },
+                {
+                  "busNo": "8541(맞춤버스)",
+                  "type": 12,
+                  "busID": 1731,
+                  "busLocalBlID": "100100383",
+                  "busCityCode": 1000,
+                  "busProviderCode": 4
+                }
+              ],
+              "intervalTime": 10,
+              "startName": "고속터미널",
+              "startX": 127.003663,
+              "startY": 37.505769,
+              "endName": "진흥아파트",
+              "endX": 127.023765,
+              "endY": 37.497701,
+              "startID": 105267,
+              "startStationCityCode": 1000,
+              "startStationProviderCode": 4,
+              "startLocalStationID": "121000020",
+              "startArsID": "22020",
+              "endID": 106058,
+              "endStationCityCode": 1000,
+              "endStationProviderCode": 4,
+              "endLocalStationID": "121000089",
+              "endArsID": "22165",
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 105267,
+                    "stationName": "고속터미널",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000020",
+                    "arsID": "22020",
+                    "x": "127.003663",
+                    "y": "37.505769",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 105721,
+                    "stationName": "사평역",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000120",
+                    "arsID": "22196",
+                    "x": "127.015814",
+                    "y": "37.503799",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 160679,
+                    "stationName": "KCC사옥",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000086",
+                    "arsID": "22162",
+                    "x": "127.020224",
+                    "y": "37.502997",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 105950,
+                    "stationName": "서초푸르지오써밋",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000087",
+                    "arsID": "22163",
+                    "x": "127.021685",
+                    "y": "37.502009",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 4,
+                    "stationID": 106058,
+                    "stationName": "진흥아파트",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000089",
+                    "arsID": "22165",
+                    "x": "127.023765",
+                    "y": "37.497701",
+                    "isNonStop": "N"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 342,
+              "sectionTime": 5
+            },
+            {
+              "trafficType": 1,
+              "distance": 800,
+              "sectionTime": 2,
+              "stationCount": 1,
+              "lane": [
+                {
+                  "name": "수도권 2호선",
+                  "subwayCode": 2,
+                  "subwayCityCode": 1000
+                }
+              ],
+              "intervalTime": 5,
+              "startName": "강남",
+              "startX": 127.027618,
+              "startY": 37.497949,
+              "endName": "역삼",
+              "endX": 127.036371,
+              "endY": 37.500643,
+              "way": "역삼",
+              "wayCode": 1,
+              "door": "null",
+              "startID": 222,
+              "endID": 221,
+              "startExitNo": "9",
+              "startExitX": 127.0268638682503,
+              "startExitY": 37.4979524585247,
+              "endExitNo": "8",
+              "endExitX": 127.03723438525931,
+              "endExitY": 37.50112209922957,
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 222,
+                    "stationName": "강남",
+                    "x": "127.027619",
+                    "y": "37.497952"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 221,
+                    "stationName": "역삼",
+                    "x": "127.036377",
+                    "y": "37.500643"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 294,
+              "sectionTime": 4
+            }
+          ]
+        },
+        {
+          "pathType": 2,
+          "info": {
+            "trafficDistance": 4244.0,
+            "totalWalk": 329,
+            "totalTime": 26,
+            "payment": 1500,
+            "busTransitCount": 2,
+            "subwayTransitCount": 0,
+            "mapObj": "1731:1:30:33@875:1:67:71",
+            "firstStartStation": "고속터미널",
+            "lastEndStation": "대한사회복지회",
+            "totalStationCount": 7,
+            "busStationCount": 7,
+            "subwayStationCount": 0,
+            "totalDistance": 4573.0,
+            "totalWalkTime": -1,
+            "checkIntervalTime": 100,
+            "checkIntervalTimeOverYn": "N",
+            "totalIntervalTime": 28
+          },
+          "subPath": [
+            {
+              "trafficType": 3,
+              "distance": 193,
+              "sectionTime": 3
+            },
+            {
+              "trafficType": 2,
+              "distance": 1930,
+              "sectionTime": 10,
+              "stationCount": 3,
+              "lane": [
+                {
+                  "busNo": "8541(맞춤버스)",
+                  "type": 12,
+                  "busID": 1731,
+                  "busLocalBlID": "100100383",
+                  "busCityCode": 1000,
+                  "busProviderCode": 4
+                },
+                {
+                  "busNo": "643",
+                  "type": 11,
+                  "busID": 1729,
+                  "busLocalBlID": "100100096",
+                  "busCityCode": 1000,
+                  "busProviderCode": 4
+                }
+              ],
+              "intervalTime": 20,
+              "startName": "고속터미널",
+              "startX": 127.003663,
+              "startY": 37.505769,
+              "endName": "서초푸르지오써밋",
+              "endX": 127.021685,
+              "endY": 37.502009,
+              "startID": 105267,
+              "startStationCityCode": 1000,
+              "startStationProviderCode": 4,
+              "startLocalStationID": "121000020",
+              "startArsID": "22020",
+              "endID": 105950,
+              "endStationCityCode": 1000,
+              "endStationProviderCode": 4,
+              "endLocalStationID": "121000087",
+              "endArsID": "22163",
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 105267,
+                    "stationName": "고속터미널",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000020",
+                    "arsID": "22020",
+                    "x": "127.003663",
+                    "y": "37.505769",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 105721,
+                    "stationName": "사평역",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000120",
+                    "arsID": "22196",
+                    "x": "127.015814",
+                    "y": "37.503799",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 160679,
+                    "stationName": "KCC사옥",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000086",
+                    "arsID": "22162",
+                    "x": "127.020224",
+                    "y": "37.502997",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 105950,
+                    "stationName": "서초푸르지오써밋",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000087",
+                    "arsID": "22163",
+                    "x": "127.021685",
+                    "y": "37.502009",
+                    "isNonStop": "N"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 70,
+              "sectionTime": 1
+            },
+            {
+              "trafficType": 2,
+              "distance": 2314,
+              "sectionTime": 11,
+              "stationCount": 4,
+              "lane": [
+                {
+                  "busNo": "146",
+                  "type": 11,
+                  "busID": 875,
+                  "busLocalBlID": "100100025",
+                  "busCityCode": 1000,
+                  "busProviderCode": 4
+                }
+              ],
+              "intervalTime": 8,
+              "startName": "서초푸르지오써밋.롯데캐슬클래식",
+              "startX": 127.022189,
+              "startY": 37.501527,
+              "endName": "대한사회복지회",
+              "endX": 127.038875,
+              "endY": 37.50115,
+              "startID": 105966,
+              "startStationCityCode": 1000,
+              "startStationProviderCode": 4,
+              "startLocalStationID": "121000088",
+              "startArsID": "22164",
+              "endID": 106709,
+              "endStationCityCode": 1000,
+              "endStationProviderCode": 4,
+              "endLocalStationID": "122000201",
+              "endArsID": "23305",
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 105966,
+                    "stationName": "서초푸르지오써밋.롯데캐슬클래식",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000088",
+                    "arsID": "22164",
+                    "x": "127.022189",
+                    "y": "37.501527",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 106116,
+                    "stationName": "신논현역7번출구.교보타워사거리",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000096",
+                    "arsID": "22172",
+                    "x": "127.025",
+                    "y": "37.502776",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 160678,
+                    "stationName": "강남역1번출구.역삼세무서",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000184",
+                    "arsID": "23287",
+                    "x": "127.029322",
+                    "y": "37.498243",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 106478,
+                    "stationName": "역삼역.포스코타워역삼",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000185",
+                    "arsID": "23288",
+                    "x": "127.033783",
+                    "y": "37.499631",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 4,
+                    "stationID": 106709,
+                    "stationName": "대한사회복지회",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000201",
+                    "arsID": "23305",
+                    "x": "127.038875",
+                    "y": "37.50115",
+                    "isNonStop": "N"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 66,
+              "sectionTime": 1
+            }
+          ]
+        },
+        {
+          "pathType": 2,
+          "info": {
+            "trafficDistance": 5769.0,
+            "totalWalk": 392,
+            "totalTime": 32,
+            "payment": 1500,
+            "busTransitCount": 2,
+            "subwayTransitCount": 0,
+            "mapObj": "2820597:1:34:39@2822539:1:66:71",
+            "firstStartStation": "고속터미널",
+            "lastEndStation": "대한사회복지회",
+            "totalStationCount": 10,
+            "busStationCount": 10,
+            "subwayStationCount": 0,
+            "totalDistance": 6161.0,
+            "totalWalkTime": -1,
+            "checkIntervalTime": 100,
+            "checkIntervalTimeOverYn": "N",
+            "totalIntervalTime": 17
+          },
+          "subPath": [
+            {
+              "trafficType": 3,
+              "distance": 193,
+              "sectionTime": 3
+            },
+            {
+              "trafficType": 2,
+              "distance": 3019,
+              "sectionTime": 13,
+              "stationCount": 5,
+              "lane": [
+                {
+                  "busNo": "0411",
+                  "type": 12,
+                  "busID": 2820597,
+                  "busLocalBlID": "104000012",
+                  "busCityCode": 1000,
+                  "busProviderCode": 4
+                }
+              ],
+              "intervalTime": 12,
+              "startName": "고속터미널",
+              "startX": 127.003663,
+              "startY": 37.505769,
+              "endName": "롯데칠성",
+              "endX": 127.023971,
+              "endY": 37.496649,
+              "startID": 105267,
+              "startStationCityCode": 1000,
+              "startStationProviderCode": 4,
+              "startLocalStationID": "121000020",
+              "startArsID": "22020",
+              "endID": 157356,
+              "endStationCityCode": 1000,
+              "endStationProviderCode": 4,
+              "endLocalStationID": "121000038",
+              "endArsID": "22114",
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 105267,
+                    "stationName": "고속터미널",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000020",
+                    "arsID": "22020",
+                    "x": "127.003663",
+                    "y": "37.505769",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 193749,
+                    "stationName": "반포미도아파트앞",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000142",
+                    "arsID": "22218",
+                    "x": "127.011633",
+                    "y": "37.501809",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 105543,
+                    "stationName": "법조단지",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000057",
+                    "arsID": "22133",
+                    "x": "127.01288",
+                    "y": "37.496395",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 157342,
+                    "stationName": "교대역2번출구",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000027",
+                    "arsID": "22103",
+                    "x": "127.015332",
+                    "y": "37.494",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 4,
+                    "stationID": 157352,
+                    "stationName": "서초동유원아파트",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000028",
+                    "arsID": "22104",
+                    "x": "127.020198",
+                    "y": "37.495482",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 5,
+                    "stationID": 157356,
+                    "stationName": "롯데칠성",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000038",
+                    "arsID": "22114",
+                    "x": "127.023971",
+                    "y": "37.496649",
+                    "isNonStop": "N"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 133,
+              "sectionTime": 2
+            },
+            {
+              "trafficType": 2,
+              "distance": 2750,
+              "sectionTime": 13,
+              "stationCount": 5,
+              "lane": [
+                {
+                  "busNo": "8146(새벽맞춤버스.평일운행)",
+                  "type": 12,
+                  "busID": 2822539,
+                  "busLocalBlID": "110000004",
+                  "busCityCode": 1000,
+                  "busProviderCode": 4
+                },
+                {
+                  "busNo": "146",
+                  "type": 11,
+                  "busID": 875,
+                  "busLocalBlID": "100100025",
+                  "busCityCode": 1000,
+                  "busProviderCode": 4
+                }
+              ],
+              "intervalTime": 5,
+              "startName": "진흥아파트",
+              "startX": 127.02391,
+              "startY": 37.497847,
+              "endName": "대한사회복지회",
+              "endX": 127.038875,
+              "endY": 37.50115,
+              "startID": 106068,
+              "startStationCityCode": 1000,
+              "startStationProviderCode": 4,
+              "startLocalStationID": "121000090",
+              "startArsID": "22166",
+              "endID": 106709,
+              "endStationCityCode": 1000,
+              "endStationProviderCode": 4,
+              "endLocalStationID": "122000201",
+              "endArsID": "23305",
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 106068,
+                    "stationName": "진흥아파트",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000090",
+                    "arsID": "22166",
+                    "x": "127.02391",
+                    "y": "37.497847",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 105966,
+                    "stationName": "서초푸르지오써밋.롯데캐슬클래식",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000088",
+                    "arsID": "22164",
+                    "x": "127.022189",
+                    "y": "37.501527",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 106116,
+                    "stationName": "신논현역7번출구.교보타워사거리",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000096",
+                    "arsID": "22172",
+                    "x": "127.025",
+                    "y": "37.502776",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 160678,
+                    "stationName": "강남역1번출구.역삼세무서",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000184",
+                    "arsID": "23287",
+                    "x": "127.029322",
+                    "y": "37.498243",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 4,
+                    "stationID": 106478,
+                    "stationName": "역삼역.포스코타워역삼",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000185",
+                    "arsID": "23288",
+                    "x": "127.033783",
+                    "y": "37.499631",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 5,
+                    "stationID": 106709,
+                    "stationName": "대한사회복지회",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000201",
+                    "arsID": "23305",
+                    "x": "127.038875",
+                    "y": "37.50115",
+                    "isNonStop": "N"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 66,
+              "sectionTime": 1
+            }
+          ]
+        },
+        {
+          "pathType": 2,
+          "info": {
+            "trafficDistance": 6184.0,
+            "totalWalk": 205,
+            "totalTime": 34,
+            "payment": 1500,
+            "busTransitCount": 2,
+            "subwayTransitCount": 0,
+            "mapObj": "1620:1:9:19@2822539:1:65:71",
+            "firstStartStation": "경부고속터미널",
+            "lastEndStation": "대한사회복지회",
+            "totalStationCount": 16,
+            "busStationCount": 16,
+            "subwayStationCount": 0,
+            "totalDistance": 6389.0,
+            "totalWalkTime": -1,
+            "checkIntervalTime": 100,
+            "checkIntervalTimeOverYn": "N",
+            "totalIntervalTime": 18
+          },
+          "subPath": [
+            {
+              "trafficType": 3,
+              "distance": 134,
+              "sectionTime": 2
+            },
+            {
+              "trafficType": 2,
+              "distance": 3135,
+              "sectionTime": 16,
+              "stationCount": 10,
+              "lane": [
+                {
+                  "busNo": "서초10",
+                  "type": 3,
+                  "busID": 1620,
+                  "busLocalBlID": "121900003",
+                  "busCityCode": 1000,
+                  "busProviderCode": 10
+                }
+              ],
+              "intervalTime": 13,
+              "startName": "경부고속터미널",
+              "startX": 127.006865,
+              "startY": 37.506571,
+              "endName": "강남역9번출구",
+              "endX": 127.026512,
+              "endY": 37.497805,
+              "startID": 195698,
+              "startStationCityCode": 1000,
+              "startStationProviderCode": 10,
+              "startLocalStationID": "121900251",
+              "startArsID": "22520",
+              "endID": 124827,
+              "endStationCityCode": 1000,
+              "endStationProviderCode": 10,
+              "endLocalStationID": "121900088",
+              "endArsID": "22532",
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 195698,
+                    "stationName": "경부고속터미널",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 10,
+                    "localStationID": "121900251",
+                    "arsID": "22520",
+                    "x": "127.006865",
+                    "y": "37.506571",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 194182,
+                    "stationName": "반포자이아파트",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 10,
+                    "localStationID": "121000979",
+                    "arsID": "22533",
+                    "x": "127.009381",
+                    "y": "37.506214",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 124895,
+                    "stationName": "반포미도아파트앞",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 10,
+                    "localStationID": "121900096",
+                    "arsID": "22546",
+                    "x": "127.011621",
+                    "y": "37.501845",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 124898,
+                    "stationName": "반포래미안아이파크아파트",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 10,
+                    "localStationID": "121900103",
+                    "arsID": "22555",
+                    "x": "127.012029",
+                    "y": "37.500055",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 4,
+                    "stationID": 124885,
+                    "stationName": "아크로비스타.미도아파트",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 10,
+                    "localStationID": "121900112",
+                    "arsID": "22565",
+                    "x": "127.012532",
+                    "y": "37.497942",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 5,
+                    "stationID": 105543,
+                    "stationName": "법조단지",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 10,
+                    "localStationID": "121000057",
+                    "arsID": "22133",
+                    "x": "127.01288",
+                    "y": "37.496395",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 6,
+                    "stationID": 105357,
+                    "stationName": "교대역5번출구",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 10,
+                    "localStationID": "121900007",
+                    "arsID": "22345",
+                    "x": "127.014701",
+                    "y": "37.493797",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 7,
+                    "stationID": 195640,
+                    "stationName": "삼성래미안아파트",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 10,
+                    "localStationID": "121900015",
+                    "arsID": "22400",
+                    "x": "127.01844",
+                    "y": "37.494954",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 8,
+                    "stationID": 157352,
+                    "stationName": "서초동유원아파트",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 10,
+                    "localStationID": "121000028",
+                    "arsID": "22104",
+                    "x": "127.020198",
+                    "y": "37.495482",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 9,
+                    "stationID": 157356,
+                    "stationName": "롯데칠성",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 10,
+                    "localStationID": "121000038",
+                    "arsID": "22114",
+                    "x": "127.023971",
+                    "y": "37.496649",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 10,
+                    "stationID": 124827,
+                    "stationName": "강남역9번출구",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 10,
+                    "localStationID": "121900088",
+                    "arsID": "22532",
+                    "x": "127.026512",
+                    "y": "37.497805",
+                    "isNonStop": "N"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 5,
+              "sectionTime": 1
+            },
+            {
+              "trafficType": 2,
+              "distance": 3049,
+              "sectionTime": 14,
+              "stationCount": 6,
+              "lane": [
+                {
+                  "busNo": "8146(새벽맞춤버스.평일운행)",
+                  "type": 12,
+                  "busID": 2822539,
+                  "busLocalBlID": "110000004",
+                  "busCityCode": 1000,
+                  "busProviderCode": 4
+                }
+              ],
+              "intervalTime": 5,
+              "startName": "강남역9번출구",
+              "startX": 127.026557,
+              "startY": 37.497824,
+              "endName": "대한사회복지회",
+              "endX": 127.038875,
+              "endY": 37.50115,
+              "startID": 157359,
+              "startStationCityCode": 1000,
+              "startStationProviderCode": 4,
+              "startLocalStationID": "121000091",
+              "startArsID": "22167",
+              "endID": 106709,
+              "endStationCityCode": 1000,
+              "endStationProviderCode": 4,
+              "endLocalStationID": "122000201",
+              "endArsID": "23305",
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 157359,
+                    "stationName": "강남역9번출구",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000091",
+                    "arsID": "22167",
+                    "x": "127.026557",
+                    "y": "37.497824",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 106068,
+                    "stationName": "진흥아파트",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000090",
+                    "arsID": "22166",
+                    "x": "127.02391",
+                    "y": "37.497847",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 105966,
+                    "stationName": "서초푸르지오써밋.롯데캐슬클래식",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000088",
+                    "arsID": "22164",
+                    "x": "127.022189",
+                    "y": "37.501527",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 106116,
+                    "stationName": "신논현역7번출구.교보타워사거리",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000096",
+                    "arsID": "22172",
+                    "x": "127.025",
+                    "y": "37.502776",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 4,
+                    "stationID": 160678,
+                    "stationName": "강남역1번출구.역삼세무서",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000184",
+                    "arsID": "23287",
+                    "x": "127.029322",
+                    "y": "37.498243",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 5,
+                    "stationID": 106478,
+                    "stationName": "역삼역.포스코타워역삼",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000185",
+                    "arsID": "23288",
+                    "x": "127.033783",
+                    "y": "37.499631",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 6,
+                    "stationID": 106709,
+                    "stationName": "대한사회복지회",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000201",
+                    "arsID": "23305",
+                    "x": "127.038875",
+                    "y": "37.50115",
+                    "isNonStop": "N"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 66,
+              "sectionTime": 1
+            }
+          ]
+        },
+        {
+          "pathType": 2,
+          "info": {
+            "trafficDistance": 5091.0,
+            "totalWalk": 337,
+            "totalTime": 29,
+            "payment": 1500,
+            "busTransitCount": 2,
+            "subwayTransitCount": 0,
+            "mapObj": "1729:1:37:44@1435:1:58:61",
+            "firstStartStation": "고속터미널",
+            "lastEndStation": "대한사회복지회",
+            "totalStationCount": 10,
+            "busStationCount": 10,
+            "subwayStationCount": 0,
+            "totalDistance": 5428.0,
+            "totalWalkTime": -1,
+            "checkIntervalTime": 100,
+            "checkIntervalTimeOverYn": "N",
+            "totalIntervalTime": 22
+          },
+          "subPath": [
+            {
+              "trafficType": 3,
+              "distance": 193,
+              "sectionTime": 3
+            },
+            {
+              "trafficType": 2,
+              "distance": 3692,
+              "sectionTime": 15,
+              "stationCount": 7,
+              "lane": [
+                {
+                  "busNo": "643",
+                  "type": 11,
+                  "busID": 1729,
+                  "busLocalBlID": "100100096",
+                  "busCityCode": 1000,
+                  "busProviderCode": 4
+                }
+              ],
+              "intervalTime": 10,
+              "startName": "고속터미널",
+              "startX": 127.003663,
+              "startY": 37.505769,
+              "endName": "신분당선강남역",
+              "endX": 127.02907,
+              "endY": 37.495042,
+              "startID": 105267,
+              "startStationCityCode": 1000,
+              "startStationProviderCode": 4,
+              "startLocalStationID": "121000020",
+              "startArsID": "22020",
+              "endID": 106188,
+              "endStationCityCode": 1000,
+              "endStationProviderCode": 4,
+              "endLocalStationID": "121000010",
+              "endArsID": "22010",
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 105267,
+                    "stationName": "고속터미널",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000020",
+                    "arsID": "22020",
+                    "x": "127.003663",
+                    "y": "37.505769",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 105721,
+                    "stationName": "사평역",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000120",
+                    "arsID": "22196",
+                    "x": "127.015814",
+                    "y": "37.503799",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 160679,
+                    "stationName": "KCC사옥",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000086",
+                    "arsID": "22162",
+                    "x": "127.020224",
+                    "y": "37.502997",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 105950,
+                    "stationName": "서초푸르지오써밋",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000087",
+                    "arsID": "22163",
+                    "x": "127.021685",
+                    "y": "37.502009",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 4,
+                    "stationID": 106058,
+                    "stationName": "진흥아파트",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000089",
+                    "arsID": "22165",
+                    "x": "127.023765",
+                    "y": "37.497701",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 5,
+                    "stationID": 106174,
+                    "stationName": "래미안에스티지",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000042",
+                    "arsID": "22118",
+                    "x": "127.025894",
+                    "y": "37.49316",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 6,
+                    "stationID": 106314,
+                    "stationName": "서초청소년도서관",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000044",
+                    "arsID": "22120",
+                    "x": "127.02883",
+                    "y": "37.492571",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 7,
+                    "stationID": 106188,
+                    "stationName": "신분당선강남역",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000010",
+                    "arsID": "22010",
+                    "x": "127.02907",
+                    "y": "37.495042",
+                    "isNonStop": "N"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 78,
+              "sectionTime": 1
+            },
+            {
+              "trafficType": 2,
+              "distance": 1399,
+              "sectionTime": 9,
+              "stationCount": 3,
+              "lane": [
+                {
+                  "busNo": "341",
+                  "type": 11,
+                  "busID": 1435,
+                  "busLocalBlID": "100100056",
+                  "busCityCode": 1000,
+                  "busProviderCode": 4
+                }
+              ],
+              "intervalTime": 12,
+              "startName": "신분당선.강남역4번출구",
+              "startX": 127.029586,
+              "startY": 37.494469,
+              "endName": "대한사회복지회",
+              "endX": 127.038875,
+              "endY": 37.50115,
+              "startID": 93430,
+              "startStationCityCode": 1000,
+              "startStationProviderCode": 4,
+              "startLocalStationID": "122900101",
+              "startArsID": "23572",
+              "endID": 106709,
+              "endStationCityCode": 1000,
+              "endStationProviderCode": 4,
+              "endLocalStationID": "122000201",
+              "endArsID": "23305",
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 93430,
+                    "stationName": "신분당선.강남역4번출구",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122900101",
+                    "arsID": "23572",
+                    "x": "127.029586",
+                    "y": "37.494469",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 160678,
+                    "stationName": "강남역1번출구.역삼세무서",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000184",
+                    "arsID": "23287",
+                    "x": "127.029322",
+                    "y": "37.498243",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 106478,
+                    "stationName": "역삼역.포스코타워역삼",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000185",
+                    "arsID": "23288",
+                    "x": "127.033783",
+                    "y": "37.499631",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 106709,
+                    "stationName": "대한사회복지회",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000201",
+                    "arsID": "23305",
+                    "x": "127.038875",
+                    "y": "37.50115",
+                    "isNonStop": "N"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 66,
+              "sectionTime": 1
+            }
+          ]
+        },
+        {
+          "pathType": 2,
+          "info": {
+            "trafficDistance": 5193.0,
+            "totalWalk": 280,
+            "totalTime": 29,
+            "payment": 1500,
+            "busTransitCount": 2,
+            "subwayTransitCount": 0,
+            "mapObj": "1731:1:30:34@2822539:1:66:71",
+            "firstStartStation": "고속터미널",
+            "lastEndStation": "대한사회복지회",
+            "totalStationCount": 9,
+            "busStationCount": 9,
+            "subwayStationCount": 0,
+            "totalDistance": 5473.0,
+            "totalWalkTime": -1,
+            "checkIntervalTime": 100,
+            "checkIntervalTimeOverYn": "N",
+            "totalIntervalTime": 25
+          },
+          "subPath": [
+            {
+              "trafficType": 3,
+              "distance": 193,
+              "sectionTime": 3
+            },
+            {
+              "trafficType": 2,
+              "distance": 2443,
+              "sectionTime": 11,
+              "stationCount": 4,
+              "lane": [
+                {
+                  "busNo": "8541(맞춤버스)",
+                  "type": 12,
+                  "busID": 1731,
+                  "busLocalBlID": "100100383",
+                  "busCityCode": 1000,
+                  "busProviderCode": 4
+                },
+                {
+                  "busNo": "643",
+                  "type": 11,
+                  "busID": 1729,
+                  "busLocalBlID": "100100096",
+                  "busCityCode": 1000,
+                  "busProviderCode": 4
+                }
+              ],
+              "intervalTime": 20,
+              "startName": "고속터미널",
+              "startX": 127.003663,
+              "startY": 37.505769,
+              "endName": "진흥아파트",
+              "endX": 127.023765,
+              "endY": 37.497701,
+              "startID": 105267,
+              "startStationCityCode": 1000,
+              "startStationProviderCode": 4,
+              "startLocalStationID": "121000020",
+              "startArsID": "22020",
+              "endID": 106058,
+              "endStationCityCode": 1000,
+              "endStationProviderCode": 4,
+              "endLocalStationID": "121000089",
+              "endArsID": "22165",
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 105267,
+                    "stationName": "고속터미널",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000020",
+                    "arsID": "22020",
+                    "x": "127.003663",
+                    "y": "37.505769",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 105721,
+                    "stationName": "사평역",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000120",
+                    "arsID": "22196",
+                    "x": "127.015814",
+                    "y": "37.503799",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 160679,
+                    "stationName": "KCC사옥",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000086",
+                    "arsID": "22162",
+                    "x": "127.020224",
+                    "y": "37.502997",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 105950,
+                    "stationName": "서초푸르지오써밋",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000087",
+                    "arsID": "22163",
+                    "x": "127.021685",
+                    "y": "37.502009",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 4,
+                    "stationID": 106058,
+                    "stationName": "진흥아파트",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000089",
+                    "arsID": "22165",
+                    "x": "127.023765",
+                    "y": "37.497701",
+                    "isNonStop": "N"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 21,
+              "sectionTime": 1
+            },
+            {
+              "trafficType": 2,
+              "distance": 2750,
+              "sectionTime": 13,
+              "stationCount": 5,
+              "lane": [
+                {
+                  "busNo": "8146(새벽맞춤버스.평일운행)",
+                  "type": 12,
+                  "busID": 2822539,
+                  "busLocalBlID": "110000004",
+                  "busCityCode": 1000,
+                  "busProviderCode": 4
+                }
+              ],
+              "intervalTime": 5,
+              "startName": "진흥아파트",
+              "startX": 127.02391,
+              "startY": 37.497847,
+              "endName": "대한사회복지회",
+              "endX": 127.038875,
+              "endY": 37.50115,
+              "startID": 106068,
+              "startStationCityCode": 1000,
+              "startStationProviderCode": 4,
+              "startLocalStationID": "121000090",
+              "startArsID": "22166",
+              "endID": 106709,
+              "endStationCityCode": 1000,
+              "endStationProviderCode": 4,
+              "endLocalStationID": "122000201",
+              "endArsID": "23305",
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 106068,
+                    "stationName": "진흥아파트",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000090",
+                    "arsID": "22166",
+                    "x": "127.02391",
+                    "y": "37.497847",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 105966,
+                    "stationName": "서초푸르지오써밋.롯데캐슬클래식",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000088",
+                    "arsID": "22164",
+                    "x": "127.022189",
+                    "y": "37.501527",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 106116,
+                    "stationName": "신논현역7번출구.교보타워사거리",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "121000096",
+                    "arsID": "22172",
+                    "x": "127.025",
+                    "y": "37.502776",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 160678,
+                    "stationName": "강남역1번출구.역삼세무서",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000184",
+                    "arsID": "23287",
+                    "x": "127.029322",
+                    "y": "37.498243",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 4,
+                    "stationID": 106478,
+                    "stationName": "역삼역.포스코타워역삼",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000185",
+                    "arsID": "23288",
+                    "x": "127.033783",
+                    "y": "37.499631",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 5,
+                    "stationID": 106709,
+                    "stationName": "대한사회복지회",
+                    "stationCityCode": 1000,
+                    "stationProviderCode": 4,
+                    "localStationID": "122000201",
+                    "arsID": "23305",
+                    "x": "127.038875",
+                    "y": "37.50115",
+                    "isNonStop": "N"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 66,
+              "sectionTime": 1
+            }
+          ]
+        },
+        {
+          "pathType": 1,
+          "info": {
+            "trafficDistance": 3330.0,
+            "totalWalk": 888,
+            "totalTime": 32,
+            "payment": 2250,
+            "busTransitCount": 0,
+            "subwayTransitCount": 3,
+            "mapObj": "7:2:733:732@109:2:1908:1910@2:2:222:221",
+            "firstStartStation": "반포",
+            "lastEndStation": "역삼",
+            "totalStationCount": 4,
+            "busStationCount": 0,
+            "subwayStationCount": 4,
+            "totalDistance": 4218.0,
+            "totalWalkTime": -1,
+            "checkIntervalTime": 100,
+            "checkIntervalTimeOverYn": "N",
+            "totalIntervalTime": 19
+          },
+          "subPath": [
+            {
+              "trafficType": 3,
+              "distance": 594,
+              "sectionTime": 9
+            },
+            {
+              "trafficType": 1,
+              "distance": 900,
+              "sectionTime": 2,
+              "stationCount": 1,
+              "lane": [
+                {
+                  "name": "수도권 7호선",
+                  "subwayCode": 7,
+                  "subwayCityCode": 1000
+                }
+              ],
+              "intervalTime": 6,
+              "startName": "반포",
+              "startX": 127.011741,
+              "startY": 37.508225,
+              "endName": "논현",
+              "endX": 127.021351,
+              "endY": 37.511134,
+              "way": "논현",
+              "wayCode": 1,
+              "door": "4-3",
+              "startID": 733,
+              "endID": 732,
+              "startExitNo": "3",
+              "startExitX": 127.01025691428354,
+              "startExitY": 37.50758752271799,
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 733,
+                    "stationName": "반포",
+                    "x": "127.011741",
+                    "y": "37.508221"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 732,
+                    "stationName": "논현",
+                    "x": "127.021356",
+                    "y": "37.511135"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 0,
+              "sectionTime": 3
+            },
+            {
+              "trafficType": 1,
+              "distance": 1630,
+              "sectionTime": 3,
+              "stationCount": 2,
+              "lane": [
+                {
+                  "name": "수도권 신분당선",
+                  "subwayCode": 109,
+                  "subwayCityCode": 1000
+                }
+              ],
+              "intervalTime": 8,
+              "startName": "논현",
+              "startX": 127.021666,
+              "startY": 37.510407,
+              "endName": "강남",
+              "endX": 127.028363,
+              "endY": 37.49637,
+              "way": "강남",
+              "wayCode": 2,
+              "door": "6-4",
+              "startID": 1908,
+              "endID": 1910,
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 1908,
+                    "stationName": "논현",
+                    "x": "127.021668",
+                    "y": "37.510404"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 1909,
+                    "stationName": "신논현",
+                    "x": "127.024766",
+                    "y": "37.503932"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 1910,
+                    "stationName": "강남",
+                    "x": "127.028358",
+                    "y": "37.496373"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 0,
+              "sectionTime": 3
+            },
+            {
+              "trafficType": 1,
+              "distance": 800,
+              "sectionTime": 2,
+              "stationCount": 1,
+              "lane": [
+                {
+                  "name": "수도권 2호선",
+                  "subwayCode": 2,
+                  "subwayCityCode": 1000
+                }
+              ],
+              "intervalTime": 5,
+              "startName": "강남",
+              "startX": 127.027618,
+              "startY": 37.497949,
+              "endName": "역삼",
+              "endX": 127.036371,
+              "endY": 37.500643,
+              "way": "역삼",
+              "wayCode": 1,
+              "door": "null",
+              "startID": 222,
+              "endID": 221,
+              "endExitNo": "8",
+              "endExitX": 127.03723438525931,
+              "endExitY": 37.50112209922957,
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 222,
+                    "stationName": "강남",
+                    "x": "127.027619",
+                    "y": "37.497952"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 221,
+                    "stationName": "역삼",
+                    "x": "127.036377",
+                    "y": "37.500643"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 294,
+              "sectionTime": 4
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

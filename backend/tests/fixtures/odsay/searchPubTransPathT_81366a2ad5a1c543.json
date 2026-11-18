@@ -1,0 +1,5365 @@
+{
+  "request": {
+    "EX": 128.5614,
+    "EY": 35.8902,
+    "SX": 128.5933,
+    "SY": 35.8645
+  },
+  "status": 200,
+  "body": {
+    "result": {
+      "searchType": 0,
+      "outTrafficCheck": 0,
+      "busCount": 10,
+      "subwayCount": 1,
+      "subwayBusCount": 10,
+      "pointDistance": 4058,
+      "startRadius": 700,
+      "endRadius": 700,
+      "path": [
+        {
+          "pathType": 1,
+          "info": {
+            "trafficDistance": 5300.0,
+            "totalWalk": 176,
+            "totalTime": 24,
+            "payment": 1500,
+            "busTransitCount": 0,
+            "subwayTransitCount": 2,
+            "mapObj": "40002:2:40230:40229@40003:2:40337:40331",
+            "firstStartStation": "반월당",
+            "lastEndStation": "만평",
+            "totalStationCount": 7,
+            "busStationCount": 0,
+            "subwayStationCount": 7,
+            "totalDistance": 5476.0,
+            "totalWalkTime": -1,
+            "checkIntervalTime": 100,
+            "checkIntervalTimeOverYn": "N",
+            "totalIntervalTime": 14
+          },
+          "subPath": [
+            {
+              "trafficType": 3,
+              "distance": 123,
+              "sectionTime": 2
+            },
+            {
+              "trafficType": 1,
+              "distance": 1000,
+              "sectionTime": 2,
+              "stationCount": 1,
+              "lane": [
+                {
+                  "name": "대구 2호선",
+                  "subwayCode": 42,
+                  "subwayCityCode": 4000
+                }
+              ],
+              "intervalTime": 9,
+              "startName": "반월당",
+              "startX": 128.593018,
+              "startY": 35.865577,
+              "endName": "청라언덕",
+              "endX": 128.582916,
+              "endY": 35.86505,
+              "way": "청라언덕",
+              "wayCode": 1,
+              "door": "2-4",
+              "startID": 40230,
+              "endID": 40229,
+              "startExitNo": "3",
+              "startExitX": 128.5935412819626,
+              "startExitY": 35.864729184893505,
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 40230,
+                    "stationName": "반월당",
+                    "x": "128.593023",
+                    "y": "35.865579"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 40229,
+                    "stationName": "청라언덕",
+                    "x": "128.582911",
+                    "y": "35.865051"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 0,
+              "sectionTime": 5
+            },
+            {
+              "trafficType": 1,
+              "distance": 4300,
+              "sectionTime": 10,
+              "stationCount": 6,
+              "lane": [
+                {
+                  "name": "대구 3호선",
+                  "subwayCode": 43,
+                  "subwayCityCode": 4000
+                }
+              ],
+              "intervalTime": 5,
+              "startName": "청라언덕",
+              "startX": 128.582356,
+              "startY": 35.864214,
+              "endName": "만평",
+              "endX": 128.561045,
+              "endY": 35.88986,
+              "way": "만평",
+              "wayCode": 1,
+              "door": "null",
+              "startID": 40337,
+              "endID": 40331,
+              "endExitNo": "1",
+              "endExitX": 128.5615321430495,
+              "endExitY": 35.88992345697266,
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 40337,
+                    "stationName": "청라언덕",
+                    "x": "128.582351",
+                    "y": "35.864216"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 40336,
+                    "stationName": "서문시장",
+                    "x": "128.58224",
+                    "y": "35.869681"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 40335,
+                    "stationName": "달성공원",
+                    "x": "128.582104",
+                    "y": "35.875697"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 40334,
+                    "stationName": "북구청",
+                    "x": "128.581442",
+                    "y": "35.88378"
+                  },
+                  {
+                    "index": 4,
+                    "stationID": 40333,
+                    "stationName": "원대",
+                    "x": "128.574271",
+                    "y": "35.887867"
+                  },
+                  {
+                    "index": 5,
+                    "stationID": 40332,
+                    "stationName": "팔달시장",
+                    "x": "128.567844",
+                    "y": "35.88886"
+                  },
+                  {
+                    "index": 6,
+                    "stationID": 40331,
+                    "stationName": "만평",
+                    "x": "128.561042",
+                    "y": "35.889862"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 53,
+              "sectionTime": 1
+            }
+          ]
+        },
+        {
+          "pathType": 2,
+          "info": {
+            "trafficDistance": 5708.0,
+            "totalWalk": 572,
+            "totalTime": 31,
+            "payment": 1500,
+            "busTransitCount": 1,
+            "subwayTransitCount": 0,
+            "mapObj": "2828196:1:82:94",
+            "firstStartStation": "약령시건너(동성로입구)",
+            "lastEndStation": "만평역(서대구고속버스터미널)1",
+            "totalStationCount": 12,
+            "busStationCount": 12,
+            "subwayStationCount": 0,
+            "totalDistance": 6280.0,
+            "totalWalkTime": -1,
+            "checkIntervalTime": 100,
+            "checkIntervalTimeOverYn": "N",
+            "totalIntervalTime": 15
+          },
+          "subPath": [
+            {
+              "trafficType": 3,
+              "distance": 376,
+              "sectionTime": 6
+            },
+            {
+              "trafficType": 2,
+              "distance": 5708,
+              "sectionTime": 22,
+              "stationCount": 12,
+              "lane": [
+                {
+                  "busNo": "730",
+                  "type": 11,
+                  "busID": 2828196,
+                  "busLocalBlID": "DGB3000730002",
+                  "busCityCode": 4000,
+                  "busProviderCode": 13
+                }
+              ],
+              "intervalTime": 15,
+              "startName": "약령시건너(동성로입구)",
+              "startX": 128.593722,
+              "startY": 35.867872,
+              "endName": "만평역(서대구고속버스터미널)1",
+              "endX": 128.559242,
+              "endY": 35.890265,
+              "startID": 431007,
+              "startStationCityCode": 4000,
+              "startStationProviderCode": 13,
+              "startLocalStationID": "DGB7001003800",
+              "startArsID": "20122",
+              "endID": 431731,
+              "endStationCityCode": 4000,
+              "endStationProviderCode": 13,
+              "endLocalStationID": "DGB7021017600",
+              "endArsID": "01040",
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 431007,
+                    "stationName": "약령시건너(동성로입구)",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7001003800",
+                    "arsID": "20122",
+                    "x": "128.593722",
+                    "y": "35.867872",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 432208,
+                    "stationName": "경상감영공원건너",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7001004300",
+                    "arsID": "20123",
+                    "x": "128.594489",
+                    "y": "35.872771",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 431826,
+                    "stationName": "대구역북편네거리1",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021010600",
+                    "arsID": "02213",
+                    "x": "128.595551",
+                    "y": "35.878499",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 432779,
+                    "stationName": "칠성우방타운",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021012700",
+                    "arsID": "00403",
+                    "x": "128.592683",
+                    "y": "35.88",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 4,
+                    "stationID": 431767,
+                    "stationName": "대구IM뱅크PARK동편건너",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021012800",
+                    "arsID": "20054",
+                    "x": "128.589691",
+                    "y": "35.881268",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 5,
+                    "stationID": 431773,
+                    "stationName": "대구은행제2본점앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021013200",
+                    "arsID": "20801",
+                    "x": "128.58784",
+                    "y": "35.884044",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 6,
+                    "stationID": 431771,
+                    "stationName": "북구청앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021013300",
+                    "arsID": "20802",
+                    "x": "128.583759",
+                    "y": "35.884839",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 7,
+                    "stationID": 431780,
+                    "stationName": "북대구세무서앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021011800",
+                    "arsID": "21748",
+                    "x": "128.582974",
+                    "y": "35.888024",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 8,
+                    "stationID": 431791,
+                    "stationName": "북침산치안센터앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021014200",
+                    "arsID": "21746",
+                    "x": "128.580223",
+                    "y": "35.889056",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 9,
+                    "stationID": 431793,
+                    "stationName": "원대역1",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021010300",
+                    "arsID": "20803",
+                    "x": "128.573858",
+                    "y": "35.88805",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 10,
+                    "stationID": 431748,
+                    "stationName": "팔달시장앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021010400",
+                    "arsID": "20804",
+                    "x": "128.570041",
+                    "y": "35.888636",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 11,
+                    "stationID": 431746,
+                    "stationName": "팔달신시장",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021010500",
+                    "arsID": "00276",
+                    "x": "128.56556",
+                    "y": "35.889307",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 12,
+                    "stationID": 431731,
+                    "stationName": "만평역(서대구고속버스터미널)1",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021017600",
+                    "arsID": "01040",
+                    "x": "128.559242",
+                    "y": "35.890265",
+                    "isNonStop": "N"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 196,
+              "sectionTime": 3
+            }
+          ]
+        },
+        {
+          "pathType": 3,
+          "info": {
+            "trafficDistance": 6429.0,
+            "totalWalk": 319,
+            "totalTime": 26,
+            "payment": 1500,
+            "busTransitCount": 1,
+            "subwayTransitCount": 1,
+            "mapObj": "41269:1:99:103@40003:2:40338:40331",
+            "firstStartStation": "반월당역(1번출구)1",
+            "lastEndStation": "만평",
+            "totalStationCount": 11,
+            "busStationCount": 4,
+            "subwayStationCount": 7,
+            "totalDistance": 6748.0,
+            "totalWalkTime": -1,
+            "checkIntervalTime": 100,
+            "checkIntervalTimeOverYn": "N",
+            "totalIntervalTime": 16
+          },
+          "subPath": [
+            {
+              "trafficType": 3,
+              "distance": 132,
+              "sectionTime": 2
+            },
+            {
+              "trafficType": 2,
+              "distance": 1229,
+              "sectionTime": 9,
+              "stationCount": 4,
+              "lane": [
+                {
+                  "busNo": "805",
+                  "type": 11,
+                  "busID": 41269,
+                  "busLocalBlID": "DGB3000805000",
+                  "busCityCode": 4000,
+                  "busProviderCode": 13
+                },
+                {
+                  "busNo": "650",
+                  "type": 11,
+                  "busID": 2828188,
+                  "busLocalBlID": "DGB3000650005",
+                  "busCityCode": 4000,
+                  "busProviderCode": 13
+                }
+              ],
+              "intervalTime": 11,
+              "startName": "반월당역(1번출구)1",
+              "startX": 128.593024,
+              "startY": 35.863333,
+              "endName": "남산역",
+              "endX": 128.584913,
+              "endY": 35.856613,
+              "startID": 431009,
+              "startStationCityCode": 4000,
+              "startStationProviderCode": 13,
+              "startLocalStationID": "DGB7001001700",
+              "startArsID": "20069",
+              "endID": 431586,
+              "endStationCityCode": 4000,
+              "endStationProviderCode": 13,
+              "endLocalStationID": "DGB7001002800",
+              "endArsID": "20096",
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 431009,
+                    "stationName": "반월당역(1번출구)1",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7001001700",
+                    "arsID": "20069",
+                    "x": "128.593024",
+                    "y": "35.863333",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 432087,
+                    "stationName": "남문시장앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7001001900",
+                    "arsID": "20071",
+                    "x": "128.591981",
+                    "y": "35.860156",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 431306,
+                    "stationName": "명덕역(7번출구)",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7001002100",
+                    "arsID": "20072",
+                    "x": "128.590913",
+                    "y": "35.857971",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 431587,
+                    "stationName": "명덕초등학교앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7001002600",
+                    "arsID": "20090",
+                    "x": "128.588259",
+                    "y": "35.856912",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 4,
+                    "stationID": 431586,
+                    "stationName": "남산역",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7001002800",
+                    "arsID": "20096",
+                    "x": "128.584913",
+                    "y": "35.856613",
+                    "isNonStop": "N"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 134,
+              "sectionTime": 2
+            },
+            {
+              "trafficType": 1,
+              "distance": 5200,
+              "sectionTime": 12,
+              "stationCount": 7,
+              "lane": [
+                {
+                  "name": "대구 3호선",
+                  "subwayCode": 43,
+                  "subwayCityCode": 4000
+                }
+              ],
+              "intervalTime": 5,
+              "startName": "남산",
+              "startX": 128.58343,
+              "startY": 35.856656,
+              "endName": "만평",
+              "endX": 128.561045,
+              "endY": 35.88986,
+              "way": "만평",
+              "wayCode": 1,
+              "door": "null",
+              "startID": 40338,
+              "endID": 40331,
+              "startExitNo": "1",
+              "startExitX": 128.58342817494727,
+              "startExitY": 35.8567882805868,
+              "endExitNo": "1",
+              "endExitX": 128.5615321430495,
+              "endExitY": 35.88992345697266,
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 40338,
+                    "stationName": "남산",
+                    "x": "128.583431",
+                    "y": "35.856659"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 40337,
+                    "stationName": "청라언덕",
+                    "x": "128.582351",
+                    "y": "35.864216"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 40336,
+                    "stationName": "서문시장",
+                    "x": "128.58224",
+                    "y": "35.869681"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 40335,
+                    "stationName": "달성공원",
+                    "x": "128.582104",
+                    "y": "35.875697"
+                  },
+                  {
+                    "index": 4,
+                    "stationID": 40334,
+                    "stationName": "북구청",
+                    "x": "128.581442",
+                    "y": "35.88378"
+                  },
+                  {
+                    "index": 5,
+                    "stationID": 40333,
+                    "stationName": "원대",
+                    "x": "128.574271",
+                    "y": "35.887867"
+                  },
+                  {
+                    "index": 6,
+                    "stationID": 40332,
+                    "stationName": "팔달시장",
+                    "x": "128.567844",
+                    "y": "35.88886"
+                  },
+                  {
+                    "index": 7,
+                    "stationID": 40331,
+                    "stationName": "만평",
+                    "x": "128.561042",
+                    "y": "35.889862"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 53,
+              "sectionTime": 1
+            }
+          ]
+        },
+        {
+          "pathType": 3,
+          "info": {
+            "trafficDistance": 5289.0,
+            "totalWalk": 505,
+            "totalTime": 25,
+            "payment": 1500,
+            "busTransitCount": 1,
+            "subwayTransitCount": 1,
+            "mapObj": "2828176:1:43:46@40003:2:40336:40331",
+            "firstStartStation": "반월당역(2번출구)",
+            "lastEndStation": "만평",
+            "totalStationCount": 8,
+            "busStationCount": 3,
+            "subwayStationCount": 5,
+            "totalDistance": 5794.0,
+            "totalWalkTime": -1,
+            "checkIntervalTime": 100,
+            "checkIntervalTimeOverYn": "N",
+            "totalIntervalTime": 19
+          },
+          "subPath": [
+            {
+              "trafficType": 3,
+              "distance": 196,
+              "sectionTime": 3
+            },
+            {
+              "trafficType": 2,
+              "distance": 1589,
+              "sectionTime": 9,
+              "stationCount": 3,
+              "lane": [
+                {
+                  "busNo": "405",
+                  "type": 11,
+                  "busID": 2828176,
+                  "busLocalBlID": "DGB3000405004",
+                  "busCityCode": 4000,
+                  "busProviderCode": 13
+                }
+              ],
+              "intervalTime": 14,
+              "startName": "반월당역(2번출구)",
+              "startX": 128.593362,
+              "startY": 35.862727,
+              "endName": "계명대학교대구동산병원앞2",
+              "endX": 128.582468,
+              "endY": 35.867377,
+              "startID": 431010,
+              "startStationCityCode": 4000,
+              "startStationProviderCode": 13,
+              "startLocalStationID": "DGB7001001600",
+              "startArsID": "20089",
+              "endID": 431136,
+              "endStationCityCode": 4000,
+              "endStationProviderCode": 13,
+              "endLocalStationID": "DGB7001005500",
+              "endArsID": "20066",
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 431010,
+                    "stationName": "반월당역(2번출구)",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7001001600",
+                    "arsID": "20089",
+                    "x": "128.593362",
+                    "y": "35.862727",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 423623,
+                    "stationName": "약령시입구",
+                    "stationCityCode": 4010,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7001013700",
+                    "arsID": "20114",
+                    "x": "128.589437",
+                    "y": "35.866415",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 432038,
+                    "stationName": "엘디스리젠트호텔앞",
+                    "stationCityCode": 4010,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7001001000",
+                    "arsID": "21865",
+                    "x": "128.585148",
+                    "y": "35.865967",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 431136,
+                    "stationName": "계명대학교대구동산병원앞2",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7001005500",
+                    "arsID": "20066",
+                    "x": "128.582468",
+                    "y": "35.867377",
+                    "isNonStop": "N"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 256,
+              "sectionTime": 4
+            },
+            {
+              "trafficType": 1,
+              "distance": 3700,
+              "sectionTime": 8,
+              "stationCount": 5,
+              "lane": [
+                {
+                  "name": "대구 3호선",
+                  "subwayCode": 43,
+                  "subwayCityCode": 4000
+                }
+              ],
+              "intervalTime": 5,
+              "startName": "서문시장",
+              "startX": 128.582241,
+              "startY": 35.869677,
+              "endName": "만평",
+              "endX": 128.561045,
+              "endY": 35.88986,
+              "way": "만평",
+              "wayCode": 1,
+              "door": "null",
+              "startID": 40336,
+              "endID": 40331,
+              "startExitNo": "3",
+              "startExitX": 128.58213006698412,
+              "startExitY": 35.86935305428672,
+              "endExitNo": "1",
+              "endExitX": 128.5615321430495,
+              "endExitY": 35.88992345697266,
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 40336,
+                    "stationName": "서문시장",
+                    "x": "128.58224",
+                    "y": "35.869681"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 40335,
+                    "stationName": "달성공원",
+                    "x": "128.582104",
+                    "y": "35.875697"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 40334,
+                    "stationName": "북구청",
+                    "x": "128.581442",
+                    "y": "35.88378"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 40333,
+                    "stationName": "원대",
+                    "x": "128.574271",
+                    "y": "35.887867"
+                  },
+                  {
+                    "index": 4,
+                    "stationID": 40332,
+                    "stationName": "팔달시장",
+                    "x": "128.567844",
+                    "y": "35.88886"
+                  },
+                  {
+                    "index": 5,
+                    "stationID": 40331,
+                    "stationName": "만평",
+                    "x": "128.561042",
+                    "y": "35.889862"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 53,
+              "sectionTime": 1
+            }
+          ]
+        },
+        {
+          "pathType": 3,
+          "info": {
+            "trafficDistance": 5804.0,
+            "totalWalk": 437,
+            "totalTime": 26,
+            "payment": 1500,
+            "busTransitCount": 1,
+            "subwayTransitCount": 1,
+            "mapObj": "2828185:1:124:127@40003:2:40337:40331",
+            "firstStartStation": "2호선반월당역1",
+            "lastEndStation": "만평",
+            "totalStationCount": 9,
+            "busStationCount": 3,
+            "subwayStationCount": 6,
+            "totalDistance": 6241.0,
+            "totalWalkTime": -1,
+            "checkIntervalTime": 100,
+            "checkIntervalTimeOverYn": "N",
+            "totalIntervalTime": 19
+          },
+          "subPath": [
+            {
+              "trafficType": 3,
+              "distance": 234,
+              "sectionTime": 4
+            },
+            {
+              "trafficType": 2,
+              "distance": 1504,
+              "sectionTime": 9,
+              "stationCount": 3,
+              "lane": [
+                {
+                  "busNo": "609",
+                  "type": 11,
+                  "busID": 2828185,
+                  "busLocalBlID": "DGB3000609007",
+                  "busCityCode": 4000,
+                  "busProviderCode": 13
+                }
+              ],
+              "intervalTime": 14,
+              "startName": "2호선반월당역1",
+              "startX": 128.595729,
+              "startY": 35.865284,
+              "endName": "남산초등학교건너",
+              "endX": 128.58228,
+              "endY": 35.862863,
+              "startID": 434048,
+              "startStationCityCode": 4010,
+              "startStationProviderCode": 13,
+              "startLocalStationID": "DGB7001001400",
+              "startArsID": "21876",
+              "endID": 432035,
+              "endStationCityCode": 4000,
+              "endStationProviderCode": 13,
+              "endLocalStationID": "DGB7001003300",
+              "endArsID": "20113",
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 434048,
+                    "stationName": "2호선반월당역1",
+                    "stationCityCode": 4010,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7001001400",
+                    "arsID": "21876",
+                    "x": "128.595729",
+                    "y": "35.865284",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 423623,
+                    "stationName": "약령시입구",
+                    "stationCityCode": 4010,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7001013700",
+                    "arsID": "20114",
+                    "x": "128.589437",
+                    "y": "35.866415",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 432038,
+                    "stationName": "엘디스리젠트호텔앞",
+                    "stationCityCode": 4010,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7001001000",
+                    "arsID": "21865",
+                    "x": "128.585148",
+                    "y": "35.865967",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 432035,
+                    "stationName": "남산초등학교건너",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7001003300",
+                    "arsID": "20113",
+                    "x": "128.58228",
+                    "y": "35.862863",
+                    "isNonStop": "N"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 150,
+              "sectionTime": 2
+            },
+            {
+              "trafficType": 1,
+              "distance": 4300,
+              "sectionTime": 10,
+              "stationCount": 6,
+              "lane": [
+                {
+                  "name": "대구 3호선",
+                  "subwayCode": 43,
+                  "subwayCityCode": 4000
+                }
+              ],
+              "intervalTime": 5,
+              "startName": "청라언덕",
+              "startX": 128.582356,
+              "startY": 35.864214,
+              "endName": "만평",
+              "endX": 128.561045,
+              "endY": 35.88986,
+              "way": "만평",
+              "wayCode": 1,
+              "door": "null",
+              "startID": 40337,
+              "endID": 40331,
+              "startExitNo": "4",
+              "startExitX": 128.58220573496953,
+              "startExitY": 35.86376304328078,
+              "endExitNo": "1",
+              "endExitX": 128.5615321430495,
+              "endExitY": 35.88992345697266,
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 40337,
+                    "stationName": "청라언덕",
+                    "x": "128.582351",
+                    "y": "35.864216"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 40336,
+                    "stationName": "서문시장",
+                    "x": "128.58224",
+                    "y": "35.869681"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 40335,
+                    "stationName": "달성공원",
+                    "x": "128.582104",
+                    "y": "35.875697"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 40334,
+                    "stationName": "북구청",
+                    "x": "128.581442",
+                    "y": "35.88378"
+                  },
+                  {
+                    "index": 4,
+                    "stationID": 40333,
+                    "stationName": "원대",
+                    "x": "128.574271",
+                    "y": "35.887867"
+                  },
+                  {
+                    "index": 5,
+                    "stationID": 40332,
+                    "stationName": "팔달시장",
+                    "x": "128.567844",
+                    "y": "35.88886"
+                  },
+                  {
+                    "index": 6,
+                    "stationID": 40331,
+                    "stationName": "만평",
+                    "x": "128.561042",
+                    "y": "35.889862"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 53,
+              "sectionTime": 1
+            }
+          ]
+        },
+        {
+          "pathType": 2,
+          "info": {
+            "trafficDistance": 5184.0,
+            "totalWalk": 737,
+            "totalTime": 32,
+            "payment": 1500,
+            "busTransitCount": 1,
+            "subwayTransitCount": 0,
+            "mapObj": "2828183:1:46:58",
+            "firstStartStation": "약령시입구",
+            "lastEndStation": "서대구초등학교입구",
+            "totalStationCount": 12,
+            "busStationCount": 12,
+            "subwayStationCount": 0,
+            "totalDistance": 5921.0,
+            "totalWalkTime": -1,
+            "checkIntervalTime": 100,
+            "checkIntervalTimeOverYn": "N",
+            "totalIntervalTime": 14
+          },
+          "subPath": [
+            {
+              "trafficType": 3,
+              "distance": 411,
+              "sectionTime": 6
+            },
+            {
+              "trafficType": 2,
+              "distance": 5184,
+              "sectionTime": 21,
+              "stationCount": 12,
+              "lane": [
+                {
+                  "busNo": "520",
+                  "type": 11,
+                  "busID": 2828183,
+                  "busLocalBlID": "DGB3000520000",
+                  "busCityCode": 4000,
+                  "busProviderCode": 13
+                }
+              ],
+              "intervalTime": 14,
+              "startName": "약령시입구",
+              "startX": 128.589437,
+              "startY": 35.866415,
+              "endName": "서대구초등학교입구",
+              "endX": 128.559104,
+              "endY": 35.887976,
+              "startID": 423623,
+              "startStationCityCode": 4010,
+              "startStationProviderCode": 13,
+              "startLocalStationID": "DGB7001013700",
+              "startArsID": "20114",
+              "endID": 432176,
+              "endStationCityCode": 4000,
+              "endStationProviderCode": 13,
+              "endLocalStationID": "DGB7031005900",
+              "endArsID": "01237",
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 423623,
+                    "stationName": "약령시입구",
+                    "stationCityCode": 4010,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7001013700",
+                    "arsID": "20114",
+                    "x": "128.589437",
+                    "y": "35.866415",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 434181,
+                    "stationName": "매일신문사앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7001013500",
+                    "arsID": "21877",
+                    "x": "128.587191",
+                    "y": "35.868211",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 432051,
+                    "stationName": "삼정빌딩앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7001005000",
+                    "arsID": "00128",
+                    "x": "128.587525",
+                    "y": "35.87149",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 432048,
+                    "stationName": "경진테크빌앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7001004700",
+                    "arsID": "00129",
+                    "x": "128.587894",
+                    "y": "35.874931",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 4,
+                    "stationID": 431819,
+                    "stationName": "시민교회앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021030600",
+                    "arsID": "00140",
+                    "x": "128.586078",
+                    "y": "35.879465",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 5,
+                    "stationID": 431818,
+                    "stationName": "고성아파트앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021030500",
+                    "arsID": "00141",
+                    "x": "128.581841",
+                    "y": "35.880053",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 6,
+                    "stationID": 431756,
+                    "stationName": "달성초등학교앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031013700",
+                    "arsID": "00132",
+                    "x": "128.578456",
+                    "y": "35.882143",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 7,
+                    "stationID": 432951,
+                    "stationName": "비원지구대앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031013600",
+                    "arsID": "00283",
+                    "x": "128.575111",
+                    "y": "35.883637",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 8,
+                    "stationID": 431751,
+                    "stationName": "원대시장앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031014000",
+                    "arsID": "00284",
+                    "x": "128.574529",
+                    "y": "35.88583",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 9,
+                    "stationID": 431793,
+                    "stationName": "원대역1",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021010300",
+                    "arsID": "20803",
+                    "x": "128.573858",
+                    "y": "35.88805",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 10,
+                    "stationID": 431748,
+                    "stationName": "팔달시장앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021010400",
+                    "arsID": "20804",
+                    "x": "128.570041",
+                    "y": "35.888636",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 11,
+                    "stationID": 431746,
+                    "stationName": "팔달신시장",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021010500",
+                    "arsID": "00276",
+                    "x": "128.56556",
+                    "y": "35.889307",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 12,
+                    "stationID": 432176,
+                    "stationName": "서대구초등학교입구",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031005900",
+                    "arsID": "01237",
+                    "x": "128.559104",
+                    "y": "35.887976",
+                    "isNonStop": "N"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 326,
+              "sectionTime": 5
+            }
+          ]
+        },
+        {
+          "pathType": 3,
+          "info": {
+            "trafficDistance": 6240.0,
+            "totalWalk": 482,
+            "totalTime": 29,
+            "payment": 1500,
+            "busTransitCount": 1,
+            "subwayTransitCount": 1,
+            "mapObj": "40002:2:40230:40228@41152:1:36:46",
+            "firstStartStation": "반월당",
+            "lastEndStation": "만평역(서대구고속버스터미널)1",
+            "totalStationCount": 12,
+            "busStationCount": 10,
+            "subwayStationCount": 2,
+            "totalDistance": 6722.0,
+            "totalWalkTime": -1,
+            "checkIntervalTime": 100,
+            "checkIntervalTimeOverYn": "N",
+            "totalIntervalTime": 19
+          },
+          "subPath": [
+            {
+              "trafficType": 3,
+              "distance": 123,
+              "sectionTime": 2
+            },
+            {
+              "trafficType": 1,
+              "distance": 1900,
+              "sectionTime": 4,
+              "stationCount": 2,
+              "lane": [
+                {
+                  "name": "대구 2호선",
+                  "subwayCode": 42,
+                  "subwayCityCode": 4000
+                }
+              ],
+              "intervalTime": 9,
+              "startName": "반월당",
+              "startX": 128.593018,
+              "startY": 35.865577,
+              "endName": "반고개",
+              "endX": 128.573352,
+              "endY": 35.862392,
+              "way": "반고개",
+              "wayCode": 1,
+              "door": "null",
+              "startID": 40230,
+              "endID": 40228,
+              "startExitNo": "3",
+              "startExitX": 128.5935412819626,
+              "startExitY": 35.864729184893505,
+              "endExitNo": "1",
+              "endExitX": 128.57232450496676,
+              "endExitY": 35.8623496122765,
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 40230,
+                    "stationName": "반월당",
+                    "x": "128.593023",
+                    "y": "35.865579"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 40229,
+                    "stationName": "청라언덕",
+                    "x": "128.582911",
+                    "y": "35.865051"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 40228,
+                    "stationName": "반고개",
+                    "x": "128.573356",
+                    "y": "35.86239"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 163,
+              "sectionTime": 2
+            },
+            {
+              "trafficType": 2,
+              "distance": 4340,
+              "sectionTime": 18,
+              "stationCount": 10,
+              "lane": [
+                {
+                  "busNo": "527",
+                  "type": 11,
+                  "busID": 41152,
+                  "busLocalBlID": "DGB3000527000",
+                  "busCityCode": 4000,
+                  "busProviderCode": 13
+                }
+              ],
+              "intervalTime": 10,
+              "startName": "새길시장앞",
+              "startX": 128.571852,
+              "startY": 35.86321,
+              "endName": "만평역(서대구고속버스터미널)1",
+              "endX": 128.559242,
+              "endY": 35.890265,
+              "startID": 432005,
+              "startStationCityCode": 4000,
+              "startStationProviderCode": 13,
+              "startLocalStationID": "DGB7031015200",
+              "startArsID": "20638",
+              "endID": 431731,
+              "endStationCityCode": 4000,
+              "endStationProviderCode": 13,
+              "endLocalStationID": "DGB7021017600",
+              "endArsID": "01040",
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 432005,
+                    "stationName": "새길시장앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031015200",
+                    "arsID": "20638",
+                    "x": "128.571852",
+                    "y": "35.86321",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 432003,
+                    "stationName": "구)대영학원건너",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031009400",
+                    "arsID": "20639",
+                    "x": "128.571111",
+                    "y": "35.866522",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 432028,
+                    "stationName": "한전서대구지사건너",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031009700",
+                    "arsID": "20035",
+                    "x": "128.571204",
+                    "y": "35.8701",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 432025,
+                    "stationName": "서부시장앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031009800",
+                    "arsID": "05130",
+                    "x": "128.571356",
+                    "y": "35.874317",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 4,
+                    "stationID": 434069,
+                    "stationName": "대구은행북비산지점건너1",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031017100",
+                    "arsID": "21801",
+                    "x": "128.571437",
+                    "y": "35.877886",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 5,
+                    "stationID": 431937,
+                    "stationName": "비산지하도1",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031011200",
+                    "arsID": "09211",
+                    "x": "128.571967",
+                    "y": "35.88075",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 6,
+                    "stationID": 431751,
+                    "stationName": "원대시장앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031014000",
+                    "arsID": "00284",
+                    "x": "128.574529",
+                    "y": "35.88583",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 7,
+                    "stationID": 431793,
+                    "stationName": "원대역1",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021010300",
+                    "arsID": "20803",
+                    "x": "128.573858",
+                    "y": "35.88805",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 8,
+                    "stationID": 431748,
+                    "stationName": "팔달시장앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021010400",
+                    "arsID": "20804",
+                    "x": "128.570041",
+                    "y": "35.888636",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 9,
+                    "stationID": 431746,
+                    "stationName": "팔달신시장",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021010500",
+                    "arsID": "00276",
+                    "x": "128.56556",
+                    "y": "35.889307",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 10,
+                    "stationID": 431731,
+                    "stationName": "만평역(서대구고속버스터미널)1",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021017600",
+                    "arsID": "01040",
+                    "x": "128.559242",
+                    "y": "35.890265",
+                    "isNonStop": "N"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 196,
+              "sectionTime": 3
+            }
+          ]
+        },
+        {
+          "pathType": 3,
+          "info": {
+            "trafficDistance": 6844.0,
+            "totalWalk": 438,
+            "totalTime": 29,
+            "payment": 1500,
+            "busTransitCount": 1,
+            "subwayTransitCount": 1,
+            "mapObj": "41182:1:22:26@40003:2:40338:40331",
+            "firstStartStation": "반월당역(1번출구)1",
+            "lastEndStation": "만평",
+            "totalStationCount": 11,
+            "busStationCount": 4,
+            "subwayStationCount": 7,
+            "totalDistance": 7282.0,
+            "totalWalkTime": -1,
+            "checkIntervalTime": 100,
+            "checkIntervalTimeOverYn": "N",
+            "totalIntervalTime": 20
+          },
+          "subPath": [
+            {
+              "trafficType": 3,
+              "distance": 132,
+              "sectionTime": 2
+            },
+            {
+              "trafficType": 2,
+              "distance": 1644,
+              "sectionTime": 10,
+              "stationCount": 4,
+              "lane": [
+                {
+                  "busNo": "306",
+                  "type": 11,
+                  "busID": 41182,
+                  "busLocalBlID": "DGB3000306000",
+                  "busCityCode": 4000,
+                  "busProviderCode": 13
+                }
+              ],
+              "intervalTime": 15,
+              "startName": "반월당역(1번출구)1",
+              "startX": 128.593024,
+              "startY": 35.863333,
+              "endName": "대명공연거리앞",
+              "endX": 128.58297,
+              "endY": 35.854405,
+              "startID": 431009,
+              "startStationCityCode": 4000,
+              "startStationProviderCode": 13,
+              "startLocalStationID": "DGB7001001700",
+              "startArsID": "20069",
+              "endID": 431558,
+              "endStationCityCode": 4000,
+              "endStationProviderCode": 13,
+              "endLocalStationID": "DGB7051016000",
+              "endArsID": "20032",
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 431009,
+                    "stationName": "반월당역(1번출구)1",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7001001700",
+                    "arsID": "20069",
+                    "x": "128.593024",
+                    "y": "35.863333",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 432087,
+                    "stationName": "남문시장앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7001001900",
+                    "arsID": "20071",
+                    "x": "128.591981",
+                    "y": "35.860156",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 431306,
+                    "stationName": "명덕역(7번출구)",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7001002100",
+                    "arsID": "20072",
+                    "x": "128.590913",
+                    "y": "35.857971",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 431587,
+                    "stationName": "명덕초등학교앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7001002600",
+                    "arsID": "20090",
+                    "x": "128.588259",
+                    "y": "35.856912",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 4,
+                    "stationID": 431558,
+                    "stationName": "대명공연거리앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7051016000",
+                    "arsID": "20032",
+                    "x": "128.58297",
+                    "y": "35.854405",
+                    "isNonStop": "N"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 253,
+              "sectionTime": 4
+            },
+            {
+              "trafficType": 1,
+              "distance": 5200,
+              "sectionTime": 12,
+              "stationCount": 7,
+              "lane": [
+                {
+                  "name": "대구 3호선",
+                  "subwayCode": 43,
+                  "subwayCityCode": 4000
+                }
+              ],
+              "intervalTime": 5,
+              "startName": "남산",
+              "startX": 128.58343,
+              "startY": 35.856656,
+              "endName": "만평",
+              "endX": 128.561045,
+              "endY": 35.88986,
+              "way": "만평",
+              "wayCode": 1,
+              "door": "null",
+              "startID": 40338,
+              "endID": 40331,
+              "startExitNo": "2",
+              "startExitX": 128.58322515194538,
+              "startExitY": 35.85663661988848,
+              "endExitNo": "1",
+              "endExitX": 128.5615321430495,
+              "endExitY": 35.88992345697266,
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 40338,
+                    "stationName": "남산",
+                    "x": "128.583431",
+                    "y": "35.856659"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 40337,
+                    "stationName": "청라언덕",
+                    "x": "128.582351",
+                    "y": "35.864216"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 40336,
+                    "stationName": "서문시장",
+                    "x": "128.58224",
+                    "y": "35.869681"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 40335,
+                    "stationName": "달성공원",
+                    "x": "128.582104",
+                    "y": "35.875697"
+                  },
+                  {
+                    "index": 4,
+                    "stationID": 40334,
+                    "stationName": "북구청",
+                    "x": "128.581442",
+                    "y": "35.88378"
+                  },
+                  {
+                    "index": 5,
+                    "stationID": 40333,
+                    "stationName": "원대",
+                    "x": "128.574271",
+                    "y": "35.887867"
+                  },
+                  {
+                    "index": 6,
+                    "stationID": 40332,
+                    "stationName": "팔달시장",
+                    "x": "128.567844",
+                    "y": "35.88886"
+                  },
+                  {
+                    "index": 7,
+                    "stationID": 40331,
+                    "stationName": "만평",
+                    "x": "128.561042",
+                    "y": "35.889862"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 53,
+              "sectionTime": 1
+            }
+          ]
+        },
+        {
+          "pathType": 3,
+          "info": {
+            "trafficDistance": 7259.0,
+            "totalWalk": 536,
+            "totalTime": 30,
+            "payment": 1500,
+            "busTransitCount": 1,
+            "subwayTransitCount": 1,
+            "mapObj": "41159:1:115:119@40003:2:40339:40331",
+            "firstStartStation": "봉산문화거리건너",
+            "lastEndStation": "만평",
+            "totalStationCount": 12,
+            "busStationCount": 4,
+            "subwayStationCount": 8,
+            "totalDistance": 7795.0,
+            "totalWalkTime": -1,
+            "checkIntervalTime": 100,
+            "checkIntervalTimeOverYn": "N",
+            "totalIntervalTime": 17
+          },
+          "subPath": [
+            {
+              "trafficType": 3,
+              "distance": 329,
+              "sectionTime": 5
+            },
+            {
+              "trafficType": 2,
+              "distance": 1459,
+              "sectionTime": 9,
+              "stationCount": 4,
+              "lane": [
+                {
+                  "busNo": "649",
+                  "type": 11,
+                  "busID": 41159,
+                  "busLocalBlID": "DGB3000649000",
+                  "busCityCode": 4000,
+                  "busProviderCode": 13
+                }
+              ],
+              "intervalTime": 12,
+              "startName": "봉산문화거리건너",
+              "startX": 128.596901,
+              "startY": 35.86508,
+              "endName": "경북예고앞",
+              "endX": 128.590441,
+              "endY": 35.855594,
+              "startID": 432065,
+              "startStationCityCode": 4000,
+              "startStationProviderCode": 13,
+              "startLocalStationID": "DGB7001001500",
+              "startArsID": "21875",
+              "endID": 432083,
+              "endStationCityCode": 4000,
+              "endStationProviderCode": 13,
+              "endLocalStationID": "DGB7051000700",
+              "endArsID": "02221",
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 432065,
+                    "stationName": "봉산문화거리건너",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7001001500",
+                    "arsID": "21875",
+                    "x": "128.596901",
+                    "y": "35.86508",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 423722,
+                    "stationName": "반월당역(1번출구)2",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7001011800",
+                    "arsID": "20070",
+                    "x": "128.59284",
+                    "y": "35.862487",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 432087,
+                    "stationName": "남문시장앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7001001900",
+                    "arsID": "20071",
+                    "x": "128.591981",
+                    "y": "35.860156",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 431306,
+                    "stationName": "명덕역(7번출구)",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7001002100",
+                    "arsID": "20072",
+                    "x": "128.590913",
+                    "y": "35.857971",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 4,
+                    "stationID": 432083,
+                    "stationName": "경북예고앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7051000700",
+                    "arsID": "02221",
+                    "x": "128.590441",
+                    "y": "35.855594",
+                    "isNonStop": "N"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 154,
+              "sectionTime": 2
+            },
+            {
+              "trafficType": 1,
+              "distance": 5800,
+              "sectionTime": 13,
+              "stationCount": 8,
+              "lane": [
+                {
+                  "name": "대구 3호선",
+                  "subwayCode": 43,
+                  "subwayCityCode": 4000
+                }
+              ],
+              "intervalTime": 5,
+              "startName": "명덕",
+              "startX": 128.590108,
+              "startY": 35.856957,
+              "endName": "만평",
+              "endX": 128.561045,
+              "endY": 35.88986,
+              "way": "만평",
+              "wayCode": 1,
+              "door": "null",
+              "startID": 40339,
+              "endID": 40331,
+              "startExitNo": "4",
+              "startExitX": 128.59051527293832,
+              "startExitY": 35.85663614329553,
+              "endExitNo": "1",
+              "endExitX": 128.5615321430495,
+              "endExitY": 35.88992345697266,
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 40339,
+                    "stationName": "명덕",
+                    "x": "128.590108",
+                    "y": "35.856959"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 40338,
+                    "stationName": "남산",
+                    "x": "128.583431",
+                    "y": "35.856659"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 40337,
+                    "stationName": "청라언덕",
+                    "x": "128.582351",
+                    "y": "35.864216"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 40336,
+                    "stationName": "서문시장",
+                    "x": "128.58224",
+                    "y": "35.869681"
+                  },
+                  {
+                    "index": 4,
+                    "stationID": 40335,
+                    "stationName": "달성공원",
+                    "x": "128.582104",
+                    "y": "35.875697"
+                  },
+                  {
+                    "index": 5,
+                    "stationID": 40334,
+                    "stationName": "북구청",
+                    "x": "128.581442",
+                    "y": "35.88378"
+                  },
+                  {
+                    "index": 6,
+                    "stationID": 40333,
+                    "stationName": "원대",
+                    "x": "128.574271",
+                    "y": "35.887867"
+                  },
+                  {
+                    "index": 7,
+                    "stationID": 40332,
+                    "stationName": "팔달시장",
+                    "x": "128.567844",
+                    "y": "35.88886"
+                  },
+                  {
+                    "index": 8,
+                    "stationID": 40331,
+                    "stationName": "만평",
+                    "x": "128.561042",
+                    "y": "35.889862"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 53,
+              "sectionTime": 1
+            }
+          ]
+        },
+        {
+          "pathType": 3,
+          "info": {
+            "trafficDistance": 8986.0,
+            "totalWalk": 363,
+            "totalTime": 33,
+            "payment": 1500,
+            "busTransitCount": 1,
+            "subwayTransitCount": 1,
+            "mapObj": "40002:2:40230:40225@41052:1:75:85",
+            "firstStartStation": "반월당",
+            "lastEndStation": "만평네거리",
+            "totalStationCount": 15,
+            "busStationCount": 10,
+            "subwayStationCount": 5,
+            "totalDistance": 9349.0,
+            "totalWalkTime": -1,
+            "checkIntervalTime": 100,
+            "checkIntervalTimeOverYn": "N",
+            "totalIntervalTime": 20
+          },
+          "subPath": [
+            {
+              "trafficType": 3,
+              "distance": 123,
+              "sectionTime": 2
+            },
+            {
+              "trafficType": 1,
+              "distance": 4400,
+              "sectionTime": 9,
+              "stationCount": 5,
+              "lane": [
+                {
+                  "name": "대구 2호선",
+                  "subwayCode": 42,
+                  "subwayCityCode": 4000
+                }
+              ],
+              "intervalTime": 9,
+              "startName": "반월당",
+              "startX": 128.593018,
+              "startY": 35.865577,
+              "endName": "감삼",
+              "endX": 128.548084,
+              "endY": 35.854326,
+              "way": "감삼",
+              "wayCode": 1,
+              "door": "null",
+              "startID": 40230,
+              "endID": 40225,
+              "startExitNo": "3",
+              "startExitX": 128.5935412819626,
+              "startExitY": 35.864729184893505,
+              "endExitNo": "3",
+              "endExitX": 128.54856627795186,
+              "endExitY": 35.854271014453154,
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 40230,
+                    "stationName": "반월당",
+                    "x": "128.593023",
+                    "y": "35.865579"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 40229,
+                    "stationName": "청라언덕",
+                    "x": "128.582911",
+                    "y": "35.865051"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 40228,
+                    "stationName": "반고개",
+                    "x": "128.573356",
+                    "y": "35.86239"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 40227,
+                    "stationName": "내당",
+                    "x": "128.564653",
+                    "y": "35.860143"
+                  },
+                  {
+                    "index": 4,
+                    "stationID": 40226,
+                    "stationName": "두류",
+                    "x": "128.555693",
+                    "y": "35.857241"
+                  },
+                  {
+                    "index": 5,
+                    "stationID": 40225,
+                    "stationName": "감삼",
+                    "x": "128.548085",
+                    "y": "35.854325"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 93,
+              "sectionTime": 1
+            },
+            {
+              "trafficType": 2,
+              "distance": 4586,
+              "sectionTime": 19,
+              "stationCount": 10,
+              "lane": [
+                {
+                  "busNo": "356",
+                  "type": 11,
+                  "busID": 41052,
+                  "busLocalBlID": "DGB3000356000",
+                  "busCityCode": 4000,
+                  "busProviderCode": 13
+                }
+              ],
+              "intervalTime": 11,
+              "startName": "감삼역(3번출구)",
+              "startX": 128.549103,
+              "startY": 35.854421,
+              "endName": "만평네거리",
+              "endX": 128.562247,
+              "endY": 35.889097,
+              "startID": 432147,
+              "startStationCityCode": 4000,
+              "startStationProviderCode": 13,
+              "startLocalStationID": "DGB7041024200",
+              "startArsID": "00935",
+              "endID": 431732,
+              "endStationCityCode": 4000,
+              "endStationProviderCode": 13,
+              "endLocalStationID": "DGB7031006300",
+              "endArsID": "02557",
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 432147,
+                    "stationName": "감삼역(3번출구)",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7041024200",
+                    "arsID": "00935",
+                    "x": "128.549103",
+                    "y": "35.854421",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 432149,
+                    "stationName": "광장타운건너",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031004300",
+                    "arsID": "02278",
+                    "x": "128.5527",
+                    "y": "35.855819",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 431224,
+                    "stationName": "두류스타힐스앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031004600",
+                    "arsID": "20631",
+                    "x": "128.556951",
+                    "y": "35.860495",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 431988,
+                    "stationName": "평리청구타운건너",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031004800",
+                    "arsID": "02281",
+                    "x": "128.556151",
+                    "y": "35.86488",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 4,
+                    "stationID": 431986,
+                    "stationName": "신평리네거리1",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031005000",
+                    "arsID": "00942",
+                    "x": "128.555446",
+                    "y": "35.868515",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 5,
+                    "stationID": 431133,
+                    "stationName": "한국폴리텍VI대구대학건너",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031005200",
+                    "arsID": "00943",
+                    "x": "128.555104",
+                    "y": "35.871951",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 6,
+                    "stationID": 431130,
+                    "stationName": "서구시장앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031005400",
+                    "arsID": "09081",
+                    "x": "128.555121",
+                    "y": "35.874384",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 7,
+                    "stationID": 431222,
+                    "stationName": "대구학교지원센터건너(대구학생예술창작터건너)",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031005600",
+                    "arsID": "21808",
+                    "x": "128.55513",
+                    "y": "35.87716",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 8,
+                    "stationID": 431734,
+                    "stationName": "북부정류장건너",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031005800",
+                    "arsID": "02328",
+                    "x": "128.557794",
+                    "y": "35.885999",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 9,
+                    "stationID": 431735,
+                    "stationName": "비산7동우체국앞1",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031006100",
+                    "arsID": "02330",
+                    "x": "128.559825",
+                    "y": "35.888027",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 10,
+                    "stationID": 431732,
+                    "stationName": "만평네거리",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031006300",
+                    "arsID": "02557",
+                    "x": "128.562247",
+                    "y": "35.889097",
+                    "isNonStop": "N"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 147,
+              "sectionTime": 2
+            }
+          ]
+        },
+        {
+          "pathType": 2,
+          "info": {
+            "trafficDistance": 5654.0,
+            "totalWalk": 944,
+            "totalTime": 36,
+            "payment": 1500,
+            "busTransitCount": 1,
+            "subwayTransitCount": 0,
+            "mapObj": "41106:1:92:104",
+            "firstStartStation": "곽병원앞1",
+            "lastEndStation": "만평역(서대구고속버스터미널)1",
+            "totalStationCount": 12,
+            "busStationCount": 12,
+            "subwayStationCount": 0,
+            "totalDistance": 6598.0,
+            "totalWalkTime": -1,
+            "checkIntervalTime": 100,
+            "checkIntervalTimeOverYn": "N",
+            "totalIntervalTime": 9
+          },
+          "subPath": [
+            {
+              "trafficType": 3,
+              "distance": 748,
+              "sectionTime": 11
+            },
+            {
+              "trafficType": 2,
+              "distance": 5654,
+              "sectionTime": 22,
+              "stationCount": 12,
+              "lane": [
+                {
+                  "busNo": "724",
+                  "type": 11,
+                  "busID": 41106,
+                  "busLocalBlID": "DGB3000724000",
+                  "busCityCode": 4000,
+                  "busProviderCode": 13
+                }
+              ],
+              "intervalTime": 9,
+              "startName": "곽병원앞1",
+              "startX": 128.589567,
+              "startY": 35.870497,
+              "endName": "만평역(서대구고속버스터미널)1",
+              "endX": 128.559242,
+              "endY": 35.890265,
+              "startID": 432052,
+              "startStationCityCode": 4000,
+              "startStationProviderCode": 13,
+              "startLocalStationID": "DGB7001006300",
+              "startArsID": "02391",
+              "endID": 431731,
+              "endStationCityCode": 4000,
+              "endStationProviderCode": 13,
+              "endLocalStationID": "DGB7021017600",
+              "endArsID": "01040",
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 432052,
+                    "stationName": "곽병원앞1",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7001006300",
+                    "arsID": "02391",
+                    "x": "128.589567",
+                    "y": "35.870497",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 432041,
+                    "stationName": "섬유회관건너1",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7001005900",
+                    "arsID": "21879",
+                    "x": "128.583367",
+                    "y": "35.870753",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 432009,
+                    "stationName": "큰장네거리1",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031011500",
+                    "arsID": "20037",
+                    "x": "128.578299",
+                    "y": "35.871219",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 432011,
+                    "stationName": "대구제일고등학교건너",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031011300",
+                    "arsID": "02232",
+                    "x": "128.573523",
+                    "y": "35.872252",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 4,
+                    "stationID": 432025,
+                    "stationName": "서부시장앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031009800",
+                    "arsID": "05130",
+                    "x": "128.571356",
+                    "y": "35.874317",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 5,
+                    "stationID": 410271,
+                    "stationName": "대구은행북비산지점건너2",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031010000",
+                    "arsID": "20630",
+                    "x": "128.571396",
+                    "y": "35.876768",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 6,
+                    "stationID": 431939,
+                    "stationName": "북비산네거리2",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031012800",
+                    "arsID": "21155",
+                    "x": "128.570021",
+                    "y": "35.879722",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 7,
+                    "stationID": 431941,
+                    "stationName": "비산초등학교건너",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031012500",
+                    "arsID": "21156",
+                    "x": "128.565657",
+                    "y": "35.879554",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 8,
+                    "stationID": 431942,
+                    "stationName": "대평중학교앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031012400",
+                    "arsID": "21157",
+                    "x": "128.561059",
+                    "y": "35.879395",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 9,
+                    "stationID": 431944,
+                    "stationName": "서대구중학교앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031012200",
+                    "arsID": "21158",
+                    "x": "128.55808",
+                    "y": "35.879301",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 10,
+                    "stationID": 431734,
+                    "stationName": "북부정류장건너",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031005800",
+                    "arsID": "02328",
+                    "x": "128.557794",
+                    "y": "35.885999",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 11,
+                    "stationID": 433269,
+                    "stationName": "비산7동우체국앞2",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031006000",
+                    "arsID": "02329",
+                    "x": "128.559124",
+                    "y": "35.887624",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 12,
+                    "stationID": 431731,
+                    "stationName": "만평역(서대구고속버스터미널)1",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021017600",
+                    "arsID": "01040",
+                    "x": "128.559242",
+                    "y": "35.890265",
+                    "isNonStop": "N"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 196,
+              "sectionTime": 3
+            }
+          ]
+        },
+        {
+          "pathType": 2,
+          "info": {
+            "trafficDistance": 6390.0,
+            "totalWalk": 840,
+            "totalTime": 37,
+            "payment": 1500,
+            "busTransitCount": 1,
+            "subwayTransitCount": 0,
+            "mapObj": "2828171:1:108:121",
+            "firstStartStation": "삼덕교회",
+            "lastEndStation": "비산7동우체국건너",
+            "totalStationCount": 13,
+            "busStationCount": 13,
+            "subwayStationCount": 0,
+            "totalDistance": 7230.0,
+            "totalWalkTime": -1,
+            "checkIntervalTime": 100,
+            "checkIntervalTimeOverYn": "N",
+            "totalIntervalTime": 13
+          },
+          "subPath": [
+            {
+              "trafficType": 3,
+              "distance": 634,
+              "sectionTime": 10
+            },
+            {
+              "trafficType": 2,
+              "distance": 6390,
+              "sectionTime": 24,
+              "stationCount": 13,
+              "lane": [
+                {
+                  "busNo": "309",
+                  "type": 11,
+                  "busID": 2828171,
+                  "busLocalBlID": "DGB3000309002",
+                  "busCityCode": 4000,
+                  "busProviderCode": 13
+                }
+              ],
+              "intervalTime": 13,
+              "startName": "삼덕교회",
+              "startX": 128.600054,
+              "startY": 35.866155,
+              "endName": "비산7동우체국건너",
+              "endX": 128.560228,
+              "endY": 35.888647,
+              "startID": 432061,
+              "startStationCityCode": 4000,
+              "startStationProviderCode": 13,
+              "startLocalStationID": "DGB7001009400",
+              "startArsID": "20075",
+              "endID": 431733,
+              "endStationCityCode": 4000,
+              "endStationProviderCode": 13,
+              "endLocalStationID": "DGB7031006200",
+              "endArsID": "01239",
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 432061,
+                    "stationName": "삼덕교회",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7001009400",
+                    "arsID": "20075",
+                    "x": "128.600054",
+                    "y": "35.866155",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 432057,
+                    "stationName": "CGV대구한일건너",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7001006600",
+                    "arsID": "20118",
+                    "x": "128.596335",
+                    "y": "35.870851",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 432052,
+                    "stationName": "곽병원앞1",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7001006300",
+                    "arsID": "02391",
+                    "x": "128.589567",
+                    "y": "35.870497",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 432041,
+                    "stationName": "섬유회관건너1",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7001005900",
+                    "arsID": "21879",
+                    "x": "128.583367",
+                    "y": "35.870753",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 4,
+                    "stationID": 432009,
+                    "stationName": "큰장네거리1",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031011500",
+                    "arsID": "20037",
+                    "x": "128.578299",
+                    "y": "35.871219",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 5,
+                    "stationID": 432011,
+                    "stationName": "대구제일고등학교건너",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031011300",
+                    "arsID": "02232",
+                    "x": "128.573523",
+                    "y": "35.872252",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 6,
+                    "stationID": 432025,
+                    "stationName": "서부시장앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031009800",
+                    "arsID": "05130",
+                    "x": "128.571356",
+                    "y": "35.874317",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 7,
+                    "stationID": 434069,
+                    "stationName": "대구은행북비산지점건너1",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031017100",
+                    "arsID": "21801",
+                    "x": "128.571437",
+                    "y": "35.877886",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 8,
+                    "stationID": 431937,
+                    "stationName": "비산지하도1",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031011200",
+                    "arsID": "09211",
+                    "x": "128.571967",
+                    "y": "35.88075",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 9,
+                    "stationID": 431751,
+                    "stationName": "원대시장앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031014000",
+                    "arsID": "00284",
+                    "x": "128.574529",
+                    "y": "35.88583",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 10,
+                    "stationID": 431793,
+                    "stationName": "원대역1",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021010300",
+                    "arsID": "20803",
+                    "x": "128.573858",
+                    "y": "35.88805",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 11,
+                    "stationID": 431748,
+                    "stationName": "팔달시장앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021010400",
+                    "arsID": "20804",
+                    "x": "128.570041",
+                    "y": "35.888636",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 12,
+                    "stationID": 431746,
+                    "stationName": "팔달신시장",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021010500",
+                    "arsID": "00276",
+                    "x": "128.56556",
+                    "y": "35.889307",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 13,
+                    "stationID": 431733,
+                    "stationName": "비산7동우체국건너",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031006200",
+                    "arsID": "01239",
+                    "x": "128.560228",
+                    "y": "35.888647",
+                    "isNonStop": "N"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 206,
+              "sectionTime": 3
+            }
+          ]
+        },
+        {
+          "pathType": 3,
+          "info": {
+            "trafficDistance": 9304.0,
+            "totalWalk": 477,
+            "totalTime": 37,
+            "payment": 1500,
+            "busTransitCount": 1,
+            "subwayTransitCount": 1,
+            "mapObj": "40002:2:40230:40225@41294:1:98:111",
+            "firstStartStation": "반월당",
+            "lastEndStation": "만평역(서대구고속버스터미널)1",
+            "totalStationCount": 18,
+            "busStationCount": 13,
+            "subwayStationCount": 5,
+            "totalDistance": 9781.0,
+            "totalWalkTime": -1,
+            "checkIntervalTime": 100,
+            "checkIntervalTimeOverYn": "N",
+            "totalIntervalTime": 18
+          },
+          "subPath": [
+            {
+              "trafficType": 3,
+              "distance": 123,
+              "sectionTime": 2
+            },
+            {
+              "trafficType": 1,
+              "distance": 4400,
+              "sectionTime": 9,
+              "stationCount": 5,
+              "lane": [
+                {
+                  "name": "대구 2호선",
+                  "subwayCode": 42,
+                  "subwayCityCode": 4000
+                }
+              ],
+              "intervalTime": 9,
+              "startName": "반월당",
+              "startX": 128.593018,
+              "startY": 35.865577,
+              "endName": "감삼",
+              "endX": 128.548084,
+              "endY": 35.854326,
+              "way": "감삼",
+              "wayCode": 1,
+              "door": "null",
+              "startID": 40230,
+              "endID": 40225,
+              "startExitNo": "3",
+              "startExitX": 128.5935412819626,
+              "startExitY": 35.864729184893505,
+              "endExitNo": "4",
+              "endExitX": 128.5483477059496,
+              "endExitY": 35.854616657151276,
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 40230,
+                    "stationName": "반월당",
+                    "x": "128.593023",
+                    "y": "35.865579"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 40229,
+                    "stationName": "청라언덕",
+                    "x": "128.582911",
+                    "y": "35.865051"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 40228,
+                    "stationName": "반고개",
+                    "x": "128.573356",
+                    "y": "35.86239"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 40227,
+                    "stationName": "내당",
+                    "x": "128.564653",
+                    "y": "35.860143"
+                  },
+                  {
+                    "index": 4,
+                    "stationID": 40226,
+                    "stationName": "두류",
+                    "x": "128.555693",
+                    "y": "35.857241"
+                  },
+                  {
+                    "index": 5,
+                    "stationID": 40225,
+                    "stationName": "감삼",
+                    "x": "128.548085",
+                    "y": "35.854325"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 158,
+              "sectionTime": 2
+            },
+            {
+              "trafficType": 2,
+              "distance": 4904,
+              "sectionTime": 21,
+              "stationCount": 13,
+              "lane": [
+                {
+                  "busNo": "726",
+                  "type": 11,
+                  "busID": 41294,
+                  "busLocalBlID": "DGB3000726000",
+                  "busCityCode": 4000,
+                  "busProviderCode": 13
+                }
+              ],
+              "intervalTime": 9,
+              "startName": "대구과학기술고등학교앞",
+              "startX": 128.547783,
+              "startY": 35.855725,
+              "endName": "만평역(서대구고속버스터미널)1",
+              "endX": 128.559242,
+              "endY": 35.890265,
+              "startID": 432716,
+              "startStationCityCode": 4000,
+              "startStationProviderCode": 13,
+              "startLocalStationID": "DGB7031000100",
+              "startArsID": "20897",
+              "endID": 431731,
+              "endStationCityCode": 4000,
+              "endStationProviderCode": 13,
+              "endLocalStationID": "DGB7021017600",
+              "endArsID": "01040",
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 432716,
+                    "stationName": "대구과학기술고등학교앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031000100",
+                    "arsID": "20897",
+                    "x": "128.547783",
+                    "y": "35.855725",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 431969,
+                    "stationName": "내당코오롱아파트앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031000200",
+                    "arsID": "20895",
+                    "x": "128.547037",
+                    "y": "35.858288",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 431968,
+                    "stationName": "내당광명아파트",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031000400",
+                    "arsID": "20896",
+                    "x": "128.54641",
+                    "y": "35.860454",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 431973,
+                    "stationName": "퀸스로드건너(동편)",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031000700",
+                    "arsID": "21830",
+                    "x": "128.54628",
+                    "y": "35.862509",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 4,
+                    "stationID": 433084,
+                    "stationName": "상중이동행정복지센터건너",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031000900",
+                    "arsID": "21831",
+                    "x": "128.54648",
+                    "y": "35.865807",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 5,
+                    "stationID": 431978,
+                    "stationName": "한국섬유개발연구원건너",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031001100",
+                    "arsID": "21832",
+                    "x": "128.546636",
+                    "y": "35.867573",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 6,
+                    "stationID": 431979,
+                    "stationName": "중리롯데캐슬앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031001300",
+                    "arsID": "21833",
+                    "x": "128.547398",
+                    "y": "35.86885",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 7,
+                    "stationID": 431983,
+                    "stationName": "진달래아파트앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031006900",
+                    "arsID": "20634",
+                    "x": "128.551678",
+                    "y": "35.869686",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 8,
+                    "stationID": 431133,
+                    "stationName": "한국폴리텍VI대구대학건너",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031005200",
+                    "arsID": "00943",
+                    "x": "128.555104",
+                    "y": "35.871951",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 9,
+                    "stationID": 431130,
+                    "stationName": "서구시장앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031005400",
+                    "arsID": "09081",
+                    "x": "128.555121",
+                    "y": "35.874384",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 10,
+                    "stationID": 431222,
+                    "stationName": "대구학교지원센터건너(대구학생예술창작터건너)",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031005600",
+                    "arsID": "21808",
+                    "x": "128.55513",
+                    "y": "35.87716",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 11,
+                    "stationID": 431734,
+                    "stationName": "북부정류장건너",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031005800",
+                    "arsID": "02328",
+                    "x": "128.557794",
+                    "y": "35.885999",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 12,
+                    "stationID": 433269,
+                    "stationName": "비산7동우체국앞2",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031006000",
+                    "arsID": "02329",
+                    "x": "128.559124",
+                    "y": "35.887624",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 13,
+                    "stationID": 431731,
+                    "stationName": "만평역(서대구고속버스터미널)1",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021017600",
+                    "arsID": "01040",
+                    "x": "128.559242",
+                    "y": "35.890265",
+                    "isNonStop": "N"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 196,
+              "sectionTime": 3
+            }
+          ]
+        },
+        {
+          "pathType": 3,
+          "info": {
+            "trafficDistance": 5199.0,
+            "totalWalk": 579,
+            "totalTime": 31,
+            "payment": 1500,
+            "busTransitCount": 1,
+            "subwayTransitCount": 1,
+            "mapObj": "40001:2:40130:40132@2828229:1:102:113",
+            "firstStartStation": "반월당",
+            "lastEndStation": "팔달신시장",
+            "totalStationCount": 13,
+            "busStationCount": 11,
+            "subwayStationCount": 2,
+            "totalDistance": 5778.0,
+            "totalWalkTime": -1,
+            "checkIntervalTime": 100,
+            "checkIntervalTimeOverYn": "N",
+            "totalIntervalTime": 27
+          },
+          "subPath": [
+            {
+              "trafficType": 3,
+              "distance": 11,
+              "sectionTime": 1
+            },
+            {
+              "trafficType": 1,
+              "distance": 1400,
+              "sectionTime": 3,
+              "stationCount": 2,
+              "lane": [
+                {
+                  "name": "대구 1호선",
+                  "subwayCode": 41,
+                  "subwayCityCode": 4000
+                }
+              ],
+              "intervalTime": 9,
+              "startName": "반월당",
+              "startX": 128.593332,
+              "startY": 35.864593,
+              "endName": "대구역",
+              "endX": 128.597063,
+              "endY": 35.876328,
+              "way": "대구역",
+              "wayCode": 2,
+              "door": "null",
+              "startID": 40130,
+              "endID": 40132,
+              "startExitNo": "3",
+              "startExitX": 128.5935412819626,
+              "startExitY": 35.864729184893505,
+              "endExitNo": "4",
+              "endExitX": 128.59768206699098,
+              "endExitY": 35.876413254302456,
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 40130,
+                    "stationName": "반월당",
+                    "x": "128.593334",
+                    "y": "35.864592"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 40131,
+                    "stationName": "중앙로",
+                    "x": "128.593984",
+                    "y": "35.870901"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 40132,
+                    "stationName": "대구역",
+                    "x": "128.597067",
+                    "y": "35.876329"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 180,
+              "sectionTime": 3
+            },
+            {
+              "trafficType": 2,
+              "distance": 3799,
+              "sectionTime": 18,
+              "stationCount": 11,
+              "lane": [
+                {
+                  "busNo": "북구3",
+                  "type": 12,
+                  "busID": 2828229,
+                  "busLocalBlID": "DGB4060003002",
+                  "busCityCode": 4000,
+                  "busProviderCode": 13
+                }
+              ],
+              "intervalTime": 18,
+              "startName": "도시철도대구역건너",
+              "startX": 128.598797,
+              "startY": 35.87713,
+              "endName": "팔달신시장",
+              "endX": 128.56556,
+              "endY": 35.889307,
+              "startID": 434178,
+              "startStationCityCode": 4000,
+              "startStationProviderCode": 13,
+              "startLocalStationID": "DGB7021048600",
+              "startArsID": "00139",
+              "endID": 431746,
+              "endStationCityCode": 4000,
+              "endStationProviderCode": 13,
+              "endLocalStationID": "DGB7021010500",
+              "endArsID": "00276",
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 434178,
+                    "stationName": "도시철도대구역건너",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021048600",
+                    "arsID": "00139",
+                    "x": "128.598797",
+                    "y": "35.87713",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 431824,
+                    "stationName": "대구소방본부건너",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021030900",
+                    "arsID": "00137",
+                    "x": "128.593035",
+                    "y": "35.878268",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 431821,
+                    "stationName": "대구역서희스타힐스앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021030800",
+                    "arsID": "00138",
+                    "x": "128.589751",
+                    "y": "35.878879",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 431819,
+                    "stationName": "시민교회앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021030600",
+                    "arsID": "00140",
+                    "x": "128.586078",
+                    "y": "35.879465",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 4,
+                    "stationID": 431818,
+                    "stationName": "고성아파트앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021030500",
+                    "arsID": "00141",
+                    "x": "128.581841",
+                    "y": "35.880053",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 5,
+                    "stationID": 431758,
+                    "stationName": "고성아파트(서편)",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021012300",
+                    "arsID": "02225",
+                    "x": "128.580637",
+                    "y": "35.880492",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 6,
+                    "stationID": 431768,
+                    "stationName": "북구청역(4번출구)",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021012100",
+                    "arsID": "00289",
+                    "x": "128.581534",
+                    "y": "35.883507",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 7,
+                    "stationID": 431775,
+                    "stationName": "북구청네거리2",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021013500",
+                    "arsID": "00288",
+                    "x": "128.580466",
+                    "y": "35.885846",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 8,
+                    "stationID": 431778,
+                    "stationName": "서구제일사회복지관건너",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021013600",
+                    "arsID": "00286",
+                    "x": "128.578202",
+                    "y": "35.886804",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 9,
+                    "stationID": 431793,
+                    "stationName": "원대역1",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021010300",
+                    "arsID": "20803",
+                    "x": "128.573858",
+                    "y": "35.88805",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 10,
+                    "stationID": 431748,
+                    "stationName": "팔달시장앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021010400",
+                    "arsID": "20804",
+                    "x": "128.570041",
+                    "y": "35.888636",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 11,
+                    "stationID": 431746,
+                    "stationName": "팔달신시장",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021010500",
+                    "arsID": "00276",
+                    "x": "128.56556",
+                    "y": "35.889307",
+                    "isNonStop": "N"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 388,
+              "sectionTime": 6
+            }
+          ]
+        },
+        {
+          "pathType": 3,
+          "info": {
+            "trafficDistance": 9871.0,
+            "totalWalk": 350,
+            "totalTime": 38,
+            "payment": 1500,
+            "busTransitCount": 1,
+            "subwayTransitCount": 1,
+            "mapObj": "40001:2:40130:40126@41192:1:21:36",
+            "firstStartStation": "반월당",
+            "lastEndStation": "비산7동우체국앞1",
+            "totalStationCount": 19,
+            "busStationCount": 15,
+            "subwayStationCount": 4,
+            "totalDistance": 10221.0,
+            "totalWalkTime": -1,
+            "checkIntervalTime": 100,
+            "checkIntervalTimeOverYn": "N",
+            "totalIntervalTime": 18
+          },
+          "subPath": [
+            {
+              "trafficType": 3,
+              "distance": 11,
+              "sectionTime": 1
+            },
+            {
+              "trafficType": 1,
+              "distance": 3100,
+              "sectionTime": 6,
+              "stationCount": 4,
+              "lane": [
+                {
+                  "name": "대구 1호선",
+                  "subwayCode": 41,
+                  "subwayCityCode": 4000
+                }
+              ],
+              "intervalTime": 9,
+              "startName": "반월당",
+              "startX": 128.593332,
+              "startY": 35.864593,
+              "endName": "현충로",
+              "endX": 128.581377,
+              "endY": 35.840893,
+              "way": "현충로",
+              "wayCode": 1,
+              "door": "null",
+              "startID": 40130,
+              "endID": 40126,
+              "startExitNo": "3",
+              "startExitX": 128.5935412819626,
+              "startExitY": 35.864729184893505,
+              "endExitNo": "4",
+              "endExitX": 128.5811643598911,
+              "endExitY": 35.8409671316795,
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 40130,
+                    "stationName": "반월당",
+                    "x": "128.593334",
+                    "y": "35.864592"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 40129,
+                    "stationName": "명덕",
+                    "x": "128.591241",
+                    "y": "35.858145"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 40128,
+                    "stationName": "교대",
+                    "x": "128.590615",
+                    "y": "35.851095"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 40127,
+                    "stationName": "영대병원",
+                    "x": "128.588241",
+                    "y": "35.844252"
+                  },
+                  {
+                    "index": 4,
+                    "stationID": 40126,
+                    "stationName": "현충로",
+                    "x": "128.581377",
+                    "y": "35.840896"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 55,
+              "sectionTime": 1
+            },
+            {
+              "trafficType": 2,
+              "distance": 6771,
+              "sectionTime": 26,
+              "stationCount": 15,
+              "lane": [
+                {
+                  "busNo": "순환3",
+                  "type": 13,
+                  "busID": 41192,
+                  "busLocalBlID": "DGB2000003000",
+                  "busCityCode": 4000,
+                  "busProviderCode": 13
+                }
+              ],
+              "intervalTime": 9,
+              "startName": "현충로역(4번출구)",
+              "startX": 128.581756,
+              "startY": 35.841279,
+              "endName": "비산7동우체국앞1",
+              "endX": 128.559825,
+              "endY": 35.888027,
+              "startID": 431363,
+              "startStationCityCode": 4000,
+              "startStationProviderCode": 13,
+              "startLocalStationID": "DGB7051008100",
+              "startArsID": "02173",
+              "endID": 431735,
+              "endStationCityCode": 4000,
+              "endStationProviderCode": 13,
+              "endLocalStationID": "DGB7031006100",
+              "endArsID": "02330",
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 431363,
+                    "stationName": "현충로역(4번출구)",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7051008100",
+                    "arsID": "02173",
+                    "x": "128.581756",
+                    "y": "35.841279",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 432608,
+                    "stationName": "대구차여성병원앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7051005400",
+                    "arsID": "21212",
+                    "x": "128.575317",
+                    "y": "35.840192",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 432607,
+                    "stationName": "대명1동행정복지센터앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7051005600",
+                    "arsID": "21213",
+                    "x": "128.572871",
+                    "y": "35.841853",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 432605,
+                    "stationName": "대구가톨릭대학병원건너",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7051005800",
+                    "arsID": "21229",
+                    "x": "128.569481",
+                    "y": "35.844564",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 4,
+                    "stationID": 431290,
+                    "stationName": "두류공원네거리1",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7041030200",
+                    "arsID": "21611",
+                    "x": "128.566263",
+                    "y": "35.84805",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 5,
+                    "stationID": 5025715,
+                    "stationName": "두류공원2.28자유광장건너",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7041065300",
+                    "arsID": "21912",
+                    "x": "128.563158",
+                    "y": "35.852003",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 6,
+                    "stationID": 431384,
+                    "stationName": "이월드(구.우방랜드)정문",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7041024500",
+                    "arsID": "02109",
+                    "x": "128.560605",
+                    "y": "35.854223",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 7,
+                    "stationID": 431383,
+                    "stationName": "국민건강보험공단앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7041024400",
+                    "arsID": "00904",
+                    "x": "128.559177",
+                    "y": "35.855861",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 8,
+                    "stationID": 431224,
+                    "stationName": "두류스타힐스앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031004600",
+                    "arsID": "20631",
+                    "x": "128.556951",
+                    "y": "35.860495",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 9,
+                    "stationID": 431988,
+                    "stationName": "평리청구타운건너",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031004800",
+                    "arsID": "02281",
+                    "x": "128.556151",
+                    "y": "35.86488",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 10,
+                    "stationID": 431986,
+                    "stationName": "신평리네거리1",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031005000",
+                    "arsID": "00942",
+                    "x": "128.555446",
+                    "y": "35.868515",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 11,
+                    "stationID": 431133,
+                    "stationName": "한국폴리텍VI대구대학건너",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031005200",
+                    "arsID": "00943",
+                    "x": "128.555104",
+                    "y": "35.871951",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 12,
+                    "stationID": 431130,
+                    "stationName": "서구시장앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031005400",
+                    "arsID": "09081",
+                    "x": "128.555121",
+                    "y": "35.874384",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 13,
+                    "stationID": 431222,
+                    "stationName": "대구학교지원센터건너(대구학생예술창작터건너)",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031005600",
+                    "arsID": "21808",
+                    "x": "128.55513",
+                    "y": "35.87716",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 14,
+                    "stationID": 431734,
+                    "stationName": "북부정류장건너",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031005800",
+                    "arsID": "02328",
+                    "x": "128.557794",
+                    "y": "35.885999",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 15,
+                    "stationID": 431735,
+                    "stationName": "비산7동우체국앞1",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7031006100",
+                    "arsID": "02330",
+                    "x": "128.559825",
+                    "y": "35.888027",
+                    "isNonStop": "N"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 284,
+              "sectionTime": 4
+            }
+          ]
+        },
+        {
+          "pathType": 2,
+          "info": {
+            "trafficDistance": 6037.0,
+            "totalWalk": 433,
+            "totalTime": 35,
+            "payment": 1500,
+            "busTransitCount": 2,
+            "subwayTransitCount": 0,
+            "mapObj": "2828179:1:114:118@41037:1:25:35",
+            "firstStartStation": "반월당역(2번출구)",
+            "lastEndStation": "만평역(서대구고속버스터미널)1",
+            "totalStationCount": 14,
+            "busStationCount": 14,
+            "subwayStationCount": 0,
+            "totalDistance": 6470.0,
+            "totalWalkTime": -1,
+            "checkIntervalTime": 100,
+            "checkIntervalTimeOverYn": "N",
+            "totalIntervalTime": 24
+          },
+          "subPath": [
+            {
+              "trafficType": 3,
+              "distance": 197,
+              "sectionTime": 3
+            },
+            {
+              "trafficType": 2,
+              "distance": 2068,
+              "sectionTime": 11,
+              "stationCount": 4,
+              "lane": [
+                {
+                  "busNo": "503",
+                  "type": 11,
+                  "busID": 2828179,
+                  "busLocalBlID": "DGB3000503001",
+                  "busCityCode": 4000,
+                  "busProviderCode": 13
+                },
+                {
+                  "busNo": "706",
+                  "type": 11,
+                  "busID": 2828191,
+                  "busLocalBlID": "DGB3000706001",
+                  "busCityCode": 4000,
+                  "busProviderCode": 13
+                },
+                {
+                  "busNo": "410",
+                  "type": 11,
+                  "busID": 41203,
+                  "busLocalBlID": "DGB3000410000",
+                  "busCityCode": 4000,
+                  "busProviderCode": 13
+                }
+              ],
+              "intervalTime": 11,
+              "startName": "반월당역(2번출구)",
+              "startX": 128.593362,
+              "startY": 35.862727,
+              "endName": "대구삼성창조캠퍼스4",
+              "endX": 128.596412,
+              "endY": 35.881099,
+              "startID": 431010,
+              "startStationCityCode": 4000,
+              "startStationProviderCode": 13,
+              "startLocalStationID": "DGB7001001600",
+              "startArsID": "20089",
+              "endID": 431828,
+              "endStationCityCode": 4000,
+              "endStationProviderCode": 13,
+              "endLocalStationID": "DGB7021010900",
+              "endArsID": "02680",
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 431010,
+                    "stationName": "반월당역(2번출구)",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7001001600",
+                    "arsID": "20089",
+                    "x": "128.593362",
+                    "y": "35.862727",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 431007,
+                    "stationName": "약령시건너(동성로입구)",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7001003800",
+                    "arsID": "20122",
+                    "x": "128.593722",
+                    "y": "35.867872",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 432208,
+                    "stationName": "경상감영공원건너",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7001004300",
+                    "arsID": "20123",
+                    "x": "128.594489",
+                    "y": "35.872771",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 431826,
+                    "stationName": "대구역북편네거리1",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021010600",
+                    "arsID": "02213",
+                    "x": "128.595551",
+                    "y": "35.878499",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 4,
+                    "stationID": 431828,
+                    "stationName": "대구삼성창조캠퍼스4",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021010900",
+                    "arsID": "02680",
+                    "x": "128.596412",
+                    "y": "35.881099",
+                    "isNonStop": "N"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 40,
+              "sectionTime": 1
+            },
+            {
+              "trafficType": 2,
+              "distance": 3969,
+              "sectionTime": 17,
+              "stationCount": 10,
+              "lane": [
+                {
+                  "busNo": "북구4",
+                  "type": 12,
+                  "busID": 41037,
+                  "busLocalBlID": "DGB4060004000",
+                  "busCityCode": 4000,
+                  "busProviderCode": 13
+                }
+              ],
+              "intervalTime": 13,
+              "startName": "대구삼성창조캠퍼스3",
+              "startX": 128.595969,
+              "startY": 35.881101,
+              "endName": "만평역(서대구고속버스터미널)1",
+              "endX": 128.559242,
+              "endY": 35.890265,
+              "startID": 431827,
+              "startStationCityCode": 4000,
+              "startStationProviderCode": 13,
+              "startLocalStationID": "DGB7021011000",
+              "startArsID": "05330",
+              "endID": 431731,
+              "endStationCityCode": 4000,
+              "endStationProviderCode": 13,
+              "endLocalStationID": "DGB7021017600",
+              "endArsID": "01040",
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 431827,
+                    "stationName": "대구삼성창조캠퍼스3",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021011000",
+                    "arsID": "05330",
+                    "x": "128.595969",
+                    "y": "35.881101",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 432779,
+                    "stationName": "칠성우방타운",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021012700",
+                    "arsID": "00403",
+                    "x": "128.592683",
+                    "y": "35.88",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 431767,
+                    "stationName": "대구IM뱅크PARK동편건너",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021012800",
+                    "arsID": "20054",
+                    "x": "128.589691",
+                    "y": "35.881268",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 431773,
+                    "stationName": "대구은행제2본점앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021013200",
+                    "arsID": "20801",
+                    "x": "128.58784",
+                    "y": "35.884044",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 4,
+                    "stationID": 431771,
+                    "stationName": "북구청앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021013300",
+                    "arsID": "20802",
+                    "x": "128.583759",
+                    "y": "35.884839",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 5,
+                    "stationID": 431775,
+                    "stationName": "북구청네거리2",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021013500",
+                    "arsID": "00288",
+                    "x": "128.580466",
+                    "y": "35.885846",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 6,
+                    "stationID": 431778,
+                    "stationName": "서구제일사회복지관건너",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021013600",
+                    "arsID": "00286",
+                    "x": "128.578202",
+                    "y": "35.886804",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 7,
+                    "stationID": 431793,
+                    "stationName": "원대역1",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021010300",
+                    "arsID": "20803",
+                    "x": "128.573858",
+                    "y": "35.88805",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 8,
+                    "stationID": 431748,
+                    "stationName": "팔달시장앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021010400",
+                    "arsID": "20804",
+                    "x": "128.570041",
+                    "y": "35.888636",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 9,
+                    "stationID": 431746,
+                    "stationName": "팔달신시장",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021010500",
+                    "arsID": "00276",
+                    "x": "128.56556",
+                    "y": "35.889307",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 10,
+                    "stationID": 431731,
+                    "stationName": "만평역(서대구고속버스터미널)1",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021017600",
+                    "arsID": "01040",
+                    "x": "128.559242",
+                    "y": "35.890265",
+                    "isNonStop": "N"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 196,
+              "sectionTime": 3
+            }
+          ]
+        },
+        {
+          "pathType": 2,
+          "info": {
+            "trafficDistance": 5930.0,
+            "totalWalk": 433,
+            "totalTime": 34,
+            "payment": 1500,
+            "busTransitCount": 2,
+            "subwayTransitCount": 0,
+            "mapObj": "41051:1:44:50@2828258:1:71:79",
+            "firstStartStation": "반월당역(2번출구)",
+            "lastEndStation": "만평역(서대구고속버스터미널)1",
+            "totalStationCount": 14,
+            "busStationCount": 14,
+            "subwayStationCount": 0,
+            "totalDistance": 6363.0,
+            "totalWalkTime": -1,
+            "checkIntervalTime": 100,
+            "checkIntervalTimeOverYn": "N",
+            "totalIntervalTime": 34
+          },
+          "subPath": [
+            {
+              "trafficType": 3,
+              "distance": 197,
+              "sectionTime": 3
+            },
+            {
+              "trafficType": 2,
+              "distance": 2945,
+              "sectionTime": 13,
+              "stationCount": 6,
+              "lane": [
+                {
+                  "busNo": "349",
+                  "type": 11,
+                  "busID": 41051,
+                  "busLocalBlID": "DGB3000349000",
+                  "busCityCode": 4000,
+                  "busProviderCode": 13
+                }
+              ],
+              "intervalTime": 12,
+              "startName": "반월당역(2번출구)",
+              "startX": 128.593362,
+              "startY": 35.862727,
+              "endName": "오페라삼정그린코아APT",
+              "endX": 128.590723,
+              "endY": 35.88457,
+              "startID": 431010,
+              "startStationCityCode": 4000,
+              "startStationProviderCode": 13,
+              "startLocalStationID": "DGB7001001600",
+              "startArsID": "20089",
+              "endID": 431676,
+              "endStationCityCode": 4000,
+              "endStationProviderCode": 13,
+              "endLocalStationID": "DGB7021013000",
+              "endArsID": "09266",
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 431010,
+                    "stationName": "반월당역(2번출구)",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7001001600",
+                    "arsID": "20089",
+                    "x": "128.593362",
+                    "y": "35.862727",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 431007,
+                    "stationName": "약령시건너(동성로입구)",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7001003800",
+                    "arsID": "20122",
+                    "x": "128.593722",
+                    "y": "35.867872",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 432208,
+                    "stationName": "경상감영공원건너",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7001004300",
+                    "arsID": "20123",
+                    "x": "128.594489",
+                    "y": "35.872771",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 431336,
+                    "stationName": "대구콘서트하우스앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7001007400",
+                    "arsID": "20062",
+                    "x": "128.592551",
+                    "y": "35.875647",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 4,
+                    "stationID": 431764,
+                    "stationName": "고성지구대1",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021012400",
+                    "arsID": "20053",
+                    "x": "128.589078",
+                    "y": "35.879288",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 5,
+                    "stationID": 431767,
+                    "stationName": "대구IM뱅크PARK동편건너",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021012800",
+                    "arsID": "20054",
+                    "x": "128.589691",
+                    "y": "35.881268",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 6,
+                    "stationID": 431676,
+                    "stationName": "오페라삼정그린코아APT",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021013000",
+                    "arsID": "09266",
+                    "x": "128.590723",
+                    "y": "35.88457",
+                    "isNonStop": "N"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 40,
+              "sectionTime": 1
+            },
+            {
+              "trafficType": 2,
+              "distance": 2985,
+              "sectionTime": 14,
+              "stationCount": 8,
+              "lane": [
+                {
+                  "busNo": "칠곡2(동호동-노곡동-동호동)",
+                  "type": 12,
+                  "busID": 2828258,
+                  "busLocalBlID": "DGB4090002016",
+                  "busCityCode": 4000,
+                  "busProviderCode": 13
+                }
+              ],
+              "intervalTime": 22,
+              "startName": "이마트칠성점앞",
+              "startX": 128.59028,
+              "startY": 35.884564,
+              "endName": "만평역(서대구고속버스터미널)1",
+              "endX": 128.559242,
+              "endY": 35.890265,
+              "startID": 431675,
+              "startStationCityCode": 4000,
+              "startStationProviderCode": 13,
+              "startLocalStationID": "DGB7021013100",
+              "startArsID": "20028",
+              "endID": 431731,
+              "endStationCityCode": 4000,
+              "endStationProviderCode": 13,
+              "endLocalStationID": "DGB7021017600",
+              "endArsID": "01040",
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 431675,
+                    "stationName": "이마트칠성점앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021013100",
+                    "arsID": "20028",
+                    "x": "128.59028",
+                    "y": "35.884564",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 431773,
+                    "stationName": "대구은행제2본점앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021013200",
+                    "arsID": "20801",
+                    "x": "128.58784",
+                    "y": "35.884044",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 431771,
+                    "stationName": "북구청앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021013300",
+                    "arsID": "20802",
+                    "x": "128.583759",
+                    "y": "35.884839",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 431775,
+                    "stationName": "북구청네거리2",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021013500",
+                    "arsID": "00288",
+                    "x": "128.580466",
+                    "y": "35.885846",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 4,
+                    "stationID": 431778,
+                    "stationName": "서구제일사회복지관건너",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021013600",
+                    "arsID": "00286",
+                    "x": "128.578202",
+                    "y": "35.886804",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 5,
+                    "stationID": 431793,
+                    "stationName": "원대역1",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021010300",
+                    "arsID": "20803",
+                    "x": "128.573858",
+                    "y": "35.88805",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 6,
+                    "stationID": 431748,
+                    "stationName": "팔달시장앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021010400",
+                    "arsID": "20804",
+                    "x": "128.570041",
+                    "y": "35.888636",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 7,
+                    "stationID": 431746,
+                    "stationName": "팔달신시장",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021010500",
+                    "arsID": "00276",
+                    "x": "128.56556",
+                    "y": "35.889307",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 8,
+                    "stationID": 431731,
+                    "stationName": "만평역(서대구고속버스터미널)1",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021017600",
+                    "arsID": "01040",
+                    "x": "128.559242",
+                    "y": "35.890265",
+                    "isNonStop": "N"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 196,
+              "sectionTime": 3
+            }
+          ]
+        },
+        {
+          "pathType": 2,
+          "info": {
+            "trafficDistance": 5884.0,
+            "totalWalk": 469,
+            "totalTime": 33,
+            "payment": 1950,
+            "busTransitCount": 2,
+            "subwayTransitCount": 0,
+            "mapObj": "2828206:1:14:17@41037:1:25:35",
+            "firstStartStation": "2호선반월당역1",
+            "lastEndStation": "만평역(서대구고속버스터미널)1",
+            "totalStationCount": 13,
+            "busStationCount": 13,
+            "subwayStationCount": 0,
+            "totalDistance": 6353.0,
+            "totalWalkTime": -1,
+            "checkIntervalTime": 100,
+            "checkIntervalTimeOverYn": "N",
+            "totalIntervalTime": 24
+          },
+          "subPath": [
+            {
+              "trafficType": 3,
+              "distance": 233,
+              "sectionTime": 3
+            },
+            {
+              "trafficType": 2,
+              "distance": 1915,
+              "sectionTime": 9,
+              "stationCount": 3,
+              "lane": [
+                {
+                  "busNo": "급행2",
+                  "type": 15,
+                  "busID": 2828206,
+                  "busLocalBlID": "DGB1000002001",
+                  "busCityCode": 4000,
+                  "busProviderCode": 13
+                }
+              ],
+              "intervalTime": 11,
+              "startName": "2호선반월당역1",
+              "startX": 128.595729,
+              "startY": 35.865284,
+              "endName": "대구삼성창조캠퍼스4",
+              "endX": 128.596412,
+              "endY": 35.881099,
+              "startID": 434048,
+              "startStationCityCode": 4010,
+              "startStationProviderCode": 13,
+              "startLocalStationID": "DGB7001001400",
+              "startArsID": "21876",
+              "endID": 431828,
+              "endStationCityCode": 4000,
+              "endStationProviderCode": 13,
+              "endLocalStationID": "DGB7021010900",
+              "endArsID": "02680",
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 434048,
+                    "stationName": "2호선반월당역1",
+                    "stationCityCode": 4010,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7001001400",
+                    "arsID": "21876",
+                    "x": "128.595729",
+                    "y": "35.865284",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 431007,
+                    "stationName": "약령시건너(동성로입구)",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7001003800",
+                    "arsID": "20122",
+                    "x": "128.593722",
+                    "y": "35.867872",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 432208,
+                    "stationName": "경상감영공원건너",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7001004300",
+                    "arsID": "20123",
+                    "x": "128.594489",
+                    "y": "35.872771",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 431828,
+                    "stationName": "대구삼성창조캠퍼스4",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021010900",
+                    "arsID": "02680",
+                    "x": "128.596412",
+                    "y": "35.881099",
+                    "isNonStop": "N"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 40,
+              "sectionTime": 1
+            },
+            {
+              "trafficType": 2,
+              "distance": 3969,
+              "sectionTime": 17,
+              "stationCount": 10,
+              "lane": [
+                {
+                  "busNo": "북구4",
+                  "type": 12,
+                  "busID": 41037,
+                  "busLocalBlID": "DGB4060004000",
+                  "busCityCode": 4000,
+                  "busProviderCode": 13
+                }
+              ],
+              "intervalTime": 13,
+              "startName": "대구삼성창조캠퍼스3",
+              "startX": 128.595969,
+              "startY": 35.881101,
+              "endName": "만평역(서대구고속버스터미널)1",
+              "endX": 128.559242,
+              "endY": 35.890265,
+              "startID": 431827,
+              "startStationCityCode": 4000,
+              "startStationProviderCode": 13,
+              "startLocalStationID": "DGB7021011000",
+              "startArsID": "05330",
+              "endID": 431731,
+              "endStationCityCode": 4000,
+              "endStationProviderCode": 13,
+              "endLocalStationID": "DGB7021017600",
+              "endArsID": "01040",
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 431827,
+                    "stationName": "대구삼성창조캠퍼스3",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021011000",
+                    "arsID": "05330",
+                    "x": "128.595969",
+                    "y": "35.881101",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 432779,
+                    "stationName": "칠성우방타운",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021012700",
+                    "arsID": "00403",
+                    "x": "128.592683",
+                    "y": "35.88",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 431767,
+                    "stationName": "대구IM뱅크PARK동편건너",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021012800",
+                    "arsID": "20054",
+                    "x": "128.589691",
+                    "y": "35.881268",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 431773,
+                    "stationName": "대구은행제2본점앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021013200",
+                    "arsID": "20801",
+                    "x": "128.58784",
+                    "y": "35.884044",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 4,
+                    "stationID": 431771,
+                    "stationName": "북구청앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021013300",
+                    "arsID": "20802",
+                    "x": "128.583759",
+                    "y": "35.884839",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 5,
+                    "stationID": 431775,
+                    "stationName": "북구청네거리2",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021013500",
+                    "arsID": "00288",
+                    "x": "128.580466",
+                    "y": "35.885846",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 6,
+                    "stationID": 431778,
+                    "stationName": "서구제일사회복지관건너",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021013600",
+                    "arsID": "00286",
+                    "x": "128.578202",
+                    "y": "35.886804",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 7,
+                    "stationID": 431793,
+                    "stationName": "원대역1",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021010300",
+                    "arsID": "20803",
+                    "x": "128.573858",
+                    "y": "35.88805",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 8,
+                    "stationID": 431748,
+                    "stationName": "팔달시장앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021010400",
+                    "arsID": "20804",
+                    "x": "128.570041",
+                    "y": "35.888636",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 9,
+                    "stationID": 431746,
+                    "stationName": "팔달신시장",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021010500",
+                    "arsID": "00276",
+                    "x": "128.56556",
+                    "y": "35.889307",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 10,
+                    "stationID": 431731,
+                    "stationName": "만평역(서대구고속버스터미널)1",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021017600",
+                    "arsID": "01040",
+                    "x": "128.559242",
+                    "y": "35.890265",
+                    "isNonStop": "N"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 196,
+              "sectionTime": 3
+            }
+          ]
+        },
+        {
+          "pathType": 2,
+          "info": {
+            "trafficDistance": 5727.0,
+            "totalWalk": 393,
+            "totalTime": 33,
+            "payment": 1500,
+            "busTransitCount": 2,
+            "subwayTransitCount": 0,
+            "mapObj": "41051:1:44:47@2828193:1:136:146",
+            "firstStartStation": "반월당역(2번출구)",
+            "lastEndStation": "만평역(서대구고속버스터미널)1",
+            "totalStationCount": 13,
+            "busStationCount": 13,
+            "subwayStationCount": 0,
+            "totalDistance": 6120.0,
+            "totalWalkTime": -1,
+            "checkIntervalTime": 100,
+            "checkIntervalTimeOverYn": "N",
+            "totalIntervalTime": 41
+          },
+          "subPath": [
+            {
+              "trafficType": 3,
+              "distance": 197,
+              "sectionTime": 3
+            },
+            {
+              "trafficType": 2,
+              "distance": 1606,
+              "sectionTime": 9,
+              "stationCount": 3,
+              "lane": [
+                {
+                  "busNo": "349",
+                  "type": 11,
+                  "busID": 41051,
+                  "busLocalBlID": "DGB3000349000",
+                  "busCityCode": 4000,
+                  "busProviderCode": 13
+                }
+              ],
+              "intervalTime": 12,
+              "startName": "반월당역(2번출구)",
+              "startX": 128.593362,
+              "startY": 35.862727,
+              "endName": "대구콘서트하우스앞",
+              "endX": 128.592551,
+              "endY": 35.875647,
+              "startID": 431010,
+              "startStationCityCode": 4000,
+              "startStationProviderCode": 13,
+              "startLocalStationID": "DGB7001001600",
+              "startArsID": "20089",
+              "endID": 431336,
+              "endStationCityCode": 4000,
+              "endStationProviderCode": 13,
+              "endLocalStationID": "DGB7001007400",
+              "endArsID": "20062",
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 431010,
+                    "stationName": "반월당역(2번출구)",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7001001600",
+                    "arsID": "20089",
+                    "x": "128.593362",
+                    "y": "35.862727",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 431007,
+                    "stationName": "약령시건너(동성로입구)",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7001003800",
+                    "arsID": "20122",
+                    "x": "128.593722",
+                    "y": "35.867872",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 432208,
+                    "stationName": "경상감영공원건너",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7001004300",
+                    "arsID": "20123",
+                    "x": "128.594489",
+                    "y": "35.872771",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 431336,
+                    "stationName": "대구콘서트하우스앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7001007400",
+                    "arsID": "20062",
+                    "x": "128.592551",
+                    "y": "35.875647",
+                    "isNonStop": "N"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 0,
+              "sectionTime": 0
+            },
+            {
+              "trafficType": 2,
+              "distance": 4121,
+              "sectionTime": 18,
+              "stationCount": 10,
+              "lane": [
+                {
+                  "busNo": "708",
+                  "type": 11,
+                  "busID": 2828193,
+                  "busLocalBlID": "DGB3000708002",
+                  "busCityCode": 4000,
+                  "busProviderCode": 13
+                }
+              ],
+              "intervalTime": 29,
+              "startName": "대구콘서트하우스앞",
+              "startX": 128.592551,
+              "startY": 35.875647,
+              "endName": "만평역(서대구고속버스터미널)1",
+              "endX": 128.559242,
+              "endY": 35.890265,
+              "startID": 431336,
+              "startStationCityCode": 4000,
+              "startStationProviderCode": 13,
+              "startLocalStationID": "DGB7001007400",
+              "startArsID": "20062",
+              "endID": 431731,
+              "endStationCityCode": 4000,
+              "endStationProviderCode": 13,
+              "endLocalStationID": "DGB7021017600",
+              "endArsID": "01040",
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 431336,
+                    "stationName": "대구콘서트하우스앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7001007400",
+                    "arsID": "20062",
+                    "x": "128.592551",
+                    "y": "35.875647",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 431764,
+                    "stationName": "고성지구대1",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021012400",
+                    "arsID": "20053",
+                    "x": "128.589078",
+                    "y": "35.879288",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 431767,
+                    "stationName": "대구IM뱅크PARK동편건너",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021012800",
+                    "arsID": "20054",
+                    "x": "128.589691",
+                    "y": "35.881268",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 431773,
+                    "stationName": "대구은행제2본점앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021013200",
+                    "arsID": "20801",
+                    "x": "128.58784",
+                    "y": "35.884044",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 4,
+                    "stationID": 431771,
+                    "stationName": "북구청앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021013300",
+                    "arsID": "20802",
+                    "x": "128.583759",
+                    "y": "35.884839",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 5,
+                    "stationID": 431775,
+                    "stationName": "북구청네거리2",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021013500",
+                    "arsID": "00288",
+                    "x": "128.580466",
+                    "y": "35.885846",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 6,
+                    "stationID": 431778,
+                    "stationName": "서구제일사회복지관건너",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021013600",
+                    "arsID": "00286",
+                    "x": "128.578202",
+                    "y": "35.886804",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 7,
+                    "stationID": 431793,
+                    "stationName": "원대역1",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021010300",
+                    "arsID": "20803",
+                    "x": "128.573858",
+                    "y": "35.88805",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 8,
+                    "stationID": 431748,
+                    "stationName": "팔달시장앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021010400",
+                    "arsID": "20804",
+                    "x": "128.570041",
+                    "y": "35.888636",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 9,
+                    "stationID": 431746,
+                    "stationName": "팔달신시장",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021010500",
+                    "arsID": "00276",
+                    "x": "128.56556",
+                    "y": "35.889307",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 10,
+                    "stationID": 431731,
+                    "stationName": "만평역(서대구고속버스터미널)1",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021017600",
+                    "arsID": "01040",
+                    "x": "128.559242",
+                    "y": "35.890265",
+                    "isNonStop": "N"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 196,
+              "sectionTime": 3
+            }
+          ]
+        },
+        {
+          "pathType": 2,
+          "info": {
+            "trafficDistance": 5738.0,
+            "totalWalk": 684,
+            "totalTime": 37,
+            "payment": 1500,
+            "busTransitCount": 2,
+            "subwayTransitCount": 0,
+            "mapObj": "2828170:1:89:92@41037:1:25:35",
+            "firstStartStation": "반월당역(2번출구)",
+            "lastEndStation": "만평역(서대구고속버스터미널)1",
+            "totalStationCount": 13,
+            "busStationCount": 13,
+            "subwayStationCount": 0,
+            "totalDistance": 6422.0,
+            "totalWalkTime": -1,
+            "checkIntervalTime": 100,
+            "checkIntervalTimeOverYn": "N",
+            "totalIntervalTime": 28
+          },
+          "subPath": [
+            {
+              "trafficType": 3,
+              "distance": 197,
+              "sectionTime": 3
+            },
+            {
+              "trafficType": 2,
+              "distance": 1769,
+              "sectionTime": 10,
+              "stationCount": 3,
+              "lane": [
+                {
+                  "busNo": "304",
+                  "type": 11,
+                  "busID": 2828170,
+                  "busLocalBlID": "DGB3000304001",
+                  "busCityCode": 4000,
+                  "busProviderCode": 13
+                }
+              ],
+              "intervalTime": 15,
+              "startName": "반월당역(2번출구)",
+              "startX": 128.593362,
+              "startY": 35.862727,
+              "endName": "대구역북편네거리1",
+              "endX": 128.595551,
+              "endY": 35.878499,
+              "startID": 431010,
+              "startStationCityCode": 4000,
+              "startStationProviderCode": 13,
+              "startLocalStationID": "DGB7001001600",
+              "startArsID": "20089",
+              "endID": 431826,
+              "endStationCityCode": 4000,
+              "endStationProviderCode": 13,
+              "endLocalStationID": "DGB7021010600",
+              "endArsID": "02213",
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 431010,
+                    "stationName": "반월당역(2번출구)",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7001001600",
+                    "arsID": "20089",
+                    "x": "128.593362",
+                    "y": "35.862727",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 431007,
+                    "stationName": "약령시건너(동성로입구)",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7001003800",
+                    "arsID": "20122",
+                    "x": "128.593722",
+                    "y": "35.867872",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 432208,
+                    "stationName": "경상감영공원건너",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7001004300",
+                    "arsID": "20123",
+                    "x": "128.594489",
+                    "y": "35.872771",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 431826,
+                    "stationName": "대구역북편네거리1",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021010600",
+                    "arsID": "02213",
+                    "x": "128.595551",
+                    "y": "35.878499",
+                    "isNonStop": "N"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 291,
+              "sectionTime": 4
+            },
+            {
+              "trafficType": 2,
+              "distance": 3969,
+              "sectionTime": 17,
+              "stationCount": 10,
+              "lane": [
+                {
+                  "busNo": "북구4",
+                  "type": 12,
+                  "busID": 41037,
+                  "busLocalBlID": "DGB4060004000",
+                  "busCityCode": 4000,
+                  "busProviderCode": 13
+                }
+              ],
+              "intervalTime": 13,
+              "startName": "대구삼성창조캠퍼스3",
+              "startX": 128.595969,
+              "startY": 35.881101,
+              "endName": "만평역(서대구고속버스터미널)1",
+              "endX": 128.559242,
+              "endY": 35.890265,
+              "startID": 431827,
+              "startStationCityCode": 4000,
+              "startStationProviderCode": 13,
+              "startLocalStationID": "DGB7021011000",
+              "startArsID": "05330",
+              "endID": 431731,
+              "endStationCityCode": 4000,
+              "endStationProviderCode": 13,
+              "endLocalStationID": "DGB7021017600",
+              "endArsID": "01040",
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 431827,
+                    "stationName": "대구삼성창조캠퍼스3",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021011000",
+                    "arsID": "05330",
+                    "x": "128.595969",
+                    "y": "35.881101",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 432779,
+                    "stationName": "칠성우방타운",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021012700",
+                    "arsID": "00403",
+                    "x": "128.592683",
+                    "y": "35.88",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 431767,
+                    "stationName": "대구IM뱅크PARK동편건너",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021012800",
+                    "arsID": "20054",
+                    "x": "128.589691",
+                    "y": "35.881268",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 431773,
+                    "stationName": "대구은행제2본점앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021013200",
+                    "arsID": "20801",
+                    "x": "128.58784",
+                    "y": "35.884044",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 4,
+                    "stationID": 431771,
+                    "stationName": "북구청앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021013300",
+                    "arsID": "20802",
+                    "x": "128.583759",
+                    "y": "35.884839",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 5,
+                    "stationID": 431775,
+                    "stationName": "북구청네거리2",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021013500",
+                    "arsID": "00288",
+                    "x": "128.580466",
+                    "y": "35.885846",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 6,
+                    "stationID": 431778,
+                    "stationName": "서구제일사회복지관건너",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021013600",
+                    "arsID": "00286",
+                    "x": "128.578202",
+                    "y": "35.886804",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 7,
+                    "stationID": 431793,
+                    "stationName": "원대역1",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021010300",
+                    "arsID": "20803",
+                    "x": "128.573858",
+                    "y": "35.88805",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 8,
+                    "stationID": 431748,
+                    "stationName": "팔달시장앞",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021010400",
+                    "arsID": "20804",
+                    "x": "128.570041",
+                    "y": "35.888636",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 9,
+                    "stationID": 431746,
+                    "stationName": "팔달신시장",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021010500",
+                    "arsID": "00276",
+                    "x": "128.56556",
+                    "y": "35.889307",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 10,
+                    "stationID": 431731,
+                    "stationName": "만평역(서대구고속버스터미널)1",
+                    "stationCityCode": 4000,
+                    "stationProviderCode": 13,
+                    "localStationID": "DGB7021017600",
+                    "arsID": "01040",
+                    "x": "128.559242",
+                    "y": "35.890265",
+                    "isNonStop": "N"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 196,
+              "sectionTime": 3
+            }
+          ]
+        },
+        {
+          "pathType": 2,
+          "info": {
+            "trafficDistance": 4505.0,
+            "totalWalk": 1294,
+            "totalTime": 38,
+            "payment": 1500,
+            "busTransitCount": 1,
+            "subwayTransitCount": 0,
+            "mapObj": "2810551:1:50:60",
+            "firstStartStation": "계명대학교대구동산병원앞1",
+            "lastEndStation": "비산7동우체국건너",
+            "totalStationCount": 10,
+            "busStationCount": 10,
+            "subwayStationCount": 0,
+            "totalDistance": 5799.0,
+            "totalWalkTime": -1,
+            "checkIntervalTime": 100,
+            "checkIntervalTimeOverYn": "N",
+            "totalIntervalTime": 30
+          },
+          "subPath": [
+            {
+              "trafficType": 3,
+              "distance": 1088,
+              "sectionTime": 16
+            },
+            {
+              "trafficType": 2,
+              "distance": 4505,
+              "sectionTime": 19,
+              "stationCount": 10,
+              "lane": [
+                {
+                  "busNo": "250(북부)",
+                  "type": 20,
+                  "busID": 2810551,
+                  "busCityCode": 4140
+                }
+              ],
+              "intervalTime": 30,
+              "startName": "계명대학교대구동산병원앞1",
+              "startX": 128.582444,
+              "startY": 35.868694,
+              "endName": "비산7동우체국건너",
+              "endX": 128.560228,
+              "endY": 35.888647,
+              "startID": 431134,
+              "startStationCityCode": 4000,
+              "endID": 431733,
+              "endStationCityCode": 4000,
+              "passStopList": {
+                "stations": [
+                  {
+                    "index": 0,
+                    "stationID": 431134,
+                    "stationName": "계명대학교대구동산병원앞1",
+                    "stationCityCode": 4000,
+                    "x": "128.582444",
+                    "y": "35.868694",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 1,
+                    "stationID": 433094,
+                    "stationName": "큰장네거리3",
+                    "stationCityCode": 4000,
+                    "x": "128.578718",
+                    "y": "35.870947",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 2,
+                    "stationID": 432011,
+                    "stationName": "대구제일고등학교건너",
+                    "stationCityCode": 4000,
+                    "x": "128.573523",
+                    "y": "35.872252",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 3,
+                    "stationID": 432025,
+                    "stationName": "서부시장앞",
+                    "stationCityCode": 4000,
+                    "x": "128.571356",
+                    "y": "35.874317",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 4,
+                    "stationID": 434069,
+                    "stationName": "대구은행북비산지점건너1",
+                    "stationCityCode": 4000,
+                    "x": "128.571437",
+                    "y": "35.877886",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 5,
+                    "stationID": 431937,
+                    "stationName": "비산지하도1",
+                    "stationCityCode": 4000,
+                    "x": "128.571967",
+                    "y": "35.88075",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 6,
+                    "stationID": 431751,
+                    "stationName": "원대시장앞",
+                    "stationCityCode": 4000,
+                    "x": "128.574529",
+                    "y": "35.88583",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 7,
+                    "stationID": 431793,
+                    "stationName": "원대역1",
+                    "stationCityCode": 4000,
+                    "x": "128.573858",
+                    "y": "35.88805",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 8,
+                    "stationID": 431748,
+                    "stationName": "팔달시장앞",
+                    "stationCityCode": 4000,
+                    "x": "128.570041",
+                    "y": "35.888636",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 9,
+                    "stationID": 431746,
+                    "stationName": "팔달신시장",
+                    "stationCityCode": 4000,
+                    "x": "128.56556",
+                    "y": "35.889307",
+                    "isNonStop": "N"
+                  },
+                  {
+                    "index": 10,
+                    "stationID": 431733,
+                    "stationName": "비산7동우체국건너",
+                    "stationCityCode": 4000,
+                    "x": "128.560228",
+                    "y": "35.888647",
+                    "isNonStop": "N"
+                  }
+                ]
+              }
+            },
+            {
+              "trafficType": 3,
+              "distance": 206,
+              "sectionTime": 3
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
