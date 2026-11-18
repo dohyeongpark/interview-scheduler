@@ -103,7 +103,7 @@ def test_pick_place_rules():
     a, near, far = p("A", 37.5, 127.0), p("B", 37.501, 127.0), p("C", 35.0, 128.0)
     assert kakao.pick_place("x", [a]) is a
     assert kakao.pick_place("C", [a, far]) is far          # 이름 정확히 일치
-    assert kakao.pick_place("x", [a, near]) is a           # 300m 안 → 같은 곳
+    assert kakao.pick_place("x", [a, near]) is a           # 500m 안 → 같은 곳
     assert kakao.pick_place("x", [a, far]) is None         # 구분 불가
 
 
@@ -125,3 +125,10 @@ def test_parse_error_ok():
 def test_disabled_service_hint():
     err = kakao.parse_error(403, {"message": "App disabled OPEN_MAP_AND_LOCAL service."})
     assert "카카오맵 사용 설정" in err.message
+
+
+def test_station_with_nearby_places_is_one_place(s):
+    # '반월당역': 1·2호선 출구와 주변 아파트·의원이 최대 304m 안 → 같은 곳 (2026-11-18 녹화)
+    r = kakao.geocode_place("반월당역", settings=s)
+    assert r.ok
+    assert r.data["places"][0]["name"] == "반월당역 대구1호선"

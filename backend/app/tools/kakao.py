@@ -24,7 +24,8 @@ BASE = "https://dapi.kakao.com/v2/local"
 API = "kakao"
 
 KEYWORD_SIZE = 10
-SAME_PLACE_RADIUS_M = 300     # 후보가 모두 이 거리 안이면 같은 곳으로 본다 [가정]
+SAME_PLACE_RADIUS_M = 500     # 후보가 모두 이 거리 안이면 같은 곳으로 본다 [가정]
+                              # 300m 였으나 '반월당역'(1·2호선, 주변 아파트·의원 최대 304m)이 AMBIGUOUS 가 되어 늘림
 AMBIGUOUS_CANDIDATES = 5
 LODGING_SAMPLES = 5
 MAX_RADIUS_M = 20000
@@ -98,7 +99,7 @@ def _norm(s: str) -> str:
 def pick_place(query: str, places: list[dict]) -> dict | None:
     """하나로 특정할 수 있으면 그 장소, 아니면 None (→ AMBIGUOUS).
 
-    1) 1곳뿐  2) 이름이 질의와 정확히 같은 곳이 1곳  3) 모든 후보가 첫 후보에서 300m 안
+    1) 1곳뿐  2) 이름이 질의와 정확히 같은 곳이 1곳  3) 모든 후보가 첫 후보에서 500m 안
     """
     if len(places) == 1:
         return places[0]
