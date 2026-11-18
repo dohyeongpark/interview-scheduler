@@ -1,0 +1,17 @@
+# 2026-11-18 설치 확인 버전 (Python 3.11)
+fastapi==0.163.2
+uvicorn[standard]==0.54.0
+pydantic==2.14.3
+langgraph==1.2.22
+langchain==1.5.0
+langchain-core==1.8.2
+langchain-openai==1.8.1
+requests==2.34.2
+python-dotenv==1.2.4
+google-api-python-client==2.202.0
+google-auth-oauthlib==1.5.0
+google-auth-httplib2==0.4.4
+tzdata==2026.6          # Windows 에는 시스템 시간대 DB 가 없어 zoneinfo("Asia/Seoul") 에 필요
+
+# 필수 목록 외
+pytest==9.2.0
