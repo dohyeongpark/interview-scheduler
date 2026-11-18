@@ -20,6 +20,7 @@ from typing import Any, Literal, Protocol
 
 from pydantic import BaseModel, Field, model_validator
 
+from app.agents.timeutil import iso, to_kst
 from app.config import TZ, ScheduleBackend, Settings, ToolMode, get_settings
 from app.db import connect, now_iso
 from app.integrations.google_auth import execute, load_credentials
@@ -32,16 +33,7 @@ EventKind = Literal["booking_reminder_outbound", "booking_reminder_return", "out
 
 
 # ---- 모델 ----
-
-def to_kst(value: datetime | str) -> datetime:
-    """ISO 문자열·datetime → Asia/Seoul. 시간대가 없으면 Asia/Seoul 로 본다."""
-    dt = datetime.fromisoformat(value) if isinstance(value, str) else value
-    return dt.replace(tzinfo=TZ) if dt.tzinfo is None else dt.astimezone(TZ)
-
-
-def iso(dt: datetime) -> str:
-    return to_kst(dt).isoformat(timespec="seconds")
-
+# to_kst()·iso() 는 app.agents.timeutil 에 있다.
 
 class ScheduleEvent(BaseModel):
     id: str

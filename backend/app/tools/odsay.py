@@ -17,6 +17,7 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
+from app.agents.timeutil import at
 from app.config import TZ, Settings, get_settings
 from app.schemas.tool import ErrorCode, LatLng, ToolResult
 from app.tools.base import ApiError, require_key, safe_tool
@@ -112,12 +113,7 @@ def _route_params(a: LatLng, b: LatLng) -> dict[str, float]:
 
 
 # ---- 시각 ----
-
-def at(day: Date, hhmm: str) -> datetime:
-    """'HH:MM' + 날짜 → datetime(Asia/Seoul). 24시 이상(예: '25:30')은 다음 날."""
-    h, m = (int(x) for x in hhmm.strip().split(":"))
-    return datetime(day.year, day.month, day.day, tzinfo=TZ) + timedelta(hours=h, minutes=m)
-
+# at() 은 app.agents.timeutil 에 있다 (24시 이상 시각 처리).
 
 def runs_on(run_day: str, day: Date) -> bool | None:
     """운행 요일 문자열이 그 날짜를 포함하는가. 해석할 수 없으면 None."""
