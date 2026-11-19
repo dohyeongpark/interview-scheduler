@@ -185,12 +185,17 @@ def build_response(state: AgentState, today: date) -> dict[str, Any]:
         return {"kind": "fact", "facts": facts, "evidence": evidence(state)}
 
     cards = [option_card(o) for o in state.get("route_options") or []]
-    common = {"basis": state.get("judge_basis"), "excluded": [e["reason"] for e in state.get("excluded") or []][:8],
-              "booking": booking(state, today), "evidence": evidence(state), "replan_count": state.get("replan_count", 0),
+    excl = state.get("excluded") or []
+    basis = dict(state.get("judge_basis") or {})
+    if basis.get("arrival_buffer_min") is not None:
+        basis["deadline_rule"] = f"도착 기준 시각 = 면접 시작 − 도착 여유 {basis['arrival_buffer_min']}분"
+    common = {"basis": basis, "excluded": [e["reason"] for e in excl if e.get("stage") != "candidates"][:8],
+              "candidate_excluded": list(dict.fromkeys(e["reason"] for e in excl if e.get("stage") == "candidates"))[:5],
+              "evidence": evidence(state), "replan_count": state.get("replan_count", 0),
               "interview": {k: (state.get("interview") or {}).get(k) for k in ("company", "start_at", "end_at", "address",
                                                                              "location_name")}}
     if cards:
-        return {"kind": "plan", "recommended": cards[0], "others": cards[1:], **common}
+        return {"kind": "plan", "recommended": cards[0], "others": cards[1:], "booking": booking(state, today), **common}
     return {"kind": "unsatisfied", "relax": state.get("relax") or [], "strategy": state.get("plan_strategy"), **common}
 
 
@@ -300,6 +305,8 @@ def render_text(r: dict[str, Any]) -> str:
 
 SYSTEM = """당신은 면접 이동 플래너입니다. 아래 사실(JSON)만으로 사용자에게 한국어로 답합니다.
 - 시각·요금·날짜·링크는 사실에 있는 값만 그대로 씁니다. 계산하거나 새 숫자를 만들지 않습니다.
+- 도착 기준 시각은 basis.deadline_rule 대로 설명합니다 (환승 여유와 다릅니다).
+- candidate_excluded(처음부터 비교에서 뺀 후보)는 묻지 않으면 말하지 않습니다.
 - 동선 안이면 추천 안(가는 편, 귀가편, 왕복 비용과 예산), 판단 기준(도착 기준 시각), 주의 메모, 예약 링크와 예매 기한,
   다른 안·제외 사유를 짧게 정리합니다. 잔여석은 예약 화면에서 확인하라고 덧붙입니다.
 - 조건을 만족하는 안이 없으면 어떤 제약 때문인지와 완화 제안을 알려 줍니다.

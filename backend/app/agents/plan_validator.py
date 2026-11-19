@@ -6,6 +6,8 @@
 - 모르는 인자 이름은 버림, 필수 인자가 없으면 작업을 버림, 리터럴만 있는 작업은 입력 모델로 미리 검사
 - 참조한 작업은 depends_on 에 자동 추가, 모르는 작업 참조·순환 의존 → 버림, 버린 작업에 기댄 작업도 버림
 - 전날 이동을 사용자가 막았으면(allow_overnight=False) 전날 시간표·숙박 작업은 버림
+- 첫 계획에서는 전날 시간표·숙박 작업을 버림 (SPEC §5.4: 전날 이동은 재계획 ③에서 추가). 사용자가 전날 이동을
+  명시적으로 허용했으면(allow_overnight=True) 첫 계획에서도 둔다 [결정 2026-11-19]
 결과는 의존 순서로 정렬한다.
 """
 from __future__ import annotations
@@ -89,11 +91,13 @@ def _arg_names(spec: Any) -> tuple[dict[str, str], set[str]]:
 # ---- 검증 ----
 
 def validate_tasks(out: TaskListOutput, state: dict[str, Any], registry: Any,
-                   previous: list[Task] | None = None) -> Validated:
+                   previous: list[Task] | None = None, replan: bool | None = None) -> Validated:
     res = Validated()
     values = state_values(state)
     prev_ids = {t.task_id for t in previous or []}
     allow_overnight = (state.get("constraints") or {}).get("allow_overnight")
+    if replan is None:
+        replan = bool(previous) and bool(state.get("replan_requested"))
     missing: list[str] = []
     seen: set[str] = set(prev_ids)
     drafts: list[Task] = []
@@ -118,6 +122,9 @@ def validate_tasks(out: TaskListOutput, state: dict[str, Any], registry: Any,
             continue
         if t.role in OVERNIGHT_ROLES and allow_overnight is False:
             reject(t.task_id, t.tool, "전날 이동은 사용자 조건으로 제외")
+            continue
+        if t.role in OVERNIGHT_ROLES and not replan and allow_overnight is not True:
+            reject(t.task_id, t.tool, "전날 이동은 당일 이동이 불가할 때 재계획에서 추가 (SPEC §5.4)")
             continue
         seen.add(t.task_id)
 

@@ -249,7 +249,7 @@ def test_node_uses_llm_plan():
     assert final["source"] == "llm" and final["reason"] == "LLM 이 고른 이유"
     system = log[0][1][0][1]
     assert "search_intercity_routes" in system and "{{interview.date}}" in system   # Tool 명세·상태 참조 포함
-    assert "재계획" not in system
+    assert "재계획 1회째" not in system and "권장 순서" not in system   # 첫 계획엔 재계획 절 없음
 
 
 def test_node_replaces_incomplete_llm_plan_with_template():
@@ -300,3 +300,12 @@ def test_node_replan_with_nothing_new_stops():
     upd, _, events = run_plan(st, [template_plan(st, first)])
     assert upd["new_task_ids"] == []                                       # → respond 로 (같은 판단을 되풀이하지 않음)
     assert [e.payload["strategy"] for e in events if e.type is EventType.REPLAN] == ["새로 시도할 방법 없음"]
+
+
+def test_first_plan_defers_overnight_unless_user_allows():
+    lodging = task("t_l", "search_lodging_area", "lodging_area", center={"lat": 37.5, "lng": 127.0})
+    v = validate_tasks(out(lodging), STATE, REG)
+    assert v.rejected[0].reason == "전날 이동은 당일 이동이 불가할 때 재계획에서 추가 (SPEC §5.4)"
+    allowed = {**STATE, "constraints": {"allow_overnight": True}}
+    assert [t.task_id for t in validate_tasks(out(lodging), allowed, REG).tasks] == ["t_l"]
+    assert [t.task_id for t in validate_tasks(out(lodging), STATE, REG, replan=True).tasks] == ["t_l"]

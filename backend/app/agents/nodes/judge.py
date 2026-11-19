@@ -76,8 +76,8 @@ def collect_routes(results: dict[str, Any]) -> tuple[list[RouteData], list[dict[
         info["same_city"] = True
         return [], [{"kind": None, "route": None,
                      "reason": "출발지와 면접장이 같은 도시입니다 (시내 이동만 필요, MVP 범위 밖)"}], info
-    for x in routes_data.get("excluded") or []:
-        excluded.append({"kind": None, "route": x.get("kind"), "reason": x.get("reason")})
+    for x in routes_data.get("excluded") or []:   # T1 단계에서 거른 후보 (항공, 너무 먼 터미널) — 재계획 사유가 아님
+        excluded.append({"kind": None, "route": x.get("kind"), "reason": x.get("reason"), "stage": "candidates"})
 
     per = {role: _per_candidate(roles.get(role, [])) for role in
            ("outbound_timetable", "inbound_timetable", "outbound_prev_timetable", *LEG_ROLES)}
@@ -177,7 +177,8 @@ def judge(state: AgentState, runtime: Runtime[AgentContext]) -> dict[str, Any]:
         frm, to = names.get(o.route, (None, None))
         options.append({**o.view(), "mode": o.mode, "from_name": frm, "to_name": to,
                         "notes": [*notes, *o.view()["notes"]], "detail": o.model_dump(mode="json")})
-    trigger = [e["reason"] for e in excluded if e.get("kind") in (None, "SAME_DAY", "OVERNIGHT")][:6]
+    trigger = [e["reason"] for e in excluded
+               if e.get("stage") != "candidates" and e.get("kind") in (None, "SAME_DAY", "OVERNIGHT")][:6]
     upd.update(route_options=options, excluded=excluded, satisfied=res.satisfied, relax=res.relax,
                judge_basis={"arrival_buffer_min": inp.buffers.arrival_min, "transfer_buffer_min": inp.buffers.transfer_min,
                             "budget_krw": inp.budget_krw, "allow_overnight": inp.allow_overnight,

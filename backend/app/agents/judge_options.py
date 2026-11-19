@@ -327,6 +327,8 @@ def _overnight(routes: list[RouteData], inp: JudgeInput, excluded: list[Excluded
 
     r, p = min(candidates, key=lambda rp: (not rp[1].has_return, MODE_RANK.get(rp[0].mode, 9), rp[1].rt))
     notes = [f"{prev:%m/%d} 이동 후 면접장 근처에서 1박"]
+    if c.earliest_departure is not None:
+        notes.append(f"희망 출발 시각({c.earliest_departure:%H:%M} 이후)은 전날 출발에도 같은 시각으로 적용했습니다")
     depart_by = None
     if r.lodging_leg is not None:
         depart_by = start - minutes(inp.buffers.arrival_min) - minutes(r.lodging_leg.duration_min)

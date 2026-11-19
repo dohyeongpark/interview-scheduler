@@ -91,7 +91,7 @@ def template_plan(state: AgentState, previous: list[Task]) -> TaskListOutput:
                    mode="{{item.mode}}", from_terminal_id="{{item.from_terminal.id}}",
                    to_terminal_id="{{item.to_terminal.id}}", date="{{interview.prev_date}}"),
                 _t("t_lodging", "search_lodging_area", "lodging_area", "면접장 근처 숙박 밀집 확인", center=venue,
-                   radius_m=1500),
+                   radius_m=1000),
             ], plan_reason="당일 이동 불가 → 전날 이동 안 추가", strategy="전날 이동 안 추가 (SPEC §5.4 ③)")
         return TaskListOutput(tasks=[], plan_reason="같은 수단 다른 편·다른 수단은 이미 모두 비교함, 전날 이동은 "
                               + ("사용자 조건으로 제외" if allow is False else "이미 시도함"),
@@ -117,6 +117,8 @@ SYSTEM = """당신은 면접 이동 플래너의 작업 계획기입니다. 아�
     {{{{item.to_terminal.id}}}}, {{{{item.from_terminal}}}}(좌표 포함) 을 씁니다. 귀가편은 터미널을 뒤집습니다.
 - 면접 날짜·장소·출발지는 사용자 조건입니다. 상태 참조로만 채우고 바꾸지 않습니다.
 - 이미 끝난 작업은 다시 만들지 않습니다. 새 작업만 냅니다.
+- 첫 계획에서는 당일 이동만 확인합니다. 전날 시간표(outbound_prev_timetable)·숙박(lodging_area)은 재계획에서 추가합니다
+  (사용자가 전날 이동을 원한다고 한 경우 allow_overnight=true 이면 첫 계획에 넣어도 됩니다).
 
 표준 작업 목록 예 (첫 계획)
 {example}
