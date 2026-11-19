@@ -78,6 +78,7 @@ class AgentState(TypedDict, total=False):
     satisfied: bool | None
     relax: list[str]
     judge_basis: dict[str, Any] | None   # 판단에 쓴 기준 (도착 여유, 예산, 희망 출발, 비교한 경로 수)
+    mail_review: dict[str, Any] | None   # 메일 찾기: 면접 메일 {kept[], dropped[], counts} (mail_filter)
     replan_count: int
     replan_requested: bool
     replan_trigger: list[str]
@@ -103,7 +104,7 @@ def turn_reset(user_input: str, notice_text: str | None = None, notice_meta: dic
         change_proposal=None, change_candidates=[],
         task_list=[], new_task_ids=[], plan_reason=None, plan_strategy=None, rejected_tasks=[],
         tool_results={}, blocking_error=None,
-        route_options=[], excluded=[], satisfied=None, relax=[], judge_basis=None,
+        route_options=[], excluded=[], satisfied=None, relax=[], judge_basis=None, mail_review=None,
         replan_count=0, replan_requested=False, replan_trigger=[],
         answer=None, response=None, error=None,
     )

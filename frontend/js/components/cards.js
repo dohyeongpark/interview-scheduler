@@ -272,11 +272,23 @@ export const AnswerBlock = {
 
     <article v-else-if="msg.kind === 'mails'" class="card stack">
       <strong>찾은 면접 메일 {{ (r.mails || []).length }}통</strong>
+      <div v-if="!(r.mails || []).length" class="muted small">면접 안내로 보이는 메일이 없습니다. 안내 내용을 붙여 넣어 주셔도 됩니다.</div>
       <div v-for="(m, i) in r.mails" :key="m.message_id" class="between">
         <div style="min-width:0"><div>{{ i + 1 }}. {{ m.subject }}</div><div class="small muted">{{ m.sender }} · {{ mdhm(m.received_at) }}</div></div>
-        <span v-if="m.processed" class="badge">처리함</span>
+        <span class="row" style="gap:4px">
+          <span v-if="m.source === 'unsure'" class="badge warn" title="면접 메일인지 확실하지 않아 남겼습니다">확실하지 않음</span>
+          <span v-else-if="m.label" class="badge accent">{{ m.label }}</span>
+          <span v-if="m.processed" class="badge">처리함</span>
+        </span>
       </div>
-      <div class="small faint">메일을 번호로 골라 등록하는 기능은 준비 중입니다. 메일 본문을 붙여 넣어 주세요.</div>
+      <details v-if="r.dropped && r.dropped.length">
+        <summary class="small muted row">면접과 관계없어 보이는 메일 {{ r.dropped.length }}통 <Icon class="chev" name="chev" :size="14"/></summary>
+        <div v-for="m in r.dropped" :key="m.message_id" style="margin-top:8px">
+          <div class="small">{{ m.subject }}</div>
+          <div class="small faint">{{ m.sender }} · {{ m.reason }}</div>
+        </div>
+      </details>
+      <div v-if="(r.mails || []).length" class="small faint">메일을 번호로 골라 등록하는 기능은 준비 중입니다. 메일 본문을 붙여 넣어 주세요.</div>
     </article>
 
     <article v-else-if="msg.kind === 'error'" class="notice bad">답변을 만드는 중 문제가 생겼습니다. 다시 보내 주세요.</article>

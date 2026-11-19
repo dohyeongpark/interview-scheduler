@@ -276,8 +276,9 @@ Agent에 넘기는 `description`은 기능이 아니라 **언제 쓰는지**를 
 
 **T6 `search_interview_mails`** — 면접 안내 확보 (Gmail) **[결정: 필수]**
 - 설명: "사용자가 메일함에서 면접 안내를 찾아 달라고 하거나, 붙여넣은 내용 없이 메일 기준으로 계획을 짜 달라고 할 때 쓴다."
-- 입력: `since`(기본 **[가정]** 7일 전), `keywords`(기본 `면접 OR 인터뷰 OR interview OR 전형`)
-- 출력: `mails[] {message_id, thread_id, subject, sender, received_at, body_excerpt}`. 결과가 없으면 `NO_RESULT`
+- 입력: `since`(기본 **[가정]** 7일 전), `keywords`(기본 `면접 OR 인터뷰 OR interview OR 전형`), `max_results`(기본 20, 최대 20 — 거를 것을 감안해 넉넉히) **[변경 2026-11-19]**
+- 출력: `mails[] {message_id, thread_id, subject, sender, received_at, body_excerpt, list_unsubscribe}`. 결과가 없으면 `NO_RESULT`
+- 검색어에 단어만 맞는 메일(채용 공고·뉴스레터·결과 안내)이 섞이므로 이 Tool 은 거르지 않고, 거르기는 `judge` 노드가 한다(§5.2 메일 가려내기). `list_unsubscribe` 는 뉴스레터 헤더 유무
 - 이미 처리한 `message_id`는 결과에 `processed: true`로 표시합니다.
 - OAuth 만료는 `AUTH_FAILED` → 화면에 "Google 다시 연결" 표시.
 
@@ -331,7 +332,7 @@ START → analyze ──(SMALL_TALK / 되묻기)──────────�
 | `analyze` | ○ | 사용자 발화, 메모리 | `intent`, `intent_reason`, `notice_type`, `interview`, `constraints`, `missing[]` | 의도·안내 분류, 정보 추출(원문 인용 포함), 자연어 → 제약 JSON. 뽑지 못한 값은 비워 둠 |
 | `plan` | ○ **[결정]** | `intent`, `interview`, `constraints`, `tool_results` 요약, 직전 `judge` 결과 | `task_list[] {task_id, tool, args, fixed_args, depends_on}`, `plan_reason` | LLM이 Tool 명세를 보고 필요한 Tool과 호출 순서를 정함. 코드가 검증(아래) |
 | `execute` | × | `task_list` | `tool_results{tool: [...]}` | 앞 Tool 출력을 다음 입력으로 연결. 실패는 사유를 남기고 다음 작업 진행. 캐시에 있는 결과는 건너뜀 |
-| `judge` | × | `tool_results`, `constraints` | `route_options[]`, `excluded[] {reason}`, `satisfied`, `replan_count` | 안 구성, 계산식(§5.2) 적용, 재계획 여부 결정 |
+| `judge` | × (예외: 메일 분류) | `tool_results`, `constraints` | `route_options[]`, `excluded[] {reason}`, `satisfied`, `replan_count`, `mail_review` | 안 구성, 계산식(§5.2) 적용, 재계획 여부 결정. 메일 찾기(`FETCH_MAIL`)면 면접 메일만 가려냄 **[예외 2026-11-19]** |
 | `respond` | ○ | 전체 상태 | 답변, 근거, 제외 사유, 링크 | 추천 안 + 판단 기준 + 근거 Tool 결과 + 제외 사유 |
 
 **`plan` 노드 검증 규칙** (LLM 출력 후 코드로 확인)
@@ -386,6 +387,26 @@ START → analyze ──(SMALL_TALK / 되묻기)──────────�
 | 잔여석 | "늦어도 HH:MM 출발 편까지 가능" + 앞뒤 대안 편 각 1편 **[가정]** |
 | 숙박 실가격 | 예산에서 역산한 1박 상한 + 상한을 건 숙박 앱 검색 링크 |
 | 면접 종료 시각(원문에 없을 때) | "종료 미확인" 표시. 귀가편 시각과 면접 이후 일정 충돌은 판정하지 않고, 귀가 요금만 예산에 반영 |
+
+#### 메일 가려내기 (`FETCH_MAIL`) **[결정 2026-11-19]**
+
+Gmail 검색어(`면접 OR 인터뷰 OR …`)는 단어만 맞아도 채용 공고·뉴스레터·결과 안내를 가져온다. `judge` 노드가 코드 규칙을 먼저 쓰고, 애매한 메일만 LLM 한 번으로 분류한다. `judge` 가 코드로만 계산한다는 원칙의 **유일한 예외**다(분류는 계산식으로 정할 수 없어서).
+
+```
+1단계 코드 규칙 점수 (app/agents/mail_filter.py)
+  + 제목에 면접 안내 표현(면접 안내·일정·일시, 화상 면접, interview invitation …)   +45  (제목에 면접 언급만 있으면 +15)
+  + 본문의 날짜 / 시각 / 장소  각 +10, 날짜+시각 함께 +10   (제목에 면접 언급이 없으면 본문 가산은 20 상한)
+  − 제목 (광고) 표기 → 바로 제외
+  − 채용 공고·후기·뉴스레터성 제목 −35 (면접 안내 표현이 있으면 −15), 채용 사이트 발신 −30(−10)
+  − List-Unsubscribe 헤더 −25, 본문 수신거부 문구 −20, 전형 결과 안내 −20
+  점수 ≥ 45 면접 메일 / ≤ 10 관계없음 / 사이 애매함
+2단계 LLM (EXTRACT_MODEL, 구조화 출력, 애매한 메일 전부를 한 번에)
+  입력: 보낸 사람·제목·본문 앞 300자. 분류: 면접 안내 / 일정 변경 / 일정 조율 → 남김, 결과·기타 전형 / 광고·채용공고 / 관계없음 → 뺌
+  답하지 못하거나 LLM 실패 → 틀리게 버리지 않고 "확실하지 않음"으로 남김
+```
+- 응답: `mails[]`(남긴 메일 + `label`, `source` rule|llm|unsure, `score`), `dropped[]`(뺀 메일 + `reason`), `screened`(개수). 화면은 면접 메일만 보이고 "면접과 관계없어 보이는 메일 N통"은 접어 둔다
+- 뺀 메일의 제목·보낸 사람은 답변 LLM 에 보내지 않고 개수만 알린다
+- 실행 로그(`llm_decision` "메일 분류")에는 메시지 id·점수·판정·개수만 남기고 제목·본문은 남기지 않는다(개인 정보)
 
 ### 5.3 동선 안 구성
 

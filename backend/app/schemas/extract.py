@@ -81,3 +81,18 @@ class NoticeOutput(BaseModel):
     dress_code: Quoted
     items_to_bring: list[str] = Field(description="준비물 목록. 없으면 빈 목록")
     notes: Quoted = Field(description="그 밖에 면접 당일 알아야 할 안내 (한두 문장)")
+
+
+# ---- 면접 메일 가려내기 (mail_filter.py): 애매한 메일만 LLM 한 번으로 분류 ----
+MailCategory = Literal["interview_confirmed", "change_notice", "schedule_request", "rejection_or_result",
+                       "ad_newsletter", "unrelated"]
+
+
+class MailVerdict(BaseModel):
+    index: int = Field(description="입력 메일 번호 그대로")
+    category: MailCategory = Field(description="면접 안내 / 일정 변경 / 일정 조율 / 결과·기타 전형 / 광고·채용공고 / 관계없음")
+    reason: str = Field(description="판단 이유 한 문장 (40자 이내). 메일에 없는 내용을 지어내지 않는다")
+
+
+class MailBatchOutput(BaseModel):
+    verdicts: list[MailVerdict] = Field(description="입력한 모든 메일에 하나씩")

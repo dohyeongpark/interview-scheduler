@@ -39,7 +39,7 @@ class MailSearchInput(BaseModel):
     since: Date | None = Field(default=None, description="이 날짜 이후 받은 메일. 생략하면 7일 전")
     keywords: str | None = Field(default=None, max_length=200,
                                  description="Gmail 검색어. 생략하면 '면접 OR 인터뷰 OR interview OR 전형'")
-    max_results: int = Field(default=10, ge=1, le=20, description="가져올 메일 수")
+    max_results: int = Field(default=20, ge=1, le=20, description="가져올 메일 수 (면접과 관계없는 메일은 판단 단계에서 거름)")
 
 
 # ---- 클라이언트 (live / replay) ----
@@ -150,6 +150,7 @@ def to_mail(msg: dict, body_chars: int | None = EXCERPT_CHARS) -> dict:
         "subject": header(hs, "Subject"),
         "sender": header(hs, "From"),
         "received_at": received.isoformat(timespec="seconds"),
+        "list_unsubscribe": bool(header(hs, "List-Unsubscribe")),   # 뉴스레터·광고 판별용 (mail_filter)
     }
     if body_chars is None:
         mail["body"] = body
@@ -189,7 +190,7 @@ def build_query(keywords: str | None, since: Date) -> str:
 # ---- Tool ----
 
 @safe_tool
-def search_interview_mails(since: Date | str | None = None, keywords: str | None = None, max_results: int = 10,
+def search_interview_mails(since: Date | str | None = None, keywords: str | None = None, max_results: int = 20,
                            settings: Settings | None = None) -> ToolResult:
     """T6. 면접 안내로 보이는 최근 메일 목록 (본문 앞부분만)."""
     s = settings or get_settings()

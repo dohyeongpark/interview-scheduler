@@ -20,6 +20,7 @@ from langgraph.runtime import Runtime
 from app.agents.judge_options import JudgeInput, RouteData, judge as judge_options
 from app.agents.judge_rules import Buffers, CityLeg, Constraints, Service
 from app.agents.main_graph import AgentContext, AgentState, request_replan
+from app.agents.mail_filter import mails_from_results, screen_mails
 from app.agents.route_map import build_map
 from app.agents.timeutil import at, to_kst
 from app.schemas.tasks import RETURN_ROLES, is_one_way
@@ -169,6 +170,15 @@ def judge(state: AgentState, runtime: Runtime[AgentContext]) -> dict[str, Any]:
         if place and (state.get(key) or {}).get("lat") is None:
             upd[key] = {**(state.get(key) or {}), "lat": place["lat"], "lng": place["lng"],
                         "resolved_name": place.get("name"), "resolved_address": place.get("address")}
+
+    if state.get("intent") == "FETCH_MAIL" and not state.get("blocking_error"):
+        # 예외: 판단 노드는 계산을 코드로만 하지만, 메일 분류는 코드 규칙을 먼저 쓰고 애매한 메일만 LLM 한 번 쓴다 (SPEC §5.2)
+        mails = mails_from_results(results)
+        if mails is not None:
+            llm_for = runtime.context.extra.get("llm_factory")
+            if llm_for is None:
+                from app.agents.llm import get_llm as llm_for
+            upd["mail_review"] = screen_mails(mails, llm_for, runtime.context.emitter, NODE)
 
     if state.get("intent") not in ROUTE_INTENTS or state.get("blocking_error"):
         upd.update(satisfied=state.get("intent") not in ROUTE_INTENTS, route_options=[], excluded=excluded, relax=[],

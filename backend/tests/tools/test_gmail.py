@@ -58,10 +58,10 @@ def s(tmp_path):
     settings = dataclasses.replace(get_settings(), tool_mode=ToolMode.REPLAY, fixture_dir=tmp_path / "fx",
                                    db_path=init_db(tmp_path / "t.db"))
     store = FixtureStore(settings.fixture_dir)
-    store.save(make_key("gmail", "list", {"q": QUERY, "max_results": 10}), {},
+    store.save(make_key("gmail", "list", {"q": QUERY, "max_results": 20}), {},
                RawResponse(200, {"messages": [{"id": "m1", "threadId": "t1"}, {"id": "m2", "threadId": "t2"}],
                                  "resultSizeEstimate": 2}))
-    store.save(make_key("gmail", "list", {"q": gmail.build_query("zzqx", SINCE), "max_results": 10}), {},
+    store.save(make_key("gmail", "list", {"q": gmail.build_query("zzqx", SINCE), "max_results": 20}), {},
                RawResponse(200, {"resultSizeEstimate": 0}))  # 0건이면 messages 키가 없음
     for mid, msg in MAILS.items():
         store.save(make_key("gmail", "get", {"id": mid}), {}, RawResponse(200, msg))

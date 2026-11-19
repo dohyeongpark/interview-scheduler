@@ -185,6 +185,9 @@ def build_response(state: AgentState, today: date) -> dict[str, Any]:
                 "source_quotes": draft.get("source_quotes") or {}, "unverified_quotes": draft.get("unverified_quotes") or [],
                 "resolved_place": iv.get("resolved_name"), "text": NOTICE_TEXT.get(n.get("notice_type") or "")}
     if intent == "FETCH_MAIL":
+        review = state.get("mail_review")
+        if review is not None:   # 면접과 관계없는 메일은 judge 가 걸렀다 (mail_filter)
+            return {"kind": "mails", "mails": review["kept"], "dropped": review["dropped"], "screened": review["counts"]}
         mails = []
         for e in (state.get("tool_results") or {}).values():
             if e.get("role") == "mails":
@@ -280,10 +283,13 @@ def render_text(r: dict[str, Any]) -> str:
         lines.append("내용이 맞으면 확정해 주세요. 확정하면 동선을 찾아 드립니다.")
         return "\n".join(lines)
     if k == "mails":
+        n_drop = len(r.get("dropped") or [])
+        skipped = f" (검색된 메일 중 {n_drop}통은 면접과 관계없어 보여 뺐습니다)" if n_drop else ""
         if not r["mails"]:
-            return "최근 받은 면접 안내 메일을 찾지 못했습니다. 안내 내용을 붙여넣어 주셔도 됩니다."
-        lines = ["면접 관련 메일을 찾았습니다. 분석할 메일 번호를 알려 주세요."]
+            return f"최근 받은 면접 안내 메일을 찾지 못했습니다{skipped}. 안내 내용을 붙여넣어 주셔도 됩니다."
+        lines = [f"면접 관련 메일을 찾았습니다{skipped}. 분석할 메일 번호를 알려 주세요."]
         lines += [f"{i}. {m['subject']} — {m.get('sender') or ''}{' (확인함)' if m.get('processed') else ''}"
+                  f"{' [확실하지 않음]' if m.get('source') == 'unsure' else ''}"
                   for i, m in enumerate(r["mails"], 1)]
         return "\n".join(lines)
     if k == "fact":
@@ -367,7 +373,9 @@ def respond(state: AgentState, runtime: Runtime[AgentContext]) -> dict[str, Any]
         llm_for = ctx.extra.get("llm_factory")
         if llm_for is None:
             from app.agents.llm import get_llm as llm_for
-        facts = json.dumps({k: v for k, v in r.items() if k not in ("evidence",)}, ensure_ascii=False, default=str)
+        # 뺀 메일의 제목·보낸 사람은 LLM 에 보내지 않고 개수만 알린다
+        facts = json.dumps({**{k: v for k, v in r.items() if k not in ("evidence", "dropped")},
+                            **({"dropped_count": len(r["dropped"])} if "dropped" in r else {})}, ensure_ascii=False, default=str)
         try:
             msg = llm_for("plan").invoke([("system", SYSTEM), ("human", f"사용자: {state.get('user_input')}\n사실: {facts}")])
             text = (getattr(msg, "content", msg) or "").strip() if not isinstance(msg, str) else msg.strip()
