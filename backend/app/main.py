@@ -13,7 +13,7 @@ from typing import Any
 
 from fastapi import FastAPI
 
-from app.api import chat, errors, interviews, plans
+from app.api import chat, errors, interviews, logs, plans
 from app.config import Settings, get_settings
 from app.db import init_db
 
@@ -38,6 +38,7 @@ def create_app(settings: Settings | None = None, *, agent: Any = None, validate:
     app.include_router(chat.router)
     app.include_router(plans.router)
     app.include_router(interviews.router)
+    app.include_router(logs.router)
 
     @app.get("/api/health", tags=["system"])
     def health() -> dict[str, str]:
