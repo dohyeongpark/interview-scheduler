@@ -1,0 +1,336 @@
+"""respond 노드 (SPEC §5.1, FR-11).
+
+1) 코드가 화면용 구조(response)를 만든다 — 시각·요금·링크·예매 기한·제외 사유·근거 Tool 은 전부 여기서 정해진다
+2) 답변 문장
+   - 되묻기·blocking 오류·노드 오류: 정해진 문장 (LLM 없음 — 빠르고 틀릴 일이 없음)
+   - 동선 안·불충족·안내 분석·메일 목록·사실 질문·잡담: PLAN_MODEL 이 response 의 사실만으로 문장을 쓴다
+   - LLM 답에 사실에 없는 시각(HH:MM)·금액(N원)이 있거나 LLM 이 실패하면 코드 문장으로 바꾼다 (llm_decision 기록)
+3) 맥락: 추천한 안 요약을 last_recommendation 에 남긴다 (ADJUST 판단용, SPEC §5.5)
+"""
+from __future__ import annotations
+
+import json
+import re
+from datetime import date, datetime, timedelta
+from typing import Any
+
+from langgraph.runtime import Runtime
+
+from app.agents.links import build_booking_link
+from app.agents.main_graph import AgentContext, AgentState
+from app.agents.timeutil import to_kst
+from app.config import TZ
+
+NODE = "respond"
+WEEKDAYS = "월화수목금토일"
+BOOKING_DUE_DAYS = 7
+SMALL_SLACK_MIN = 15          # 추천 편의 도착 여유가 이보다 작으면 메모 (M3 비고)
+
+QUESTIONS = {
+    "interview_time": "면접 시작 시각을 알려 주세요. (예: 11월 24일 오후 2시)",
+    "interview_date": "면접 날짜를 알려 주세요. (예: 11월 24일)",
+    "interview_location": "면접 장소의 주소나 건물 이름을 알려 주세요.",
+    "origin": "출발지(집 주소나 가까운 역)를 알려 주세요. 설정에 집 주소를 저장해 두면 다음부터 묻지 않습니다.",
+    "notice_uncertain": "이 내용이 면접 안내인가요? 맞다면 면접 일시와 장소를 알려 주세요.",
+    "llm_unparsed": "요청을 이해하지 못했습니다. 면접 일시·장소·출발지를 한 문장으로 다시 알려 주세요.",
+}
+KEY_HINT = {
+    "geocode_place": "카카오 REST API 키(KAKAO_REST_API_KEY)", "search_lodging_area": "카카오 REST API 키(KAKAO_REST_API_KEY)",
+    "search_intercity_routes": "ODsay API 키(ODSAY_API_KEY)", "get_timetable": "ODsay API 키(ODSAY_API_KEY)",
+    "search_city_route": "ODsay API 키(ODSAY_API_KEY)",
+    "search_interview_mails": "Google 계정 연결(python scripts/google_login.py)",
+}
+SOURCES = {"geocode_place": "카카오 로컬", "search_lodging_area": "카카오 로컬(숙박)",
+           "search_intercity_routes": "ODsay 경로", "get_timetable": "ODsay 시간표", "search_city_route": "ODsay 시내 경로",
+           "search_interview_mails": "Gmail"}
+NOTICE_TEXT = {
+    "RESCHEDULE_REQUEST": "면접 일정 조율을 요청하는 메일입니다. 가능한 일정 회신은 직접 보내 주세요.",
+    "RESULT_OR_OTHER": "면접 결과·기타 안내로 보여 동선 계획은 만들지 않았습니다.",
+    "AD_NEWSLETTER": "광고·뉴스레터로 보여 넘어갑니다.",
+}
+USAGE = ("면접 안내 메일을 붙여넣거나 \"11월 24일 오후 2시 강남 면접, 대구 출발, 왕복 예산 12만 원\"처럼 말하면 "
+         "도착 기준 시각에 맞는 가는 편·귀가편과 왕복 비용, 예약 링크를 찾아 드립니다.")
+
+
+# ---- 공통 ----
+
+def _dt(v: str | None) -> datetime | None:
+    return to_kst(datetime.fromisoformat(v)) if v else None
+
+
+def _hm(v: str | None) -> str:
+    d = _dt(v)
+    return f"{d:%H:%M}" if d else "-"
+
+
+def _day(d: date) -> str:
+    return f"{d.month}/{d.day}({WEEKDAYS[d.weekday()]})"
+
+
+def _won(v: int | None) -> str:
+    return f"{v:,}원" if v is not None else "요금 미확인"
+
+
+# ---- response 구조 ----
+
+def booking(state: AgentState, today: date) -> dict[str, Any] | None:
+    iv = state.get("interview") or {}
+    start = _dt(iv.get("start_at"))
+    if not start:
+        return None
+    due = start.date() - timedelta(days=BOOKING_DUE_DAYS)
+    return {"due_date": due.isoformat(), "days_left": (due - today).days,
+            "text": f"예매 권장 기한 {_day(due)} (면접 {BOOKING_DUE_DAYS}일 전)"}
+
+
+def option_card(o: dict[str, Any]) -> dict[str, Any]:
+    d = o.get("detail") or {}
+    out = (d.get("outbound") or {}).get("service") or {}
+    ret = ((d.get("return_choice") or {}).get("recommended") or {}).get("service") or {}
+    links, notes = [], list(o.get("notes") or [])
+    if o.get("from_name") and o.get("to_name") and out.get("depart_at"):
+        lk = build_booking_link(o["mode"], o["from_name"], o["to_name"], out["depart_at"], out.get("service_type"))
+        links.append({"leg": "가는 편", **lk})
+        if ret.get("depart_at"):
+            links.append({"leg": "귀가편", **build_booking_link(o["mode"], o["to_name"], o["from_name"], ret["depart_at"],
+                                                              ret.get("service_type"))})
+        if lk.get("provider") == "SRT" and "SRT" not in (out.get("service_type") or ""):
+            notes.append("수서·동탄·평택지제 발착 열차는 SRT 에서 예매합니다 (시간표 표기는 KTX)")
+    ob = o.get("outbound") or {}
+    if ob.get("slack_min") is not None and 0 <= ob["slack_min"] < SMALL_SLACK_MIN and o.get("outbound_alternatives"):
+        earlier = o["outbound_alternatives"][0]
+        notes.append(f"도착 여유가 {ob['slack_min']}분뿐입니다. 놓치면 늦으니 앞 편({earlier['service']})도 고려하세요")
+    r = o.get("return") or {}
+    return {
+        "option_id": o["option_id"], "kind": o["kind"], "variant": o.get("variant"), "route": o["route"],
+        "outbound": {"service": ob.get("service"), "home_depart": _hm(ob.get("home_depart_at")),
+                     "venue_arrive": _hm(ob.get("venue_arrive_at")), "deadline": _hm(ob.get("deadline")),
+                     "slack_min": ob.get("slack_min"), "fare_krw": ob.get("fare_krw")},
+        "alternatives": [{"service": a["service"], "home_depart": _hm(a["home_depart_at"]),
+                          "venue_arrive": _hm(a["venue_arrive_at"]), "ok": a["ok"]}
+                         for a in o.get("outbound_alternatives") or []],
+        "return": {"available": r.get("available"), "status": r.get("status"), "service": r.get("service"),
+                   "home_arrive": _hm(r.get("home_arrive_at")) if r.get("home_arrive_at") else None,
+                   "fare_basis": r.get("fare_basis")},
+        "cost": o.get("cost"), "budget": o.get("budget"), "lodging_depart_by": o.get("lodging_depart_by"),
+        "overlapping_events": o.get("overlapping_events") or [], "notes": notes, "links": links,
+        "timeline_outbound": o.get("timeline_outbound"), "timeline_return": o.get("timeline_return"),
+    }
+
+
+def evidence(state: AgentState) -> list[dict[str, Any]]:
+    """근거 Tool (출처·성공 건수·조회 기준). NFR-07."""
+    out: dict[str, dict[str, Any]] = {}
+    for e in (state.get("tool_results") or {}).values():
+        tool = e.get("tool")
+        row = out.setdefault(tool, {"tool": tool, "source": SOURCES.get(tool, tool), "ok": 0, "failed": 0, "basis": []})
+        for it in e.get("items") or []:
+            res = it.get("result") or {}
+            row["ok" if res.get("ok") else "failed"] += 1
+            b = (res.get("meta") or {}).get("basis")
+            if b and b not in row["basis"]:
+                row["basis"].append(b)
+    return list(out.values())
+
+
+def build_response(state: AgentState, today: date) -> dict[str, Any]:
+    """상황별 화면 구조. kind: error | ask | blocked | small_talk | notice | mails | plan | unsatisfied | fact."""
+    err, blocking = state.get("error"), state.get("blocking_error")
+    if err:
+        return {"kind": "error", "node": err.get("node"), "code": err.get("code")}
+    if state.get("missing"):
+        return {"kind": "ask", "missing": state["missing"], "questions": [QUESTIONS.get(m, m) for m in state["missing"]]}
+    if blocking:
+        if blocking.get("code") == "AMBIGUOUS":
+            cands = (blocking.get("details") or {}).get("candidates") or []
+            return {"kind": "ask", "missing": ["ambiguous_place"], "role": blocking.get("role"),
+                    "candidates": [{"name": c.get("name"), "address": c.get("address")} for c in cands[:5]]}
+        return {"kind": "blocked", "code": blocking.get("code"), "tool": blocking.get("tool"),
+                "hint": KEY_HINT.get(blocking.get("tool") or "", "API 설정")}
+    intent = state.get("intent")
+    if intent == "SMALL_TALK" or intent is None:
+        return {"kind": "small_talk", "usage": USAGE}
+    if intent == "PARSE_NOTICE":
+        n = state.get("notice") or {}
+        draft = n.get("draft") or state.get("interview") or {}
+        iv = state.get("interview") or {}
+        return {"kind": "notice", "notice_type": n.get("notice_type"), "changed_fields": n.get("changed_fields") or [],
+                "draft": {k: draft.get(k) for k in ("company", "start_at", "end_at", "location_name", "address",
+                                                   "dress_code", "items_to_bring", "notes")},
+                "source_quotes": draft.get("source_quotes") or {}, "unverified_quotes": draft.get("unverified_quotes") or [],
+                "resolved_place": iv.get("resolved_name"), "text": NOTICE_TEXT.get(n.get("notice_type") or "")}
+    if intent == "FETCH_MAIL":
+        mails = []
+        for e in (state.get("tool_results") or {}).values():
+            if e.get("role") == "mails":
+                for it in e.get("items") or []:
+                    data = (it.get("result") or {}).get("data") or {}
+                    mails += [{k: m.get(k) for k in ("message_id", "subject", "sender", "received_at", "processed")}
+                              for m in data.get("mails") or []]
+        return {"kind": "mails", "mails": mails}
+    if intent == "FACT_QUERY":
+        facts = []
+        for e in (state.get("tool_results") or {}).values():
+            for it in e.get("items") or []:
+                res = it.get("result") or {}
+                if res.get("ok"):
+                    facts.append({"tool": e.get("tool"), "label": it.get("item_label"),
+                                  "data": _trim(res.get("data"))})
+        return {"kind": "fact", "facts": facts, "evidence": evidence(state)}
+
+    cards = [option_card(o) for o in state.get("route_options") or []]
+    common = {"basis": state.get("judge_basis"), "excluded": [e["reason"] for e in state.get("excluded") or []][:8],
+              "booking": booking(state, today), "evidence": evidence(state), "replan_count": state.get("replan_count", 0),
+              "interview": {k: (state.get("interview") or {}).get(k) for k in ("company", "start_at", "end_at", "address",
+                                                                             "location_name")}}
+    if cards:
+        return {"kind": "plan", "recommended": cards[0], "others": cards[1:], **common}
+    return {"kind": "unsatisfied", "relax": state.get("relax") or [], "strategy": state.get("plan_strategy"), **common}
+
+
+def _trim(data: Any, depth: int = 0) -> Any:
+    """사실 질문용 Tool 결과 요약 (목록은 앞 5개, 깊이 3)."""
+    if depth > 3:
+        return "…"
+    if isinstance(data, dict):
+        return {k: _trim(v, depth + 1) for k, v in data.items() if k not in ("raw", "body_excerpt")}
+    if isinstance(data, list):
+        return [_trim(v, depth + 1) for v in data[:5]]
+    return data
+
+
+# ---- 코드 문장 ----
+
+def render_text(r: dict[str, Any]) -> str:
+    k = r["kind"]
+    if k == "error":
+        return f"처리 중 문제가 생겨({r.get('node')} 단계) 답을 만들지 못했습니다. 잠시 후 다시 시도해 주세요."
+    if k == "ask":
+        if r.get("candidates"):
+            what = "면접 장소" if r.get("role") == "venue_geocode" else "장소"
+            lines = [f"{what}로 찾은 곳이 여러 곳입니다. 어느 곳인가요?"]
+            lines += [f"{i}. {c['name']} ({c.get('address') or '주소 없음'})" for i, c in enumerate(r["candidates"], 1)]
+            return "\n".join(lines)
+        return "\n".join(r["questions"])
+    if k == "blocked":
+        what = {"MISSING_API_KEY": "가 설정되지 않았습니다", "AUTH_FAILED": " 인증에 실패했습니다",
+                "RATE_LIMITED": " 호출 한도를 넘었습니다"}.get(r["code"], " 호출에 실패했습니다")
+        tail = " 잠시 후 다시 시도해 주세요." if r["code"] == "RATE_LIMITED" else " 설정을 확인한 뒤 다시 시도해 주세요."
+        return f"{r['hint']}{what}.{tail}"
+    if k == "small_talk":
+        return f"안녕하세요. 면접 이동 플래너입니다. {r['usage']}"
+    if k == "notice":
+        if r.get("text"):
+            return r["text"]
+        d = r["draft"]
+        when = f"{_dt(d['start_at']):%m/%d %H:%M}" if d.get("start_at") else "시각 미확인"
+        end = f"~{_hm(d['end_at'])}" if d.get("end_at") else " (종료 미확인)"
+        head = "면접 변경 안내입니다" if r.get("notice_type") == "CHANGE_NOTICE" else "면접 안내로 확인했습니다"
+        lines = [f"{head}: {d.get('company') or '회사 미확인'} · {when}{end} · {d.get('address') or d.get('location_name') or '장소 미확인'}"]
+        if r.get("unverified_quotes"):
+            lines.append(f"원문에서 근거를 찾지 못한 항목: {', '.join(r['unverified_quotes'])} — 확인해 주세요")
+        lines.append("내용이 맞으면 확정해 주세요. 확정하면 동선을 찾아 드립니다.")
+        return "\n".join(lines)
+    if k == "mails":
+        if not r["mails"]:
+            return "최근 받은 면접 안내 메일을 찾지 못했습니다. 안내 내용을 붙여넣어 주셔도 됩니다."
+        lines = ["면접 관련 메일을 찾았습니다. 분석할 메일 번호를 알려 주세요."]
+        lines += [f"{i}. {m['subject']} — {m.get('sender') or ''}{' (확인함)' if m.get('processed') else ''}"
+                  for i, m in enumerate(r["mails"], 1)]
+        return "\n".join(lines)
+    if k == "fact":
+        return "조회 결과입니다.\n" + json.dumps(r["facts"], ensure_ascii=False)[:800]
+    if k == "unsatisfied":
+        lines = ["조건을 모두 만족하는 동선을 찾지 못했습니다."]
+        lines += [f"- {x}" for x in r["excluded"][:4]]
+        if r["relax"]:
+            lines.append("이렇게 바꾸면 가능합니다:")
+            lines += [f"- {x}" for x in r["relax"]]
+        return "\n".join(lines)
+    # plan
+    c = r["recommended"]
+    ob, rt = c["outbound"], c["return"]
+    lines = [f"추천: {c['route']} · {ob['service']}",
+             f"- 집 출발 {ob['home_depart']} → 면접장 도착 {ob['venue_arrive']} (도착 기준 {ob['deadline']}, 여유 {ob['slack_min']}분)"]
+    if rt.get("service"):
+        lines.append(f"- 귀가 {rt['service']} → 집 도착 {rt['home_arrive']}")
+    elif rt.get("status") == "END_UNKNOWN":
+        lines.append("- 귀가편: 면접 종료 시각을 몰라 정하지 않았습니다 (요금은 대표 요금으로 반영)")
+    else:
+        lines.append("- 귀가편: 면접 당일 돌아오는 편이 없습니다")
+    lines.append(f"- 왕복 {_won((c['cost'] or {}).get('round_trip_krw'))} · {(c['budget'] or {}).get('message', '')}")
+    lines += [f"- {n}" for n in c["notes"]]
+    lines += [f"- 겹치는 일정: {e['message']}" for e in c["overlapping_events"]]
+    for lk in c["links"]:
+        lines.append(f"- {lk['leg']} 예약: {lk['label']} {lk['url']} ({lk['conditions']})")
+    if r.get("booking"):
+        b = r["booking"]
+        left = ("기한이 지났으니 바로 예매하세요" if b["days_left"] < 0 else "오늘까지입니다" if b["days_left"] == 0
+                else f"{b['days_left']}일 남음")
+        lines.append(f"- {b['text']}, {left}")
+    for o in r["others"]:
+        lines.append(f"다른 안: {o['kind']} {o['route']} · {o['outbound']['service']} · 왕복 {_won((o['cost'] or {}).get('round_trip_krw'))}")
+    lines.append("잔여석·실제 운행은 예약 화면에서 확인해 주세요.")
+    return "\n".join(lines)
+
+
+# ---- LLM 문장 + 사실 검사 ----
+
+SYSTEM = """당신은 면접 이동 플래너입니다. 아래 사실(JSON)만으로 사용자에게 한국어로 답합니다.
+- 시각·요금·날짜·링크는 사실에 있는 값만 그대로 씁니다. 계산하거나 새 숫자를 만들지 않습니다.
+- 동선 안이면 추천 안(가는 편, 귀가편, 왕복 비용과 예산), 판단 기준(도착 기준 시각), 주의 메모, 예약 링크와 예매 기한,
+  다른 안·제외 사유를 짧게 정리합니다. 잔여석은 예약 화면에서 확인하라고 덧붙입니다.
+- 조건을 만족하는 안이 없으면 어떤 제약 때문인지와 완화 제안을 알려 줍니다.
+- 잡담이면 사용법(usage)을 안내합니다.
+- 마크다운 목록은 써도 되지만 표는 쓰지 않습니다. 10줄 안팎으로 답합니다."""
+
+TIME_RE = re.compile(r"(?<!\d)([01]?\d|2[0-3]):[0-5]\d(?!\d)")
+WON_RE = re.compile(r"(\d[\d,]*)\s*원")
+
+
+def unknown_numbers(text: str, facts: str) -> list[str]:
+    """LLM 문장 속 시각·금액 중 사실에 없는 것."""
+    fact_times = {m.group(0).zfill(5) for m in TIME_RE.finditer(facts)}
+    fact_nums = {int(n.replace(",", "")) for n in re.findall(r"\d[\d,]*", facts) if n.replace(",", "").isdigit()}
+    bad = [m.group(0) for m in TIME_RE.finditer(text) if m.group(0).zfill(5) not in fact_times]
+    for m in WON_RE.finditer(text):
+        n = m.group(1).replace(",", "")
+        if n.isdigit() and int(n) not in fact_nums:
+            bad.append(m.group(0))
+    return bad
+
+
+LLM_KINDS = {"small_talk", "notice", "mails", "plan", "unsatisfied", "fact"}
+
+
+def respond(state: AgentState, runtime: Runtime[AgentContext]) -> dict[str, Any]:
+    ctx = runtime.context
+    today: date = ctx.extra.get("today") or datetime.now(TZ).date()
+    r = build_response(state, today)
+    fallback = render_text(r)
+    answer, source = fallback, "template"
+    if r["kind"] in LLM_KINDS and not ctx.extra.get("no_llm_respond"):
+        llm_for = ctx.extra.get("llm_factory")
+        if llm_for is None:
+            from app.agents.llm import get_llm as llm_for
+        facts = json.dumps({k: v for k, v in r.items() if k not in ("evidence",)}, ensure_ascii=False, default=str)
+        try:
+            msg = llm_for("plan").invoke([("system", SYSTEM), ("human", f"사용자: {state.get('user_input')}\n사실: {facts}")])
+            text = (getattr(msg, "content", msg) or "").strip() if not isinstance(msg, str) else msg.strip()
+            bad = unknown_numbers(text, facts + fallback)
+            if not text:
+                ctx.emitter.llm_decision(NODE, "응답 교체", "LLM 답이 비어 코드 문장을 씀")
+            elif bad:
+                ctx.emitter.llm_decision(NODE, "응답 교체", "사실에 없는 숫자가 있어 코드 문장을 씀", values=bad[:5])
+            else:
+                answer, source = text, "llm"
+        except Exception as e:  # noqa: BLE001 — 답변 문장 실패는 코드 문장으로 대신
+            ctx.emitter.llm_decision(NODE, "응답 교체", f"LLM 호출 실패 ({type(e).__name__})")
+
+    upd: dict[str, Any] = {"answer": answer, "response": {**r, "answer_source": source}}
+    if r["kind"] == "plan":
+        c = r["recommended"]
+        upd["last_recommendation"] = {"option_id": c["option_id"], "kind": c["kind"], "route": c["route"],
+                                      "outbound": c["outbound"]["service"], "return": c["return"].get("service"),
+                                      "round_trip_krw": (c["cost"] or {}).get("round_trip_krw")}
+    return upd

@@ -171,9 +171,12 @@ def judge(state: AgentState, runtime: Runtime[AgentContext]) -> dict[str, Any]:
     res = judge_options(routes, inp)
 
     excluded += [e.model_dump(mode="json") for e in res.excluded]
+    names = {r.label: (r.from_name, r.to_name) for r in routes}
     options = []
     for o in res.options:
-        options.append({**o.view(), "notes": [*notes, *o.view()["notes"]], "detail": o.model_dump(mode="json")})
+        frm, to = names.get(o.route, (None, None))
+        options.append({**o.view(), "mode": o.mode, "from_name": frm, "to_name": to,
+                        "notes": [*notes, *o.view()["notes"]], "detail": o.model_dump(mode="json")})
     trigger = [e["reason"] for e in excluded if e.get("kind") in (None, "SAME_DAY", "OVERNIGHT")][:6]
     upd.update(route_options=options, excluded=excluded, satisfied=res.satisfied, relax=res.relax,
                judge_basis={"arrival_buffer_min": inp.buffers.arrival_min, "transfer_buffer_min": inp.buffers.transfer_min,
