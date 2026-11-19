@@ -3,7 +3,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
-from app.agents.links import build_booking_link, build_korail_link
+from app.agents.links import build_booking_link, build_kobus_link, build_korail_link, build_srt_link
 
 
 def k(s: str) -> datetime:
@@ -14,10 +14,11 @@ def query(url: str) -> dict[str, str]:
     return {key: v[0] for key, v in parse_qs(urlsplit(url).query).items()}
 
 
+# ---- 코레일 ----
+
 def test_korail_link_prefills_route_date_and_time():
     link = build_korail_link("동대구", "서울", k("2026-11-25T07:30"))
-    assert link["provider"] == "KORAIL"
-    assert link["prefilled"] is True
+    assert (link["provider"], link["prefilled"], link["opens"]) == ("KORAIL", True, "LIST")
     assert link["url"].startswith("https://www.korail.com/ticket/search/list?")
     assert query(link["url"]) == {
         "txtGoStart": "동대구", "txtGoEnd": "서울",
@@ -37,28 +38,91 @@ def test_korail_link_converts_to_kst():
     assert (q["txtGoAbrdDt"], q["txtGoHour"]) == ("20261125", "081000")
 
 
+# ---- SRT ----
+
+def test_srt_link_fills_form_with_codes_and_two_hour_slot():
+    link = build_srt_link("동대구", "수서역", k("2026-11-25T07:30"))
+    assert (link["provider"], link["prefilled"], link["opens"]) == ("SRT", True, "FORM")
+    assert link["url"].startswith("https://etk.srail.kr/hpg/hra/01/selectScheduleList.do?")
+    q = query(link["url"])
+    assert (q["dptRsStnCd"], q["arvRsStnCd"], q["dptDt"], q["dptTm"], q["psgInfoPerPrnb1"]) == \
+        ("0015", "0551", "20261125", "060000", "1")
+    assert link["conditions"] == "동대구 → 수서 · 2026-11-25(수) 07:30 이후 · 어른 1명"
+
+
+@pytest.mark.parametrize(("hhmm", "slot"), [("00:10", "000000"), ("05:59", "040000"), ("06:00", "060000"),
+                                            ("23:50", "220000")])
+def test_srt_time_slot(hhmm, slot):
+    assert query(build_srt_link("수서", "부산", k(f"2026-11-25T{hhmm}"))["url"])["dptTm"] == slot
+
+
+def test_srt_unknown_station_falls_back_to_home():
+    link = build_srt_link("수서", "강릉", k("2026-11-25T07:30"))
+    assert (link["url"], link["prefilled"], link["opens"]) == ("https://etk.srail.kr", False, "HOME")
+    assert link["conditions"].startswith("수서 → 강릉")
+
+
+# ---- KOBUS ----
+
+def test_kobus_link_opens_list_with_header_values():
+    link = build_kobus_link("동대구터미널", "서울고속버스터미널", k("2026-11-25T07:30"))
+    assert (link["provider"], link["prefilled"], link["opens"]) == ("KOBUS", True, "LIST")
+    assert link["url"].startswith("https://www.kobus.co.kr/mrs/alcnSrch.do?")
+    q = query(link["url"])
+    assert (q["deprCd"], q["arvlCd"], q["deprDtm"], q["pathDvs"], q["busClsCd"]) == ("801", "010", "20261125", "sngl", "0")
+    assert not {"deprNm", "arvlNm", "deprDtmAll"} & q.keys()   # GET 쿼리의 한글은 서버에서 깨짐
+    form = link["post_form"]
+    assert form["action"] == "https://www.kobus.co.kr/mrs/alcnSrch.do"
+    assert form["fields"] == {**q, "deprNm": "동대구", "arvlNm": "서울경부", "deprDtmAll": "2026. 11. 25. 수"}
+    assert link["conditions"] == "동대구 → 서울경부 · 2026-11-25(수) 07:30 이후 · 어른 1명"
+
+
+def test_kobus_date_display_has_no_zero_padding():
+    f = build_kobus_link("동서울종합터미널", "부산종합버스터미널", k("2026-12-05T09:00"))["post_form"]["fields"]
+    assert (f["deprCd"], f["arvlCd"], f["deprDtmAll"]) == ("032", "700", "2026. 12. 5. 토")
+
+
+@pytest.mark.parametrize(("other", "seoul_code"), [("광주종합버스터미널", "021"), ("전주고속버스터미널", "021"),
+                                                   ("동대구터미널", "010"), ("대전복합터미널", "010")])
+def test_kobus_seoul_express_splits_gyeongbu_and_honam(other, seoul_code):
+    q = query(build_kobus_link("서울고속버스터미널", other, k("2026-11-25T07:30"))["url"])
+    assert q["deprCd"] == seoul_code
+    q = query(build_kobus_link(other, "서울고속버스터미널", k("2026-11-25T07:30"))["url"])
+    assert q["arvlCd"] == seoul_code
+
+
+def test_kobus_unknown_terminal_falls_back_to_home():
+    link = build_kobus_link("서대구고속버스터미널", "동서울종합터미널", k("2026-11-25T07:30"))
+    assert (link["url"], link["prefilled"], link["opens"]) == ("https://www.kobus.co.kr/mrs/rotinf.do", False, "HOME")
+    assert "post_form" not in link
+    assert link["conditions"].startswith("서대구 → 동서울")
+
+
+# ---- 수단별 분기 ----
+
 def test_train_goes_to_korail():
     link = build_booking_link("TRAIN", "동대구", "영등포", k("2026-11-25T06:00"), train_type="ITX")
-    assert link["provider"] == "KORAIL" and link["prefilled"] is True
+    assert (link["provider"], link["opens"]) == ("KORAIL", "LIST")
 
 
 @pytest.mark.parametrize(("frm", "to", "train_type"), [
     ("동대구", "수서", "KTX"),      # ODsay 가 SRT 구간을 KTX 로 줄 때도 있음
     ("부산", "서울", "SRT"),
 ])
-def test_srt_falls_back_to_home_page_with_conditions(frm, to, train_type):
+def test_srt_routes_go_to_srt(frm, to, train_type):
     link = build_booking_link("TRAIN", frm, to, k("2026-11-25T07:30"), train_type=train_type)
-    assert link["provider"] == "SRT"
-    assert link["prefilled"] is False
-    assert link["url"] == "https://etk.srail.kr"
-    assert link["conditions"].startswith(f"{frm} → {to} · 2026-11-25(수) 07:30")
+    assert (link["provider"], link["opens"]) == ("SRT", "FORM")
 
 
-@pytest.mark.parametrize(("mode", "provider"), [("EXPRESS_BUS", "KOBUS"), ("INTERCITY_BUS", "TMONEY_BUS")])
-def test_bus_falls_back_to_home_page(mode, provider):
-    link = build_booking_link(mode, "동대구", "서울경부", k("2026-11-25T07:30"))
-    assert link["provider"] == provider and link["prefilled"] is False
-    assert "동대구 → 서울경부" in link["conditions"]
+def test_express_bus_goes_to_kobus():
+    link = build_booking_link("EXPRESS_BUS", "동대구터미널", "서울고속버스터미널", k("2026-11-25T07:30"))
+    assert (link["provider"], link["opens"]) == ("KOBUS", "LIST")
+
+
+def test_intercity_bus_falls_back_to_home():
+    link = build_booking_link("INTERCITY_BUS", "현풍시외버스터미널", "서울남부터미널", k("2026-11-25T07:30"))
+    assert (link["provider"], link["prefilled"], link["opens"]) == ("TMONEY_BUS", False, "HOME")
+    assert "현풍시외 → 서울남부" in link["conditions"]
 
 
 def test_unknown_mode_rejected():
