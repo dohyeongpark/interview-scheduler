@@ -51,64 +51,67 @@ const NODE_LABEL = {
   execute: "교통·장소 조회하기", judge: "조건에 맞는 안 고르기", respond: "답변 쓰기",
 };
 const TOOL_LABEL = {
-  geocode_place: "장소 좌표 찾기", search_intercity_routes: "도시 간 경로 찾기", get_timetable: "시간표 조회",
-  search_city_route: "시내 이동 조회", search_lodging_area: "숙박 밀집 지역 찾기", search_interview_mails: "면접 메일 찾기",
+  geocode_place: "장소 좌표", search_intercity_routes: "도시 간 경로", get_timetable: "시간표",
+  search_city_route: "시내 이동", search_lodging_area: "숙박 지역", search_interview_mails: "면접 메일",
 };
 
-/** 진행 과정 (생성형 AI 앱의 '생각 과정' 펼치기와 같은 자리).
- *  live: SSE step 이벤트 [{type,node,tool,ok,...}] / 없으면 응답의 steps·replan_points 로 요약 */
+/** 진행 과정 요약 (SPEC §6.5). 실시간 이벤트(수십~수백 건)를 단계별 개수로 줄인다 — 자세한 내용은 로그 화면.
+ *  live: SSE step 이벤트 / steps: 응답의 노드별 시간 / replans: 응답의 다시 계획 지점 */
+export function summarizeProgress(live, steps, replans) {
+  const nodes = (steps || []).map((s) => ({ node: s.node, text: NODE_LABEL[s.node] || s.node, ms: s.duration_ms ?? null, tools: 0, failed: 0 }));
+  const byNode = Object.fromEntries(nodes.map((n) => [n.node, n]));
+  const fails = {};
+  let counted = false;
+  for (const e of live || []) {
+    if (e.type !== "tool_result") continue;
+    counted = true;
+    const n = byNode[e.node];
+    if (n) { n.tools += 1; if (!e.ok) n.failed += 1; }
+    if (!e.ok) { const k = `${TOOL_LABEL[e.tool] || e.tool} ${e.error_code || ""}`.trim(); fails[k] = (fails[k] || 0) + 1; }
+  }
+  return {
+    nodes, counted, tools: nodes.reduce((a, n) => a + n.tools, 0), failed: nodes.reduce((a, n) => a + n.failed, 0),
+    ms: nodes.reduce((a, n) => a + (n.ms || 0), 0),
+    fails: Object.entries(fails).map(([k, c]) => `${k}${c > 1 ? ` ×${c}` : ""}`),
+    replans: (replans || []).map((r) => `다시 계획 ${r.count}회 — ${r.strategy || "다른 방법 시도"}`),
+  };
+}
+
+/** 진행 과정 (생성형 AI 앱의 '생각 과정' 자리).
+ *  진행 중: 지금 단계 한 줄만 / 끝난 뒤: 접힌 한 줄 요약, 펼치면 단계별 한 줄 (조회는 개수로만) */
 export const StepList = {
   components: { Icon },
-  props: { live: Array, steps: Array, replans: Array, running: Boolean },
+  props: { live: Array, progress: Object, running: Boolean },
   setup(p) {
-    const items = computed(() => {
-      const out = [];
-      if (p.live && p.live.length) {
-        const tools = {};
-        for (const e of p.live) {
-          if (e.type === "node_start") out.push({ cls: "node", text: NODE_LABEL[e.node] || e.node, node: e.node });
-          else if (e.type === "tool_call") {   // for_each 는 같은 task_id 로 여러 번 → 순서대로 짝 맞춤
-            const it = { cls: "tool", text: TOOL_LABEL[e.tool] || e.tool, state: "…" };
-            (tools[e.task_id] ||= []).push(it); out.push(it);
-          } else if (e.type === "tool_result") {
-            const it = (tools[e.task_id] || []).shift();
-            const st = e.ok ? (e.cached ? "캐시" : "완료") : `실패 ${e.error_code || ""}`;
-            if (it) { it.state = st; if (!e.ok) it.cls = "tool fail"; }
-            else out.push({ cls: e.ok ? "tool" : "tool fail", text: TOOL_LABEL[e.tool] || e.tool, state: st });
-          } else if (e.type === "replan") out.push({ cls: "replan", text: `다시 계획 ${e.count}회 — ${e.strategy || ""}` });
-          else if (e.type === "error") out.push({ cls: "fail", text: `오류 ${e.code || ""}` });
-        }
-      } else {
-        for (const s of p.steps || []) out.push({ cls: "node", text: NODE_LABEL[s.node] || s.node, state: s.duration_ms != null ? `${(s.duration_ms / 1000).toFixed(1)}초` : "" });
-        for (const r of p.replans || []) out.push({ cls: "replan", text: `다시 계획 ${r.count}회 — ${r.strategy || ""}` });
-      }
-      return out;
+    const current = computed(() => {
+      const last = [...(p.live || [])].reverse().find((e) => e.type === "node_start");
+      return last ? `${NODE_LABEL[last.node] || last.node}…` : "생각하는 중…";
     });
+    const warn = computed(() => !!p.progress && (p.progress.failed > 0 || p.progress.replans.length > 0));
     const summary = computed(() => {
-      if (p.running) {
-        const last = [...items.value].reverse().find((i) => i.cls === "node");
-        return last ? `${last.text}…` : "생각하는 중…";
-      }
-      const re = items.value.filter((i) => i.cls === "replan").length;
-      const tail = re ? ` · 다시 계획 ${re}회` : "";
-      if (p.live && p.live.length) {
-        const tools = items.value.filter((i) => i.cls.startsWith("tool")).length;
-        return `진행 과정 · ${tools ? `조회 ${tools}건` : "조회 없음"}${tail}`;
-      }
-      const ms = (p.steps || []).reduce((a, s) => a + (s.duration_ms || 0), 0);   // SSE 없이 받은 답: 단계·시간만
-      return `진행 과정 · ${(p.steps || []).length}단계${ms ? ` · ${(ms / 1000).toFixed(1)}초` : ""}${tail}`;
+      const g = p.progress;
+      if (!g) return "";
+      const parts = ["진행 과정"];
+      if (g.counted) parts.push(g.tools ? `조회 ${g.tools}건` : "조회 없음");
+      if (g.ms) parts.push(`${(g.ms / 1000).toFixed(1)}초`);
+      if (g.replans.length) parts.push(`다시 계획 ${g.replans.length}회`);
+      if (g.failed) parts.push(`실패 ${g.failed}건`);
+      return parts.join(" · ");
     });
-    return { items, summary };
+    return { current, summary, warn };
   },
   template: `
-    <details class="steps" :open="running">
-      <summary><span v-if="running" class="spin"></span>{{ summary }}<Icon class="chev" name="chev" :size="16"/></summary>
+    <div v-if="running" class="steps-now"><span class="spin"></span>{{ current }}</div>
+    <details v-else-if="progress" class="steps">
+      <summary :class="{ warn }">{{ summary }}<Icon class="chev" name="chev" :size="16"/></summary>
       <ol>
-        <li v-for="(it, i) in items" :key="i" :class="it.cls">
-          <span class="dot"></span><span>{{ it.text }}</span>
-          <span v-if="it.state" class="faint">{{ it.state }}</span>
+        <li v-for="n in progress.nodes" :key="n.node" class="node">
+          <span class="dot"></span><span>{{ n.text }}</span>
+          <span v-if="n.tools" class="faint">· {{ n.tools }}건<template v-if="n.failed"> (실패 {{ n.failed }})</template></span>
+          <span v-if="n.ms" class="faint">· {{ (n.ms / 1000).toFixed(1) }}초</span>
         </li>
-        <li v-if="!items.length" class="faint">기록 없음</li>
+        <li v-for="(f, i) in progress.fails" :key="'f' + i" class="fail"><span class="dot"></span><span>조회 실패: {{ f }}</span></li>
+        <li v-for="(r, i) in progress.replans" :key="'r' + i" class="replan"><span class="dot"></span><span>{{ r }}</span></li>
       </ol>
     </details>`,
 };

@@ -20,7 +20,7 @@ export function currentSession() {
 export function saveSessions() {
   // 첨부 미리보기(objectURL)는 저장하지 않는다
   const slim = store.sessions.slice(0, MAX_SESSIONS).map((s) => ({
-    ...s, messages: s.messages.map((m) => ({ ...m, previews: undefined, pending: false })),
+    ...s, messages: s.messages.map((m) => ({ ...m, previews: undefined, pending: false, live: [] })),
   }));
   storage.set(KEY, slim);
 }

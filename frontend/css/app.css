@@ -328,3 +328,6 @@ pre.payload {
 
 .nowrap { white-space: nowrap; }
 @media (min-width: 600px) { .mobile-only { visibility: hidden; } }
+
+.steps-now { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; min-height: 32px; }
+.steps > summary.warn { color: var(--warn); }

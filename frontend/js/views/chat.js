@@ -1,7 +1,7 @@
 // 대화 화면 (SPEC §6.5). 첨부가 없으면 SSE 로 진행 단계를 보여 주고, 있으면 multipart POST.
 import { sendChat } from "../api.js";
 import { AnswerBlock } from "../components/cards.js";
-import { Icon, StepList } from "../components/common.js";
+import { Icon, StepList, summarizeProgress } from "../components/common.js";
 import { currentSession, loadGoogle, store, toast, touch, upsertSession } from "../store.js";
 
 const { ref, computed, nextTick, onMounted, watch } = Vue;
@@ -72,9 +72,11 @@ export const ChatView = {
       try {
         const out = await sendChat({ sessionId: sid, message, files: attached }, (step) => ai.live.push(step));
         Object.assign(ai, {
-          answer: out.answer, kind: out.kind, response: out.response, steps: out.steps, replan_points: out.replan_points,
-          interview_id: out.interview_id, notice_input: out.notice_input, run_id: out.run_id,
+          answer: out.answer, kind: out.kind, response: out.response, interview_id: out.interview_id,
+          notice_input: out.notice_input, run_id: out.run_id,
+          progress: summarizeProgress(ai.live, out.steps, out.replan_points),
         });
+        ai.live = [];   // 실시간 이벤트는 요약만 남기고 비운다 (브라우저 저장 용량)
       } catch (e) {
         ai.error = e.message;
       } finally {
@@ -83,12 +85,14 @@ export const ChatView = {
       }
     }
 
+    const legacy = (m) => summarizeProgress([], m.steps, m.replan_points);   // 이전 형식으로 저장된 대화
+
     function mailSearch() {
       if (googleOn.value) send("메일함에서 면접 안내 메일 찾아줘");
       else { toast("메일 검색은 Google 연결 후 쓸 수 있습니다."); location.hash = "#/settings"; }
     }
 
-    return { mailSearch, text, files, busy, drag, box, picker, messages, googleOn, canSend, EXAMPLES, ACCEPT,
+    return { legacy, mailSearch, text, files, busy, drag, box, picker, messages, googleOn, canSend, EXAMPLES, ACCEPT,
       grow, onPick, onDrop, onPaste, onKey, removeFile, send, store };
   },
   template: `
@@ -112,7 +116,7 @@ export const ChatView = {
         <div v-else class="msg-ai">
           <div class="avatar" aria-hidden="true">✦</div>
           <div class="body">
-            <StepList v-if="m.pending || (m.steps && m.steps.length)" :live="m.live" :steps="m.steps" :replans="m.replan_points" :running="m.pending"/>
+            <StepList v-if="m.pending || m.progress || m.steps" :live="m.live" :progress="m.progress || legacy(m)" :running="m.pending"/>
             <div v-if="m.error" class="notice bad">{{ m.error }}</div>
             <AnswerBlock v-else-if="!m.pending" :msg="m" :session-id="store.currentId" @send="send"/>
           </div>
