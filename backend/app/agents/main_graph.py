@@ -1,6 +1,6 @@
 """메인 Agent 그래프 (SPEC §5.1, §5.4, §5.5).
 
-START → analyze ──(SMALL_TALK / 되묻기 / 오류)──────────────────────▶ respond → END
+START → analyze ──(SMALL_TALK / 되묻기 / 알림만 / 오류)──────────────────────▶ respond → END
            │
            ▼
   ┌───▶ plan ──(작업 없음 / 되묻기)──▶ respond
@@ -55,6 +55,8 @@ class AgentState(TypedDict, total=False):
     intent_reason: str | None
     notice_type: str | None              # CONFIRMED / CHANGE_NOTICE / ...
     missing: list[str]                   # 되묻기 사유 (비어 있으면 진행)
+    respond_only: bool                   # Tool 없이 답만 (일정 조율 요청·결과·광고 안내, LLM 출력 실패)
+    notice: dict[str, Any] | None        # 이번 턴 안내 원문 분류·추출 결과 {notice_type, category, draft, changed_fields}
 
     # ---- plan ----
     task_list: list[dict[str, Any]]      # {task_id, tool, args, fixed_args, depends_on}
@@ -90,7 +92,7 @@ def turn_reset(user_input: str, notice_text: str | None = None) -> AgentState:
     """턴 시작 입력: 맥락(MEMORY_KEYS)은 체크포인트 값을 두고, 턴 단위 값은 비운다."""
     return AgentState(
         user_input=user_input, notice_text=notice_text,
-        intent=None, intent_reason=None, notice_type=None, missing=[],
+        intent=None, intent_reason=None, notice_type=None, missing=[], respond_only=False, notice=None,
         task_list=[], plan_reason=None, rejected_tasks=[],
         tool_results={}, blocking_error=None,
         route_options=[], excluded=[], satisfied=None, relax=[],
@@ -168,7 +170,8 @@ FALLBACK_ANSWER = "처리 중 문제가 생겨 답변을 만들지 못했습니�
 # ---- 조건부 엣지 ----
 
 def route_after_analyze(state: AgentState) -> Literal["plan", "respond"]:
-    if state.get("error") or state.get("intent") in (None, "SMALL_TALK") or state.get("missing"):
+    if (state.get("error") or state.get("intent") in (None, "SMALL_TALK") or state.get("missing")
+            or state.get("respond_only")):
         return "respond"
     return "plan"
 
