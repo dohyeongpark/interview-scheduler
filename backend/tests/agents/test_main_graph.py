@@ -92,7 +92,7 @@ def test_satisfied_first_round():
     assert res.answer == "PLAN_ROUTE|True|0"
     assert not any(e.type is EventType.REPLAN for e in events)
     starts = [e.node for e in events if e.type is EventType.NODE_START]
-    assert starts == ["analyze", "plan", "execute", "judge", "respond"]
+    assert starts == ["analyze", "analyze_post", "plan", "execute", "judge", "respond"]   # analyze_post 는 기본 통과
     assert [e.seq for e in events] == list(range(1, len(events) + 1))
     analyze_end = next(e for e in events if e.type is EventType.NODE_END and e.node == "analyze")
     assert analyze_end.payload["intent"] == "PLAN_ROUTE" and analyze_end.payload["reason"] == "test"

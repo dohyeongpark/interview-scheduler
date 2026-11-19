@@ -262,7 +262,8 @@ def analyze(state: AgentState, runtime: Runtime[AgentContext]) -> dict[str, Any]
         draft.update(source="PASTE", status="DRAFT",
                      dress_code=n.dress_code.value, items_to_bring=list(n.items_to_bring), notes=n.notes.value)
         upd["notice"] = {"notice_type": notice_type, "category": n.category, "draft": draft,
-                         "changed_fields": list(n.changed_fields)}
+                         "changed_fields": list(n.changed_fields),
+                         "fields": n.interview.model_dump()}   # 변경 안내: 기존 면접 날짜 기준으로 다시 풀기 (analyze_post)
         if notice_type == "CONFIRMED":
             iv = draft          # 새 면접 → 맥락의 면접을 바꾼다 (사용자 확인 전까지 DRAFT)
         upd["respond_only"] = notice_type in IGNORED_NOTICES

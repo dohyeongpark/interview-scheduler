@@ -33,6 +33,9 @@ QUESTIONS = {
     "origin": "출발지(집 주소나 가까운 역)를 알려 주세요. 설정에 집 주소를 저장해 두면 다음부터 묻지 않습니다.",
     "notice_uncertain": "이 내용이 면접 안내인가요? 맞다면 면접 일시와 장소를 알려 주세요.",
     "llm_unparsed": "요청을 이해하지 못했습니다. 면접 일시·장소·출발지를 한 문장으로 다시 알려 주세요.",
+    "change_target_unknown": "변경 안내에 맞는 기존 면접을 찾지 못했습니다. 새 면접으로 등록할까요?",
+    "change_target_ambiguous": "변경 안내에 해당하는 면접이 여러 개입니다. 어느 면접인가요?",
+    "change_nothing_new": "변경 안내를 확인했지만 저장된 면접과 달라진 내용이 없습니다.",
 }
 KEY_HINT = {
     "geocode_place": "카카오 REST API 키(KAKAO_REST_API_KEY)", "search_lodging_area": "카카오 REST API 키(KAKAO_REST_API_KEY)",
@@ -139,7 +142,10 @@ def build_response(state: AgentState, today: date) -> dict[str, Any]:
     if err:
         return {"kind": "error", "node": err.get("node"), "code": err.get("code")}
     if state.get("missing"):
-        return {"kind": "ask", "missing": state["missing"], "questions": [QUESTIONS.get(m, m) for m in state["missing"]]}
+        return {"kind": "ask", "missing": state["missing"], "questions": [QUESTIONS.get(m, m) for m in state["missing"]],
+                "interviews": state.get("change_candidates") or []}
+    if state.get("change_proposal"):
+        return {"kind": "change", **state["change_proposal"]}
     if blocking:
         if blocking.get("code") == "AMBIGUOUS":
             cands = (blocking.get("details") or {}).get("candidates") or []
@@ -211,7 +217,23 @@ def render_text(r: dict[str, Any]) -> str:
             lines = [f"{what}로 찾은 곳이 여러 곳입니다. 어느 곳인가요?"]
             lines += [f"{i}. {c['name']} ({c.get('address') or '주소 없음'})" for i, c in enumerate(r["candidates"], 1)]
             return "\n".join(lines)
-        return "\n".join(r["questions"])
+        lines = list(r["questions"])
+        lines += [f"{i}. {c.get('company') or '회사 미확인'} · {_dt(c['start_at']):%m/%d %H:%M} · {c.get('address') or ''}"
+                  for i, c in enumerate(r.get("interviews") or [], 1) if c.get("start_at")]
+        return "\n".join(lines)
+    if k == "change":
+        def show(field: str, v: Any) -> str:
+            return f"{_dt(v):%m/%d %H:%M}" if field in ("start_at", "end_at") and v else (v or "없음")
+        lines = [f"{r.get('company') or '면접'} 변경 안내입니다. 아래 내용으로 바꿀까요?"]
+        for c in r["changes"]:
+            quote = f" (원문: \"{c['quote']}\")" if c.get("quote") else ""
+            check = "" if c.get("verified", True) else " — 원문에서 근거를 찾지 못했습니다"
+            lines.append(f"- {c['label']}: {show(c['field'], c['old'])} → {show(c['field'], c['new'])}{quote}{check}")
+        if r.get("affects_route") and r.get("plans"):
+            lines.append("확인하면 연결된 이동 계획을 '재검토 필요'로 표시하고, 바뀐 일시·장소로 동선을 다시 찾아 드립니다.")
+        if r.get("booked_plans"):
+            lines.append("이미 예매한 승차권은 변경·취소가 필요합니다. 예매 서비스에서 직접 바꿔 주세요.")
+        return "\n".join(lines)
     if k == "blocked":
         what = {"MISSING_API_KEY": "가 설정되지 않았습니다", "AUTH_FAILED": " 인증에 실패했습니다",
                 "RATE_LIMITED": " 호출 한도를 넘었습니다"}.get(r["code"], " 호출에 실패했습니다")
@@ -300,7 +322,7 @@ def unknown_numbers(text: str, facts: str) -> list[str]:
     return bad
 
 
-LLM_KINDS = {"small_talk", "notice", "mails", "plan", "unsatisfied", "fact"}
+LLM_KINDS = {"small_talk", "notice", "mails", "plan", "unsatisfied", "fact"}   # change 는 정해진 문장 (확인 질문)
 
 
 def respond(state: AgentState, runtime: Runtime[AgentContext]) -> dict[str, Any]:

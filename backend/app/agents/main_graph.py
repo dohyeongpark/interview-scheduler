@@ -1,6 +1,6 @@
 """메인 Agent 그래프 (SPEC §5.1, §5.4, §5.5).
 
-START → analyze ──(SMALL_TALK / 되묻기 / 알림만 / 오류)──────────────────────▶ respond → END
+START → analyze → analyze_post ──(SMALL_TALK / 되묻기 / 알림만·변경 확인 / 오류)──────────────────────▶ respond → END
            │
            ▼
   ┌───▶ plan ──(새 작업 없음 / 되묻기)──▶ respond
@@ -41,6 +41,7 @@ class AgentState(TypedDict, total=False):
     # ---- 이번 턴 입력 ----
     user_input: str
     notice_text: str | None              # 붙여넣은 안내 원문 (메일 본문 등)
+    notice_meta: dict[str, Any] | None   # 메일에서 온 안내면 {message_id, thread_id} (변경 안내 매칭)
 
     # ---- 대화 맥락 (턴을 넘어 유지, SPEC §5.5) ----
     interview: dict[str, Any] | None     # 확인된 면접 (일시·장소·회사, 필드별 source_quote)
@@ -57,6 +58,8 @@ class AgentState(TypedDict, total=False):
     missing: list[str]                   # 되묻기 사유 (비어 있으면 진행)
     respond_only: bool                   # Tool 없이 답만 (일정 조율 요청·결과·광고 안내, LLM 출력 실패)
     notice: dict[str, Any] | None        # 이번 턴 안내 원문 분류·추출 결과 {notice_type, category, draft, changed_fields}
+    change_proposal: dict[str, Any] | None   # 변경 안내: 찾은 면접 + 이전 값 → 새 값 (확인 전, DB 미반영)
+    change_candidates: list[dict[str, Any]]  # 변경 대상 후보가 여러 개일 때
 
     # ---- plan ----
     task_list: list[dict[str, Any]]      # 이번 턴 전체 작업 {task_id, tool, role, args, fixed_args, for_each, depends_on}
@@ -91,11 +94,13 @@ MEMORY_KEYS = ("interview", "constraints", "origin", "selected_option_id", "last
                "conversation_summary")
 
 
-def turn_reset(user_input: str, notice_text: str | None = None) -> AgentState:
+def turn_reset(user_input: str, notice_text: str | None = None, notice_meta: dict[str, Any] | None = None
+               ) -> AgentState:
     """턴 시작 입력: 맥락(MEMORY_KEYS)은 체크포인트 값을 두고, 턴 단위 값은 비운다."""
     return AgentState(
-        user_input=user_input, notice_text=notice_text,
+        user_input=user_input, notice_text=notice_text, notice_meta=notice_meta,
         intent=None, intent_reason=None, notice_type=None, missing=[], respond_only=False, notice=None,
+        change_proposal=None, change_candidates=[],
         task_list=[], new_task_ids=[], plan_reason=None, plan_strategy=None, rejected_tasks=[],
         tool_results={}, blocking_error=None,
         route_options=[], excluded=[], satisfied=None, relax=[], judge_basis=None,
@@ -117,6 +122,10 @@ class AgentContext:
 NodeFn = Callable[[AgentState, Runtime[AgentContext]], dict[str, Any]]
 
 
+def _passthrough(state: AgentState, runtime: Runtime[AgentContext]) -> dict[str, Any]:
+    return {}
+
+
 @dataclass
 class Nodes:
     analyze: NodeFn
@@ -124,6 +133,7 @@ class Nodes:
     execute: NodeFn
     judge: NodeFn
     respond: NodeFn
+    analyze_post: NodeFn = _passthrough   # 변경 안내 매칭 (SPEC §2.6). 없으면 그대로 통과
 
 
 # node_end payload (SPEC §6.1 표). 상태 갱신에서 필요한 키만 뽑는다
@@ -131,6 +141,10 @@ def _end_payload(node: str, update: dict[str, Any]) -> dict[str, Any]:
     if node == "analyze":
         return {"intent": update.get("intent"), "notice_type": update.get("notice_type"),
                 "reason": update.get("intent_reason"), "missing": update.get("missing", [])}
+    if node == "analyze_post":
+        cp = update.get("change_proposal") or {}
+        return {"interview_id": cp.get("interview_id"), "matched_by": cp.get("matched_by"),
+                "fields": [c["field"] for c in cp.get("changes") or []], "missing": update.get("missing")}
     if node == "plan":
         return {"task_list": update.get("task_list", []), "plan_reason": update.get("plan_reason")}
     if node == "execute":
@@ -201,10 +215,11 @@ def route_after_judge(state: AgentState) -> Literal["plan", "respond"]:
 
 def build_graph(nodes: Nodes, checkpointer: Any = None):
     g = StateGraph(AgentState, context_schema=AgentContext)
-    for name in ("analyze", "plan", "execute", "judge", "respond"):
+    for name in ("analyze", "analyze_post", "plan", "execute", "judge", "respond"):
         g.add_node(name, _wrap(name, getattr(nodes, name)))
     g.add_edge(START, "analyze")
-    g.add_conditional_edges("analyze", route_after_analyze, ["plan", "respond"])
+    g.add_edge("analyze", "analyze_post")
+    g.add_conditional_edges("analyze_post", route_after_analyze, ["plan", "respond"])
     g.add_conditional_edges("plan", route_after_plan, ["execute", "respond"])
     g.add_conditional_edges("execute", route_after_execute, ["judge", "respond"])
     g.add_conditional_edges("judge", route_after_judge, ["plan", "respond"])
@@ -234,11 +249,11 @@ class TurnResult:
 
 
 def run_turn(graph, session_id: str, user_input: str, notice_text: str | None = None, *,
-             bus: EventBus | None = None, registry: Any = None, settings: Any = None,
-             extra: dict[str, Any] | None = None) -> TurnResult:
+             notice_meta: dict[str, Any] | None = None, bus: EventBus | None = None, registry: Any = None,
+             settings: Any = None, extra: dict[str, Any] | None = None) -> TurnResult:
     emitter = RunEmitter(bus, session_id)
     ctx = AgentContext(emitter=emitter, registry=registry, settings=settings, extra=extra or {})
     config = {"configurable": {"thread_id": session_id}, "recursion_limit": 40}
-    state = graph.invoke(turn_reset(user_input, notice_text), config, context=ctx)
+    state = graph.invoke(turn_reset(user_input, notice_text, notice_meta), config, context=ctx)
     return TurnResult(session_id=session_id, run_id=emitter.run_id, answer=state.get("answer") or FALLBACK_ANSWER,
                       state=state)
