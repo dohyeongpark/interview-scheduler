@@ -74,6 +74,7 @@ class AgentState(TypedDict, total=False):
     excluded: list[dict[str, Any]]
     satisfied: bool | None
     relax: list[str]
+    judge_basis: dict[str, Any] | None   # 판단에 쓴 기준 (도착 여유, 예산, 희망 출발, 비교한 경로 수)
     replan_count: int
     replan_requested: bool
     replan_trigger: list[str]
@@ -97,7 +98,7 @@ def turn_reset(user_input: str, notice_text: str | None = None) -> AgentState:
         intent=None, intent_reason=None, notice_type=None, missing=[], respond_only=False, notice=None,
         task_list=[], new_task_ids=[], plan_reason=None, plan_strategy=None, rejected_tasks=[],
         tool_results={}, blocking_error=None,
-        route_options=[], excluded=[], satisfied=None, relax=[],
+        route_options=[], excluded=[], satisfied=None, relax=[], judge_basis=None,
         replan_count=0, replan_requested=False, replan_trigger=[],
         answer=None, response=None, error=None,
     )

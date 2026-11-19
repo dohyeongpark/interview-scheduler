@@ -118,6 +118,9 @@ def interview_from_fields(fields: InterviewFields, source: str, base: dict[str, 
     for key in ("company", "location_name", "address"):
         q: Quoted = getattr(fields, key)
         if q.value:
+            if key != "company" and iv.get(key) != q.value.strip():
+                for k in ("lat", "lng", "resolved_name", "resolved_address"):   # 장소가 바뀌면 이전 좌표를 버림
+                    iv.pop(k, None)
             keep(key, q, q.value.strip())
 
     base_day = None
@@ -152,11 +155,14 @@ def interview_from_fields(fields: InterviewFields, source: str, base: dict[str, 
 
 
 def merge_constraints(current: dict[str, Any] | None, upd: ConstraintUpdate) -> tuple[dict[str, Any], list[str]]:
-    """바뀐 항목만 덮어쓰고 clear 항목은 지운다. 범위를 벗어난 값은 버리고 이름을 돌려준다."""
+    """바뀐 항목만 덮어쓰고 clear 항목은 None 으로 둔다. 범위를 벗어난 값은 버리고 이름을 돌려준다.
+
+    clear 를 None 으로 남기는 이유: 키를 지우면 judge 가 사용자 설정 값(예: 설정 예산)으로 되돌아가기 때문.
+    """
     cons = dict(current or {})
     rejected: list[str] = []
     for key in upd.clear:
-        cons.pop(key, None)
+        cons[key] = None
     values = upd.model_dump(exclude={"clear"})
     checks = {
         "arrival_buffer_min": lambda v: 30 <= v <= 60,

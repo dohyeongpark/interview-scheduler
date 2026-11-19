@@ -225,7 +225,7 @@ def test_clear_and_rejected_constraints():
     current = {"budget_krw": 150000, "earliest_departure": "07:30"}
     c, rejected = merge_constraints(current, cons(clear=["budget_krw"], arrival_buffer_min=90,
                                                   earliest_departure="25:00", max_transfers=1))
-    assert c == {"earliest_departure": "07:30", "max_transfers": 1}
+    assert c == {"budget_krw": None, "earliest_departure": "07:30", "max_transfers": 1}   # 지운 예산은 None (설정 예산 무시)
     assert rejected == ["arrival_buffer_min", "earliest_departure"]
 
 
