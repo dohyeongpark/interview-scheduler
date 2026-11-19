@@ -23,7 +23,7 @@
 
 | 항목 | 기본값 | 이유 |
 | --- | --- | --- |
-| 프론트엔드 | **Vanilla JS + `fetch`** (빌드 없음, FastAPI가 정적 파일 서빙) | 3일 일정에서 빌드·CORS 설정 시간을 없앰 |
+| 프론트엔드 | **Vue 3 + `fetch`** (빌드 없음, Vue 전역 빌드를 `frontend/vendor/`에 고정, FastAPI가 정적 파일 서빙) **[변경 2026-11-19]** | 상태가 많은 대화·계획 화면을 데이터만 바꿔 갱신, 동선 안 카드 재사용. 빌드·CORS 설정 시간은 여전히 없음 |
 | LLM 모델 | **[결정]** 작업별 3개 환경 변수 → §1.1 | — |
 | Google OAuth 게시 상태 | Testing | 3일 프로젝트에는 7일 만료로 충분 |
 | 도착 여유 시간 조정 범위 | 30~60분 | SPEC 가정 그대로 |
@@ -207,9 +207,24 @@ UI·API보다 **CLI로 R1이 끝까지 도는 것**을 먼저 만듭니다(M3 �
 | 실행 로그 | 세션 목록, 이벤트 순서 보기, 삭제 |
 | 설정 | 출발지, 왕복 예산, 여유 시간, Google 연결 상태 |
 
-파일: `frontend/index.html`, `frontend/js/{api,chat,plans,logs,settings}.js`, `frontend/css/app.css`
+구현: Vue 3 (빌드 없음) **[변경 2026-11-19]**. `<script>`로 `vendor/vue.global.prod.js`를 불러오고, 컴포넌트는 템플릿 문자열로 쓴다(SFC·Vite 없음).
 
-완료 기준: S1·S4·S7을 화면에서 끝까지 수행. SSE가 막히면 `GET /api/logs/{session_id}` 폴링으로 대체
+파일
+- `frontend/index.html`, `frontend/css/app.css`, `frontend/vendor/vue.global.prod.js` (버전 고정)
+- `frontend/js/app.js`: `createApp`, 해시 라우팅 `#/chat` `#/plans` `#/logs` `#/settings`
+- `frontend/js/api.js`: `fetch` 래퍼, 오류 `{error:{code,message}}` → 안내 문구, SSE(`/api/chat/stream`) 구독
+- `frontend/js/views/{chat,plans,logs,settings}.js`
+- `frontend/js/components/`: 동선 안 카드(대화·계획 공용), 추출 확인 카드, 실행 단계 타임라인, 배지
+
+백엔드 연결
+- FastAPI가 `frontend/`를 정적 파일로 서빙 (같은 출처 → CORS 설정 없음)
+- `GOOGLE_AUTH_DONE_URL`을 설정 화면(`/#/settings`)으로 바꾼다 (지금은 `/api/auth/google/status`)
+
+반응형: PC·태블릿·모바일 모두 지원 (SPEC §6.5 표) **[변경 2026-11-19]**. 모바일 화면 기준으로 만들고 600px·1024px에서 배치를 바꾼다.
+개발 중 확인은 브라우저 개발자 도구 기기 모드, 마지막에 실제 폰(`--host 0.0.0.0`, PC 내부 IP)으로 S1 한 번. Google 연결은 PC에서만
+
+완료 기준: S1·S4·S7을 화면에서 끝까지 수행. 모바일(375px)·태블릿(768px)·PC(1280px) 폭에서 S1 수행(가로 스크롤 없음).
+SSE가 막히면 `GET /api/logs/{session_id}` 폴링으로 대체
 
 ### M6. 검증·산출물 — 3일차 13:00~18:00
 

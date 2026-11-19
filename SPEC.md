@@ -43,7 +43,7 @@
 | 항목 | v1 | v2 | 이유 |
 | --- | --- | --- | --- |
 | 진입 방식 | Gmail 주기 조회가 기본, 붙여넣기는 보조 | 대화 화면 붙여넣기와 **대화로 요청하는 Gmail 검색 Tool** | 대화 요청 중심 구조로 설계. 백그라운드 폴링은 Agent 실행 흐름 밖에 있음 |
-| UI | 미정 | FastAPI 백엔드 + 웹 프론트엔드(대화 화면, 계획 관리 화면) | FR-17, FR-18 |
+| UI | 미정 | FastAPI 백엔드 + **Vue 3** 웹 프론트엔드(대화 화면, 계획 관리 화면) **[결정 2026-11-19]** | FR-17, FR-18 |
 | 실행 구조 | 모듈 파이프라인 | LangGraph 메인 Agent(분석 → 계획 → 실행 → 판단 → 응답) + 로깅 서브 Agent | FR-05~FR-13, 노드 구성을 그래프로 드러내기 위함 |
 | 캘린더 | 필수 기능 | 확장 FR-23. 로컬 저장소 구현체 먼저, Google Calendar로 교체 | 캘린더 연동은 핵심 흐름이 완성된 뒤 붙이는 확장 기능으로 둠 |
 | 숙박비 | 더미 가격표로 추정 | **예산에서 역산한 숙박비 상한**을 제시. 더미 가격표 삭제 | FR-08: 외부 API로 확인할 수 없는 값은 임의로 정하지 않음 |
@@ -515,6 +515,9 @@ anomaly_reports  run_id, verdict(OK|WARN|UNDECIDABLE), warnings(json),
 
 ### 6.5 화면 (FR-18, FR-19)
 
+Vue 3로 구현한다(빌드 없음, §8.2) **[결정 2026-11-19]**. 화면은 해시 라우팅으로 나누고, 같은 정보를 보여 주는 부분
+(동선 안 카드, 겹침·재검토·경고 배지)은 컴포넌트 하나를 대화·계획 화면이 함께 쓴다.
+
 - **대화 화면**
   - 붙여넣기·대화 입력, "메일함에서 찾기" 버튼(T6, Google 연결 계정만), **안내 첨부 버튼**(스크린샷·`.txt`·`.eml`, 끌어 놓기·붙여넣기 이미지 지원, 누구나)
   - 첨부 경고(일부 글자 판독 불가 등)는 추출 확인 카드 위에 표시
@@ -524,6 +527,22 @@ anomaly_reports  run_id, verdict(OK|WARN|UNDECIDABLE), warnings(json),
 - **계획 관리 화면**: 이동 계획 목록·상세, 예매 기한(면접 7일 전)과 남은 일수, 가는 편·귀가편 예매 완료 버튼, 시각 수정, 숙소 정보 입력, 삭제, 겹침·재검토 필요·경고 배지
 - **실행 로그 화면**: 세션 목록, 세션별 이벤트 순서 보기, 삭제
 - **설정 화면**: 출발지, 왕복 예산, 여유 시간, Google 연결 상태와 재연결 버튼
+
+**반응형 (PC·태블릿·모바일)** **[결정 2026-11-19]**: 모바일 화면을 기준으로 만들고 넓은 화면에서 칸을 늘린다. CSS만으로 처리한다.
+
+| 화면 | 모바일 (~600px) | 태블릿 (600~1024px) | PC (1024px~) |
+| --- | --- | --- | --- |
+| 메뉴 | 아래쪽 탭 막대 | 위쪽 탭 | 왼쪽 메뉴 |
+| 대화 | 한 줄로 쌓음, 실행 단계는 접어 둠, 입력창은 아래 고정 | 대화 + 카드 | 대화 \| 실행 단계 타임라인 두 칸 |
+| 동선 안 카드 | 시각·비용·예약 버튼만, 나머지는 펼치기 | 두 장씩 나란히 | 여러 장 나란히 + 타임라인 펼침 |
+| 계획 관리 | 목록 → 누르면 상세 화면 | 목록 \| 상세 두 칸 | 목록 \| 상세 두 칸 |
+| 실행 로그 | 이벤트를 카드로 쌓음 | 표 | 표 + 필터 |
+
+- 안내 첨부: 끌어 놓기·클립보드 이미지는 PC용. 모바일은 파일 선택이 사진 보관함·카메라를 연다(`accept="image/*,.txt,.eml"`)
+- 버튼은 최소 44px. 날짜·시각 입력은 기기 기본 선택기(`type="datetime-local"`)
+- 예약 링크는 모바일에서 브라우저나 예매 앱으로 열린다. 조건(구간·날짜·시각)은 화면에도 적어 둔다
+- 실제 폰 확인: 서버를 `--host 0.0.0.0`으로 켜고 PC 내부 IP로 접속. **Google 연결은 PC(`localhost`)에서만** 한다
+  (Google OAuth 리디렉션 URI는 `localhost`·https만 받음). 연결 뒤에는 폰에서도 메일 검색이 된다
 
 ---
 
@@ -582,7 +601,7 @@ anomaly_reports  run_id, verdict(OK|WARN|UNDECIDABLE), warnings(json),
 | 영역 | 언어 |
 | --- | --- |
 | Agent·Tool·백엔드 | Python 3.11 **[가정]** (3.10+ 조건 충족, Google 클라이언트 요구 3.10.7+ 충족) |
-| 프론트엔드 | JavaScript (선택에 따라 Vue 3) |
+| 프론트엔드 | JavaScript + **Vue 3** (빌드 없음) **[결정 2026-11-19]** |
 | 저장소 | SQL (SQLite) |
 
 ### 8.2 기능별 후보
@@ -611,7 +630,7 @@ anomaly_reports  run_id, verdict(OK|WARN|UNDECIDABLE), warnings(json),
 | 백엔드 서버 (FR-17) | 백엔드 | `fastapi` + `uvicorn[standard]` + `pydantic` | — | `/docs` 화면 캡처가 검증 증거 |
 | 진행 상태 전송 (FR-19) | 백엔드 | FastAPI `StreamingResponse`(SSE) + LangGraph `astream(stream_mode="updates")` | 폴링(`GET /api/logs/{session_id}`) | SSE가 어려우면 폴링으로 대체 |
 | 저장소 (FR-13~FR-16) | 백엔드 | `sqlite3` + 저장소 클래스(repository) | SQLAlchemy/SQLModel(필수 목록 외) | 실행 로그 저장소에는 update 메서드를 만들지 않음 |
-| 프론트엔드 (FR-18) | UI | Vue 3 + Vite | Vanilla JS + `fetch` (빌드 없음) | 팀이 Vue에 익숙하지 않으면 Vanilla JS가 3일 일정에 안전 |
+| 프론트엔드 (FR-18) | UI | **Vue 3 전역 빌드 + `fetch`** (빌드 없음, 버전 고정 파일을 `frontend/vendor/`에 둠, FastAPI가 정적 파일 서빙) **[결정 2026-11-19]** | Vue 3 + Vite, Vanilla JS | 응답 `kind`별 표시·동선 안 카드 재사용·SSE 단계 갱신을 상태만 바꿔 처리. 빌드·CORS 설정이 없어 3일 일정에 부담이 없음 |
 | 설정·키 | 공통 | `python-dotenv` | OS 자격 증명 저장소 | NFR-01 |
 | 테스트 | 공통 | `pytest`(필수 목록 외) | `unittest` | Tool 정상·실패 호출, 계산식 |
 | 형상 관리 | 공통 | Git + GitHub | — | — |
@@ -634,7 +653,14 @@ backend/
   app/events/bus.py
   app/repositories/{plans,logs,interviews,mails,cache}.py
   app/schemas/*.py            # Pydantic
-frontend/
+frontend/                     # Vue 3 (빌드 없음) [결정 2026-11-19]
+  index.html                  # 진입, vendor/vue.global.prod.js 불러옴
+  js/app.js                   # createApp, 해시 라우팅 (#/chat, #/plans, #/logs, #/settings)
+  js/api.js                   # fetch 래퍼, {error:{code,message}} → 안내 문구, SSE
+  js/views/{chat,plans,logs,settings}.js
+  js/components/*.js          # 동선 안 카드, 추출 확인 카드, 실행 단계 타임라인, 배지 등
+  css/app.css
+  vendor/vue.global.prod.js   # 버전 고정 (외부 CDN 없이 동작)
 docs/                         # 요구사항 정의서, Agent 설계, Tool 정의서, API 명세, 검증 결과
 ```
 
@@ -713,7 +739,7 @@ v2 구조와 3일 일정에 맞춰 v1 MVP에서 뺀 것입니다.
 
 **결정 필요**
 - [ ] OpenAI 모델명(분석·계획·응답 노드별로 다르게 쓸지 포함)과 프롬프트
-- [ ] 프론트엔드: Vue 3 vs Vanilla JS
+- [x] 프론트엔드 → Vue 3, 빌드 없음 **[결정 2026-11-19]**
 - [ ] Google OAuth 게시 상태: Testing(7일 만료, 3일 프로젝트에는 충분) vs In production 미검증(경고 화면, 장기 유지)
 - [ ] 도착 여유 시간의 사용자 조정 범위 (가정 30~60분)
 - [ ] "교통편 예매하기" 일정의 시각과 알림 시각 (가정 면접 7일 전 09:00, 일정 시각에 알림)
