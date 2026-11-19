@@ -87,6 +87,17 @@ def booking(state: AgentState, today: date) -> dict[str, Any] | None:
             "text": f"예매 권장 기한 {_day(due)} (면접 {BOOKING_DUE_DAYS}일 전)"}
 
 
+def _card_link(leg: str, lk: dict[str, Any]) -> dict[str, Any]:
+    """화면·답변용 링크. KOBUS·티머니는 GET 으로 조건을 다 채울 수 없어 서버 중간 페이지(/go/…)를 url 로 쓴다 —
+    열면 서버가 UTF-8 POST 폼을 자동 제출해 사용자의 브라우저가 조건이 채워진 배차 목록을 연다. post_form 은 카드에 싣지 않는다."""
+    row = {"leg": leg, **lk}
+    if row.get("go"):
+        row["url"] = row.pop("go")
+        row["opens"] = (row.pop("post_form", None) or {}).get("opens", row["opens"])
+        row["prefilled"] = True
+    return row
+
+
 def option_card(o: dict[str, Any]) -> dict[str, Any]:
     d = o.get("detail") or {}
     out = (d.get("outbound") or {}).get("service") or {}
@@ -94,10 +105,10 @@ def option_card(o: dict[str, Any]) -> dict[str, Any]:
     links, notes = [], list(o.get("notes") or [])
     if o.get("from_name") and o.get("to_name") and out.get("depart_at"):
         lk = build_booking_link(o["mode"], o["from_name"], o["to_name"], out["depart_at"], out.get("service_type"))
-        links.append({"leg": "가는 편", **lk})
+        links.append(_card_link("가는 편", lk))
         if ret.get("depart_at"):
-            links.append({"leg": "귀가편", **build_booking_link(o["mode"], o["to_name"], o["from_name"], ret["depart_at"],
-                                                              ret.get("service_type"))})
+            links.append(_card_link("귀가편", build_booking_link(o["mode"], o["to_name"], o["from_name"], ret["depart_at"],
+                                                                ret.get("service_type"))))
     ob = o.get("outbound") or {}
     if ob.get("slack_min") is not None and 0 <= ob["slack_min"] < SMALL_SLACK_MIN and o.get("outbound_alternatives"):
         earlier = o["outbound_alternatives"][0]

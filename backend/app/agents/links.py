@@ -14,14 +14,16 @@
 """
 from __future__ import annotations
 
+import re
 from datetime import datetime
 from typing import Literal, TypedDict
 from urllib.parse import urlencode
 
+from app.agents.terminals import KOBUS_TERMINAL_PAIRS, TMONEY_TERMINAL_PAIRS
 from app.agents.timeutil import to_kst
 
 __all__ = ["BookingLink", "PostForm", "build_booking_link", "build_kobus_link", "build_korail_link", "build_srt_link",
-           "build_tmoney_link"]
+           "build_tmoney_link", "kobus_form", "tmoney_form"]
 
 Provider = Literal["KORAIL", "SRT", "KOBUS", "TMONEY_BUS"]
 Opens = Literal["LIST", "FORM", "HOME"]
@@ -51,29 +53,67 @@ SRT_STATION_CODES: dict[str, str] = {
     "포항": "0515",
 }
 
-# KOBUS 조회 화면 '주요출발지' (2026-11-19): 코드 → 화면 이름
-KOBUS_TERMINALS: dict[str, str] = {
-    "010": "서울경부", "021": "센트럴시티(서울)", "032": "동서울", "120": "성남(분당)", "300": "대전복합",
-    "310": "천안", "360": "유성", "500": "광주(유·스퀘어)", "602": "전주", "700": "부산", "703": "부산사상",
-    "801": "동대구",
-}
-# ODsay 터미널 이름(접미사 제거 후) → KOBUS 코드. 서울고속버스터미널은 _kobus_code 에서 따로 고른다
-KOBUS_ALIASES: dict[str, str] = {
-    "서울경부": "010", "센트럴시티": "021", "센트럴시티(서울)": "021", "동서울": "032", "성남": "120",
-    "성남(분당)": "120", "대전복합": "300", "천안": "310", "유성": "360", "광주": "500", "광주(유·스퀘어)": "500",
-    "전주": "602", "부산": "700", "부산사상": "703", "동대구": "801",
-}
 SEOUL_EXPRESS = "서울"  # '서울고속버스터미널' 접미사 제거 결과
 HONAM_KOBUS = {"500", "602"}  # 이쪽과 잇는 서울고속버스터미널은 호남선(센트럴시티) [가정]
-# 티머니 메인 '주요 출발지' (2026-11-19): 이름 → 코드
-TMONEY_TERMINALS: dict[str, str] = {
-    "동서울": "0511601", "원주": "2638201", "인천공항1터미널": "2238201", "인천공항2터미널": "2238202",
-    "서울남부": "0671801", "인천": "2224201", "광주(유·스퀘어)": "6193701", "대전복합": "3455101", "수원": "1658501",
-    "성남": "1349701", "대구서부": "4248201", "천안": "3112001", "청주": "2839701",
-}
-TMONEY_ALIASES: dict[str, str] = {"광주": "광주(유·스퀘어)"}
+
+# 터미널 코드표(전체)는 terminals.py — 각 예매 사이트 '출발지 선택' 공개 화면에서 2026-11-19 뽑음.
+# 코드 → 화면에 보이는 이름(같은 코드의 첫 이름). 표에 없는 터미널은 예매 첫 화면으로 간다
+KOBUS_TERMINALS: dict[str, str] = {}
+for _c, _n in KOBUS_TERMINAL_PAIRS:
+    KOBUS_TERMINALS.setdefault(_c, _n)
+TMONEY_TERMINALS: dict[str, str] = {}   # 티머니: 코드 → 이름
+for _c, _n in TMONEY_TERMINAL_PAIRS:
+    TMONEY_TERMINALS.setdefault(_c, _n)
 TERMINAL_SUFFIXES = ("시외버스공용터미널", "시외버스터미널", "공용버스터미널", "종합버스터미널", "고속버스터미널",
                      "공용터미널", "종합터미널", "버스터미널", "터미널", "정류소")
+
+
+def _strip_paren(name: str) -> str:
+    return re.sub(r"\([^)]*\)", "", name).strip()
+
+
+def _build_aliases(pairs: tuple[tuple[str, str], ...], drop_suffixes: tuple[str, ...] = ()) -> dict[str, str]:
+    """사이트 이름 → 코드. 이름 그대로 + 괄호·접미사를 뗀 이름(그 이름을 쓰는 터미널이 하나뿐일 때만).
+    같은 이름이 서로 다른 코드에 있으면(예: 진주) 어느 쪽인지 몰라 넣지 않는다 → 예매 첫 화면."""
+    by_name: dict[str, set[str]] = {}
+    for code, name in pairs:
+        by_name.setdefault(name, set()).add(code)
+    stems: dict[str, set[str]] = {}
+    for code, name in pairs:
+        for stem in {_strip_paren(name), *(name[: -len(x)] for x in drop_suffixes if name.endswith(x) and len(name) > len(x))}:
+            if stem and stem != name:
+                stems.setdefault(stem, set()).add(code)
+    out = {n: next(iter(cs)) for n, cs in by_name.items() if len(cs) == 1}
+    for stem, cs in stems.items():
+        if stem not in by_name and len(cs) == 1:
+            out.setdefault(stem, next(iter(cs)))
+    return out
+
+
+# 직접 확인한 별칭이 우선 (표의 이름과 ODsay 이름이 다른 곳)
+KOBUS_ALIASES: dict[str, str] = {**_build_aliases(KOBUS_TERMINAL_PAIRS, ("고속터미널",)),
+                                 "센트럴시티": "021", "광주": "500", "성남": "120", "서울경부": "010"}
+_TMONEY_BY_NAME = _build_aliases(TMONEY_TERMINAL_PAIRS)
+TMONEY_ALIASES: dict[str, str] = {**_TMONEY_BY_NAME, "광주": "6193701"}
+
+
+def _candidates(raw: str) -> list[str]:
+    """ODsay 터미널 이름 → 사이트 이름 후보 (긴 것부터). '경주시외버스터미널' → 경주시외 → 경주"""
+    raw = raw.strip()
+    out = {raw}
+    for suffix in TERMINAL_SUFFIXES:
+        if raw.endswith(suffix) and len(raw) > len(suffix):
+            out.add(raw[: -len(suffix)])
+    return sorted(out, key=len, reverse=True)
+
+
+def _find_code(raw: str, aliases: dict[str, str]) -> str | None:
+    for cand in _candidates(raw):
+        if cand in aliases:
+            return aliases[cand]
+    return None
+
+
 
 
 class PostForm(TypedDict):
@@ -89,7 +129,8 @@ class BookingLink(TypedDict, total=False):
     prefilled: bool    # url 에 구간·날짜가 담겨 있음
     opens: Opens       # url 을 열면: LIST 목록이 바로 나옴 / FORM 조건만 채워짐('조회' 클릭 필요) / HOME 기본 페이지
     conditions: str    # "동대구 → 서울 · 2026-11-25(수) 07:30 이후 · 어른 1명" — 화면에 항상 함께 표시
-    post_form: PostForm  # 있으면 화면은 url 대신 이 폼을 제출(KOBUS 한글 머리, 티머니 POST 전용). 채팅·캘린더는 url
+    post_form: PostForm  # 있으면 이 폼을 POST 로 제출해야 조건이 다 채워진다(KOBUS 한글 머리, 티머니 POST 전용)
+    go: str            # post_form 이 있을 때 서버 중간 페이지 경로(/go/…). 열면 서버가 폼을 자동 제출 — 화면·답변 속 링크는 이것을 쓴다
 
 
 def _station(name: str) -> str:
@@ -140,46 +181,78 @@ def build_srt_link(from_station: str, to_station: str, depart_at: datetime | str
 
 
 def _kobus_code(name: str, other: str) -> str | None:
-    key = _terminal(name)
-    if key == SEOUL_EXPRESS:
-        return "021" if KOBUS_ALIASES.get(_terminal(other)) in HONAM_KOBUS else "010"
-    return KOBUS_ALIASES.get(key)
+    if SEOUL_EXPRESS in _candidates(name):
+        o = _find_code(other, KOBUS_ALIASES)
+        return "021" if o in HONAM_KOBUS else "010"
+    return _find_code(name, KOBUS_ALIASES)
+
+
+def kobus_form(dep_cd: str, arr_cd: str, yyyymmdd: str) -> PostForm | None:
+    """KOBUS 배차 목록 POST 폼 (UTF-8 한글 표시값 포함). 코드·날짜가 맞지 않으면 None — /go/kobus 가 검증에도 쓴다."""
+    if dep_cd not in KOBUS_TERMINALS or arr_cd not in KOBUS_TERMINALS or dep_cd == arr_cd:
+        return None
+    try:
+        d = datetime.strptime(yyyymmdd, "%Y%m%d")
+    except ValueError:
+        return None
+    fields = {"deprCd": dep_cd, "arvlCd": arr_cd, "pathDvs": "sngl", "pathStep": "1", "pathStepRtn": "1",
+              "crchDeprArvlYn": "N", "deprDtm": yyyymmdd, "busClsCd": "0", "prmmDcYn": "N", "takeTime": "0",
+              "deprNm": KOBUS_TERMINALS[dep_cd], "arvlNm": KOBUS_TERMINALS[arr_cd],
+              "deprDtmAll": f"{d.year}. {d.month}. {d.day}. {WEEKDAYS[d.weekday()]}"}
+    return PostForm(action=KOBUS_LIST_URL, fields=fields, opens="LIST")
 
 
 def build_kobus_link(from_terminal: str, to_terminal: str, depart_at: datetime | str, adults: int = 1) -> BookingLink:
-    """KOBUS 배차 목록(그날 전체)을 바로 연다. 코드표에 없는 터미널이면 기본 페이지."""
+    """KOBUS 배차 목록(그날 전체, 시각 필터 없음)을 연다. GET 은 한글 표시값이 깨져 화면 머리가 비므로
+    post_form 과 서버 중간 페이지(go)를 함께 준다. 코드표에 없는 터미널이면 기본 페이지."""
     d = to_kst(depart_at)
     dep_cd, arr_cd = _kobus_code(from_terminal, to_terminal), _kobus_code(to_terminal, from_terminal)
     if not (dep_cd and arr_cd):
         return _link("KOBUS", HOME["KOBUS"], "HOME", _conditions(_terminal(from_terminal), _terminal(to_terminal), d, adults))
+    date = d.strftime("%Y%m%d")
+    form = kobus_form(dep_cd, arr_cd, date)
     dep, arr = KOBUS_TERMINALS[dep_cd], KOBUS_TERMINALS[arr_cd]
-    query = {"deprCd": dep_cd, "arvlCd": arr_cd, "pathDvs": "sngl", "pathStep": "1", "pathStepRtn": "1",
-             "crchDeprArvlYn": "N", "deprDtm": d.strftime("%Y%m%d"), "busClsCd": "0", "prmmDcYn": "N", "takeTime": "0"}
-    display = {"deprNm": dep, "arvlNm": arr, "deprDtmAll": f"{d.year}. {d.month}. {d.day}. {WEEKDAYS[d.weekday()]}"}
+    query = {k: form["fields"][k] for k in ("deprCd", "arvlCd", "pathDvs", "pathStep", "pathStepRtn", "crchDeprArvlYn",
+                                           "deprDtm", "busClsCd", "prmmDcYn", "takeTime")}
     link = _link("KOBUS", f"{KOBUS_LIST_URL}?{urlencode(query)}", "LIST", _conditions(dep, arr, d, adults))
-    link["post_form"] = PostForm(action=KOBUS_LIST_URL, fields={**query, **display}, opens="LIST")
+    link["post_form"] = form
+    link["go"] = f"/go/kobus?{urlencode({'dep': dep_cd, 'arr': arr_cd, 'date': date})}"
     return link
 
 
-def _tmoney_name(name: str) -> str:
-    key = _terminal(name)
-    return TMONEY_ALIASES.get(key, key)
+def tmoney_form(dep_cd: str, arr_cd: str, date_iso: str, hhmm: str, adults: int = 1) -> PostForm | None:
+    """티머니 배차 목록 POST 폼. 코드·날짜·시각이 맞지 않으면 None."""
+    if dep_cd not in TMONEY_TERMINALS or arr_cd not in TMONEY_TERMINALS or dep_cd == arr_cd or not 1 <= adults <= 9:
+        return None
+    try:
+        datetime.strptime(date_iso, "%Y-%m-%d")
+        datetime.strptime(hhmm, "%H:%M")
+    except ValueError:
+        return None
+    fields = {"depr_Trml_Cd": dep_cd, "depr_Trml_Nm": TMONEY_TERMINALS[dep_cd], "arvl_Trml_Cd": arr_cd,
+              "arvl_Trml_Nm": TMONEY_TERMINALS[arr_cd], "depr_Dt": date_iso, "depr_Time": hhmm,
+              "ig": str(adults), "im": "0", "ic": "0", "iv": "0", "bef_Aft_Dvs": "D", "req_Rec_Num": "10"}
+    return PostForm(action=TMONEY_LIST_URL, fields=fields, opens="LIST")
 
 
 def build_tmoney_link(from_terminal: str, to_terminal: str, depart_at: datetime | str, adults: int = 1) -> BookingLink:
-    """티머니 시외버스. POST 전용이라 url 은 기본 페이지, post_form 이 배차 목록(정시 단위, 07:30 → 07:00 이후)을 연다.
+    """티머니 시외버스. POST 전용(GET 405)이라 url 은 기본 페이지, post_form·go 가 배차 목록(정시 단위, 07:30 → 07:00 이후)을 연다.
 
     코드표에 없는 터미널이면 post_form 없이 기본 페이지.
     """
     d = to_kst(depart_at)
-    dep, arr = _tmoney_name(from_terminal), _tmoney_name(to_terminal)
-    link = _link("TMONEY_BUS", HOME["TMONEY_BUS"], "HOME", _conditions(dep, arr, d, adults))
-    dep_cd, arr_cd = TMONEY_TERMINALS.get(dep), TMONEY_TERMINALS.get(arr)
-    if dep_cd and arr_cd:
-        fields = {"depr_Trml_Cd": dep_cd, "depr_Trml_Nm": dep, "arvl_Trml_Cd": arr_cd, "arvl_Trml_Nm": arr,
-                  "depr_Dt": d.strftime("%Y-%m-%d"), "depr_Time": f"{d.hour:02d}:00",
-                  "ig": str(adults), "im": "0", "ic": "0", "iv": "0", "bef_Aft_Dvs": "D", "req_Rec_Num": "10"}
-        link["post_form"] = PostForm(action=TMONEY_LIST_URL, fields=fields, opens="LIST")
+    dep_cd, arr_cd = _find_code(from_terminal, TMONEY_ALIASES), _find_code(to_terminal, TMONEY_ALIASES)
+    if not (dep_cd and arr_cd):
+        return _link("TMONEY_BUS", HOME["TMONEY_BUS"], "HOME",
+                     _conditions(_terminal(from_terminal), _terminal(to_terminal), d, adults))
+    hhmm = f"{d.hour:02d}:00"
+    date = d.strftime("%Y-%m-%d")
+    form = tmoney_form(dep_cd, arr_cd, date, hhmm, adults)
+    link = _link("TMONEY_BUS", HOME["TMONEY_BUS"], "HOME",
+                 _conditions(TMONEY_TERMINALS[dep_cd], TMONEY_TERMINALS[arr_cd], d, adults))
+    if form:
+        link["post_form"] = form
+        link["go"] = "/go/tmoney?" + urlencode({"dep": dep_cd, "arr": arr_cd, "date": date, "time": hhmm, "adults": adults})
     return link
 
 

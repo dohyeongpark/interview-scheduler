@@ -20,27 +20,13 @@ export const BookingLink = {
   components: { Icon },
   props: { link: Object, leg: String },
   setup(p) {
-    const opens = computed(() => (p.link.post_form && p.link.post_form.opens) || p.link.opens);
     // 목록이 바로 열리면 조건 문구는 마우스 올림(title)으로만. 조건을 직접 입력해야 하면 화면에 적어 둔다 (SPEC §7)
-    const note = computed(() => (opens.value === "LIST" ? "" : `${p.link.conditions} · ${opens.value === "FORM" ? "'조회'를 누르세요" : "조건을 직접 입력"}`));
-    function submitForm() {
-      const f = p.link.post_form;
-      const form = document.createElement("form");
-      form.method = "POST"; form.action = f.action; form.target = "_blank"; form.acceptCharset = "UTF-8";
-      Object.entries(f.fields || {}).forEach(([k, v]) => {
-        const i = document.createElement("input");
-        i.type = "hidden"; i.name = k; i.value = v; form.appendChild(i);
-      });
-      document.body.appendChild(form); form.submit(); form.remove();
-    }
-    return { note, submitForm };
+    const note = computed(() => (p.link.opens === "LIST" ? "" : `${p.link.conditions} · ${p.link.opens === "FORM" ? "'조회'를 누르세요" : "조건을 직접 입력"}`));
+    return { note };
   },
   template: `
     <div class="link-row">
-      <button v-if="link.post_form" class="btn sm" type="button" :title="link.conditions" @click="submitForm">
-        {{ leg ? leg + ' · ' : '' }}{{ link.label }} <Icon name="ext" :size="14"/>
-      </button>
-      <a v-else class="btn sm" :href="link.url" :title="link.conditions" target="_blank" rel="noopener noreferrer">
+      <a class="btn sm" :href="link.url" :title="link.conditions" target="_blank" rel="noopener noreferrer">
         {{ leg ? leg + ' · ' : '' }}{{ link.label }} <Icon name="ext" :size="14"/>
       </a>
       <span v-if="note" class="cond">{{ note }}</span>

@@ -94,10 +94,10 @@ def test_kobus_seoul_express_splits_gyeongbu_and_honam(other, seoul_code):
 
 
 def test_kobus_unknown_terminal_falls_back_to_home():
-    link = build_kobus_link("서대구고속버스터미널", "동서울종합터미널", k("2026-11-25T07:30"))
+    link = build_kobus_link("없는고속버스터미널", "동서울종합터미널", k("2026-11-25T07:30"))
     assert (link["url"], link["prefilled"], link["opens"]) == ("https://www.kobus.co.kr/mrs/rotinf.do", False, "HOME")
-    assert "post_form" not in link
-    assert link["conditions"].startswith("서대구 → 동서울")
+    assert "post_form" not in link and "go" not in link
+    assert link["conditions"].startswith("없는 → 동서울")
 
 
 # ---- 티머니 시외버스 ----
@@ -121,9 +121,9 @@ def test_tmoney_aliases_and_adults():
 
 
 def test_tmoney_unknown_terminal_has_no_post_form():
-    link = build_tmoney_link("현풍시외버스터미널", "서울남부터미널", k("2026-11-25T07:30"))
-    assert "post_form" not in link and link["opens"] == "HOME"
-    assert link["conditions"].startswith("현풍 → 서울남부")
+    link = build_tmoney_link("없는시외버스터미널", "서울남부터미널", k("2026-11-25T07:30"))
+    assert "post_form" not in link and "go" not in link and link["opens"] == "HOME"
+    assert link["conditions"].startswith("없는 → 서울남부")
 
 
 # ---- 수단별 분기 ----
@@ -160,3 +160,51 @@ def test_intercity_bus_goes_to_tmoney():
 def test_unknown_mode_rejected():
     with pytest.raises(ValueError):
         build_booking_link("AIR", "대구", "김포", k("2026-11-25T07:30"))
+
+
+# ---- 터미널 코드표 확장·서버 중간 페이지 경로 [2026-11-19] ----
+
+def test_kobus_full_table_matches_odsay_names():
+    """서대구(805)처럼 이전 표에 없던 터미널도 조건이 채워진다."""
+    link = build_kobus_link("서대구고속버스터미널", "서울고속버스터미널", k("2026-11-24T07:00"))
+    assert (link["opens"], link["post_form"]["fields"]["deprCd"], link["post_form"]["fields"]["deprNm"]) == ("LIST", "805", "서대구")
+    assert link["go"] == "/go/kobus?dep=805&arr=010&date=20261124"
+    assert link["conditions"] == "서대구 → 서울경부 · 2026-11-24(화) 07:00 이후 · 어른 1명"
+
+
+def test_kobus_go_path_and_url_only_for_known_terminals():
+    link = build_kobus_link("동대구터미널", "서울고속버스터미널", k("2026-11-24T07:00"))
+    assert link["go"] == "/go/kobus?dep=801&arr=010&date=20261124"
+    assert query(link["url"])["deprCd"] == "801"      # 직접 GET 은 캘린더 등 다른 곳용으로 남김
+
+
+def test_tmoney_full_table_and_go_path():
+    link = build_tmoney_link("경주시외버스터미널", "서울남부터미널", k("2026-11-24T07:30"))
+    assert link["post_form"]["fields"]["depr_Trml_Cd"] == "3815701"          # 경주시외 (경주고속 3815702 와 구분)
+    assert link["go"] == "/go/tmoney?dep=3815701&arr=0671801&date=2026-11-24&time=07%3A00&adults=1"
+
+
+def test_tmoney_ambiguous_name_falls_back_to_home():
+    """같은 이름이 서로 다른 코드에 있으면(진주) 틀린 곳으로 보내지 않고 첫 화면으로."""
+    link = build_tmoney_link("진주시외버스터미널", "서울남부터미널", k("2026-11-24T07:30"))
+    assert link["opens"] == "HOME" and "go" not in link and "post_form" not in link
+
+
+def test_form_builders_validate_codes_and_dates():
+    from app.agents.links import kobus_form, tmoney_form
+    assert kobus_form("801", "010", "20261124")["fields"]["deprNm"] == "동대구"
+    assert kobus_form("801", "801", "20261124") is None                      # 같은 터미널
+    assert kobus_form("999", "010", "20261124") is None                      # 모르는 코드
+    assert kobus_form("801", "010", "20261340") is None                      # 없는 날짜
+    assert kobus_form("<x>", "010", "20261124") is None
+    assert tmoney_form("0511601", "2638201", "2026-11-24", "07:00")["fields"]["depr_Time"] == "07:00"
+    assert tmoney_form("0511601", "2638201", "2026-11-24", "25:00") is None
+    assert tmoney_form("0511601", "0511601", "2026-11-24", "07:00") is None
+    assert tmoney_form("0511601", "2638201", "2026-11-24", "07:00", adults=0) is None
+
+
+def test_terminal_tables_are_well_formed():
+    from app.agents.links import KOBUS_TERMINALS, TMONEY_TERMINALS
+    assert all(len(c) == 3 and c.isdigit() for c in KOBUS_TERMINALS) and len(KOBUS_TERMINALS) > 200
+    assert all(len(c) == 7 and c.isdigit() for c in TMONEY_TERMINALS) and len(TMONEY_TERMINALS) > 300
+    assert (KOBUS_TERMINALS["801"], KOBUS_TERMINALS["805"], KOBUS_TERMINALS["010"]) == ("동대구", "서대구", "서울경부")

@@ -64,6 +64,10 @@ def test_s1_plan_response(s1_state):
     assert [lk["leg"] for lk in c["links"]] == ["가는 편", "귀가편"]
     assert [lk["provider"] for lk in c["links"]] == ["KORAIL", "KORAIL"]       # KTX 392·341 → 표시 이름대로 코레일
     assert not any("SRT" in n for n in c["notes"])
+    bus = r["others"][0]                                                        # 저렴한 버스 안: 중간 페이지 링크
+    assert bus["route"].startswith("EXPRESS_BUS") and all("post_form" not in lk and "go" not in lk for lk in bus["links"])
+    assert [lk["url"].split("?")[0] for lk in bus["links"]] == ["/go/kobus", "/go/kobus"]
+    assert all(lk["opens"] == "LIST" and lk["prefilled"] for lk in bus["links"])
     assert r["booking"] == {"due_date": "2026-11-17", "days_left": -2, "text": "예매 권장 기한 11/17(화) (면접 7일 전)"}
     assert {e["source"] for e in r["evidence"]} >= {"카카오 로컬", "ODsay 경로", "ODsay 시간표", "ODsay 시내 경로"}
     assert r["basis"]["arrival_buffer_min"] == 45

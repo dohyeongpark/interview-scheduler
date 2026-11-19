@@ -502,6 +502,7 @@ anomaly_reports  run_id, verdict(OK|WARN|UNDECIDABLE), warnings(json),
 | GET | `/api/auth/google/start` | — | Google 동의 화면으로 리디렉션 |
 | GET | `/api/auth/google/callback` | `code` | 토큰 저장 후 설정 화면으로 이동 |
 | GET | `/api/auth/google/status` | — | `{status, issued_at, expires_soon}` |
+| GET | `/go/kobus?dep&arr&date` · `/go/tmoney?dep&arr&date&time&adults` | 터미널 코드·날짜 | 예약 사이트 POST 폼을 자동 제출하는 HTML (코드·날짜 검증, 틀리면 422 `INVALID_LINK`) |
 | PATCH | `/api/interviews/{id}` | 수정한 필드, `confirm: true` | 확인된 `Interview` + 영향받은 계획 목록 |
 | POST | `/api/plans` | `{interview_id, route_option_id}` | `{plan, overlaps[]}` |
 | GET | `/api/plans` / `/api/plans/{id}` | — | 목록 / 상세 |
@@ -695,8 +696,9 @@ v2 구조와 3일 일정에 맞춰 v1 MVP에서 뺀 것입니다.
   - [x] 코레일 (2026-11-18): `https://www.korail.com/ticket/search/list?txtGoStart=동대구&txtGoEnd=서울&txtGoAbrdDt=YYYYMMDD&txtGoHour=HHmm00&txtPsgFlg_1=1` 로 조건이 채워진 열차 목록이 열림. 역 이름만으로 되고 역 코드 불필요
   - [x] SRT (2026-11-19): `selectScheduleList.do` GET 쿼리로 조회 폼이 채워짐(역 코드·날짜·2시간 단위 시각). 목록은 사용자가 '조회' 클릭
   - [x] 열차 링크는 표시 이름대로 고른다: SRT → SRT, KTX 등 → 코레일. KTX·SRT 통합으로 KTX 도 수서·동탄·평택지제를 다녀 역 이름으로 고르지 않음 **[변경 2026-11-19]**
-  - [x] 고속버스 KOBUS (2026-11-19): `alcnSrch.do` 로 배차 목록이 바로 열림(터미널 코드, 시각 필터 없음). GET 은 한글 표시값이 깨져 화면은 POST 폼, 채팅·캘린더는 한글 뺀 GET 링크
-  - [x] 시외버스 티머니 (2026-11-19): `readAlcnList.do` 는 POST 전용(GET 405). 화면은 POST 폼으로 배차 목록(정시 단위 시각 필터), 채팅·캘린더는 기본 페이지 + 조건 표시
+  - [x] 고속버스 KOBUS (2026-11-19): `alcnSrch.do` 가 그날 전체 배차 목록을 바로 보여 줌(시각 필터 없음 — 시작 시각을 넘기는 값을 시험했으나 없음). GET 은 한글 표시값(출발·도착 이름, 날짜)이 비어 입력된 것처럼 보이지 않고, POST(UTF-8)는 채워짐 → **서버 중간 페이지 `/go/kobus`가 POST 폼을 자동 제출** (카드·답변 속 링크는 이 경로, 직접 GET 은 캘린더 등 다른 곳용) **[변경 2026-11-19]**
+  - [x] 터미널 코드표 확장 (2026-11-19): 각 사이트 '출발지 선택' 공개 화면에서 KOBUS 228개·티머니 410개를 뽑아 `app/agents/terminals.py`에 둠. 표에 없거나 같은 이름이 서로 다른 코드에 있으면(진주) 틀린 곳으로 보내지 않고 예매 첫 화면으로. 사이트가 코드를 바꾸면 표도 고쳐야 함
+  - [x] 시외버스 티머니 (2026-11-19): `readAlcnList.do` 는 POST 전용(GET 405). 서버 중간 페이지 `/go/tmoney`가 POST 폼을 자동 제출 → 조건이 채워진 배차 목록 (정시 단위 시각 필터). 직접 링크는 기본 페이지 + 조건 표시 **[변경 2026-11-19]**
   - [ ] 숙박 앱 — 그때까지 기본 페이지 + 조건 표시
 
 **Tool 설계 확인**
