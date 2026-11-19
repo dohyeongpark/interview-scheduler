@@ -76,7 +76,7 @@ def test_callback_saves_token_and_status(tmp_path, monkeypatch):
         _, q = start(c)
         state = q["state"][0]
         r = c.get("/api/auth/google/callback", params={"code": "CODE", "state": state})
-        assert r.status_code == 303 and r.headers["location"] == "/api/auth/google/status?google=connected"
+        assert r.status_code == 303 and r.headers["location"] == "/#/settings?google=connected"
         assert seen["code"] == "CODE" and seen["verifier"]                      # PKCE verifier 이어 받음
         assert json.loads((tmp_path / "token.json").read_text(encoding="utf-8"))["refresh_token"] == "r"
         row = get_user_settings(agent.settings.db_path)
@@ -100,7 +100,7 @@ def test_callback_failures_do_not_save(tmp_path, monkeypatch, params, exchange, 
     with c:
         _, q = start(c)
         r = c.get("/api/auth/google/callback", params={**params, "state": q["state"][0]})
-    assert r.status_code == 303 and parse_qs(urlparse(r.headers["location"]).query) == {
+    assert r.status_code == 303 and parse_qs(r.headers["location"].split("?", 1)[1]) == {
         "google": ["error"], "reason": [reason]}
     assert "SECRETVALUE" not in r.headers["location"] and not (tmp_path / "token.json").exists()
     assert (get_user_settings(agent.settings.db_path) or {}).get("google_status") in (None, "DISCONNECTED")

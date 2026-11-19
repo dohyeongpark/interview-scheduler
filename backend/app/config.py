@@ -69,7 +69,7 @@ class Settings:
     # Google 웹 OAuth (/api/auth/google/start·callback). 웹 애플리케이션 클라이언트 (최상위 키 'web')
     google_web_client_file: Path = BACKEND_DIR / "secrets/google_web_client.json"
     google_redirect_uri: str = "http://localhost:8000/api/auth/google/callback"
-    google_auth_done_url: str = "/api/auth/google/status"   # 연결 후 이동할 곳 (M5 에서 설정 화면으로)
+    google_auth_done_url: str = "/#/settings"   # 연결 후 이동할 곳 (설정 화면)
 
     @property
     def vision_model_name(self) -> str:
@@ -146,7 +146,7 @@ def load_settings(env_file: Path | None = None) -> Settings:
         vision_model=_str("VISION_MODEL"),
         google_web_client_file=_path("GOOGLE_WEB_CLIENT_FILE", "secrets/google_web_client.json"),
         google_redirect_uri=_str("GOOGLE_REDIRECT_URI", "http://localhost:8000/api/auth/google/callback"),
-        google_auth_done_url=_str("GOOGLE_AUTH_DONE_URL", "/api/auth/google/status"),
+        google_auth_done_url=_str("GOOGLE_AUTH_DONE_URL", "/#/settings"),
     )
 
 

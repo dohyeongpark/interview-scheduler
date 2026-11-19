@@ -5,6 +5,7 @@
 - 시작할 때 LLM 설정을 검사한다 (validate_llm). 빠지면 시작하지 않고 어떤 변수가 없는지 알려 준다
 - DB 스키마를 만들고, 메인 Agent(+ 로깅 Agent 구독)를 하나 만들어 app.state.agent 에 둔다
 - 오류 응답은 코드·안내 문구만 (app/api/errors.py, NFR-02)
+- 화면: ../frontend 를 / 에 정적 파일로 서빙 (Vue 3, 빌드 없음)
 - 지난 면접 정리: 시작할 때 한 번 + PURGE_INTERVAL_SEC 마다, 일정이 모두 끝난 면접과 그 계획을 지운다
   [결정 2026-11-19]. 테스트처럼 agent 를 넣어 만든 앱은 기본으로 하지 않는다 (purge=True 로 켬)
 """
@@ -12,18 +13,21 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import mimetypes
 from contextlib import asynccontextmanager, suppress
 from typing import Any
 
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 
 from app.api import chat, errors, google_oauth, interviews, logs, plans, settings as settings_api
-from app.config import Settings, get_settings
+from app.config import BACKEND_DIR, Settings, get_settings
 from app.db import init_db
 from app.repositories.interviews import purge_past_interviews
 
 log = logging.getLogger(__name__)
 PURGE_INTERVAL_SEC = 600
+FRONTEND_DIR = BACKEND_DIR.parent / "frontend"   # Vue 3 화면 (빌드 없음) — 같은 출처라 CORS 설정 없음
 
 
 def purge_once(db_path: Any) -> list[int]:
@@ -82,6 +86,11 @@ def create_app(settings: Settings | None = None, *, agent: Any = None, validate:
     def health() -> dict[str, str]:
         return {"status": "ok"}
 
+    if FRONTEND_DIR.is_dir():   # /api·/docs 뒤에 둔다 (앞의 경로가 먼저 맞춰짐)
+        # Windows 는 레지스트리 값 때문에 .js 를 text/plain 으로 내보낼 수 있다 → 모듈 스크립트가 막힘
+        mimetypes.add_type("text/javascript", ".js")
+        mimetypes.add_type("text/css", ".css")
+        app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")
     return app
 
 
