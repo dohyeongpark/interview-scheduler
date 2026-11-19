@@ -21,108 +21,84 @@ const show = (v) => {
   return String(v);
 };
 
-/** 동선 안 카드 — 가는 편·귀가편, 비용·예산, 대안, 겹치는 일정, 예약 링크, 타임라인, 저장 */
+/** 동선 안 카드 (SPEC §6.5, 사용 후 수정 2026-11-19) — 판단에 필요한 것만:
+ *  당일 이동·추천·예산·편도·겹침 배지, 집 출발 → 면접장 도착, 귀가 집 도착, 왕복(편도) 비용, 조회 링크, 앞뒤 대안, 저장.
+ *  도착 기준·예산 설명·메모·예매 기한은 답변 문장과 계획 화면에 있다. 이동 동선은 지도(작업 ④)에서 본다. */
 export const OptionCard = {
   components: { BookingLink, Icon },
-  props: { card: Object, rec: Boolean, booking: Object, sessionId: String, interviewId: Number },
+  props: { card: Object, rec: Boolean, sessionId: String, interviewId: Number },
   emits: ["send"],
   setup(p) {
     const saving = ref(false);
     const saved = ref(null);
     const ret = computed(() => p.card.return || {});
     const oneWay = computed(() => ret.value.status === "NOT_NEEDED");
+    const overnight = computed(() => p.card.kind === "OVERNIGHT");
     const budget = computed(() => p.card.budget || {});
-    const budgetBadge = computed(() => ({ WITHIN: ["ok", "예산 안"], OVER: ["bad", "예산 초과"], PENDING: ["warn", "판단 보류"] }[budget.value.status]));
-    const timeline = computed(() => [...(p.card.timeline_outbound || []), ...(p.card.timeline_return || [])]);
-    const due = computed(() => p.booking ? daysUntil(p.booking.due_date) : null);
+    const budgetBadge = computed(() => ({ WITHIN: ["ok", "예산 안"], OVER: ["bad", "예산 초과"], PENDING: ["warn", "예산 판단 보류"] }[budget.value.status]));
+    const overlaps = computed(() => p.card.overlapping_events || []);
     async function save() {
       if (!p.interviewId) return toast("면접 정보가 아직 없어 저장할 수 없습니다.");
       saving.value = true;
       try {
-        const out = await api.post("/api/plans", { session_id: p.sessionId, interview_id: p.interviewId, route_option_id: p.card.option_id });
-        saved.value = out;
+        saved.value = await api.post("/api/plans", { session_id: p.sessionId, interview_id: p.interviewId, route_option_id: p.card.option_id });
         toast("계획에 저장했습니다.");
       } catch (e) { toast(e.message); } finally { saving.value = false; }
     }
-    return { ret, oneWay, budget, budgetBadge, timeline, due, save, saving, saved, KIND_TITLE, routeText, won, hm };
+    return { ret, oneWay, overnight, budget, budgetBadge, overlaps, save, saving, saved, KIND_TITLE, routeText, won };
   },
   template: `
   <article class="card opt" :class="{ rec }">
-    <div class="opt-head">
-      <div>
-        <div class="row">
-          <span class="opt-title">{{ KIND_TITLE[card.kind] || card.kind }}</span>
-          <span v-if="rec" class="badge accent">추천</span>
-          <span v-if="card.variant === 'CHEAPER_CLASS'" class="badge info">저렴한 등급</span>
-          <span v-if="oneWay" class="badge info">편도</span>
-        </div>
-        <div class="muted small">{{ routeText(card.route) }}</div>
+    <div>
+      <div class="row">
+        <span class="opt-title">{{ KIND_TITLE[card.kind] || card.kind }}</span>
+        <span v-if="rec" class="badge accent">추천</span>
+        <span v-if="budgetBadge" class="badge" :class="budgetBadge[0]">{{ budgetBadge[1] }}</span>
+        <span v-if="card.variant === 'CHEAPER_CLASS'" class="badge info">저렴한 등급</span>
+        <span v-if="oneWay" class="badge info">편도</span>
+        <span v-if="overlaps.length" class="badge warn">일정 겹침 {{ overlaps.length }}</span>
       </div>
-      <span v-if="budgetBadge" class="badge" :class="budgetBadge[0]">{{ budgetBadge[1] }}</span>
+      <div class="muted small">{{ routeText(card.route) }}</div>
     </div>
 
     <div class="legs">
       <div class="leg">
-        <div class="k">가는 편 · {{ card.outbound.service }}</div>
-        <div class="v t">집 {{ card.outbound.home_depart }} 출발 → 면접장 {{ card.outbound.venue_arrive }} 도착</div>
-        <div class="small muted" v-if="card.kind !== 'OVERNIGHT'">도착 기준 {{ card.outbound.deadline }} · 여유 {{ card.outbound.slack_min }}분</div>
-        <div class="small muted" v-if="card.lodging_depart_by">면접 당일 숙소에서 늦어도 {{ hm(card.lodging_depart_by) }} 출발</div>
+        <div class="k">{{ overnight ? '전날 가는 편' : '가는 편' }} · {{ card.outbound.service }}</div>
+        <div class="v t">집 {{ card.outbound.home_depart }} 출발 → {{ overnight ? '숙소 근처' : '면접장' }} {{ card.outbound.venue_arrive }} 도착</div>
       </div>
       <div class="leg">
         <template v-if="oneWay">
-          <div class="k">귀가편</div>
-          <div class="v">편도로 계산했습니다</div>
-          <button class="btn sm ghost" style="padding-left:0" @click="$emit('send', '왕복으로 봐줘')">왕복으로 보기</button>
+          <div class="k">귀가편</div><div class="v muted">편도 — 귀가편 없음</div>
+          <button class="btn sm ghost" style="padding-left:0;min-height:30px" @click="$emit('send', '왕복으로 봐줘')">왕복으로 보기</button>
         </template>
         <template v-else-if="ret.service">
-          <div class="k">귀가편 · {{ ret.service }}</div>
-          <div class="v t">집 {{ ret.home_arrive }} 도착</div>
+          <div class="k">귀가편 · {{ ret.service }}</div><div class="v t">집 {{ ret.home_arrive }} 도착</div>
         </template>
         <template v-else-if="ret.status === 'END_UNKNOWN'">
-          <div class="k">귀가편</div><div class="v">종료 시각 미확인</div>
-          <div class="small muted">요금은 대표 요금으로 넣었습니다</div>
+          <div class="k">귀가편</div><div class="v muted">면접 종료 시각 미확인</div>
         </template>
         <template v-else><div class="k">귀가편</div><div class="v" style="color:var(--bad)">당일 귀가편 없음</div></template>
       </div>
     </div>
 
-    <div>
-      <div class="cost"><span class="muted small">{{ oneWay ? '편도' : '왕복' }}</span>
-        <span class="num">{{ won(card.cost && card.cost.round_trip_krw) }}</span></div>
-      <div class="small muted" v-if="budget.status === 'WITHIN' && !(budget.lodging_cap_krw > 0)">예산 {{ won(budget.budget_krw) }} · {{ won(budget.budget_krw - budget.round_trip_krw) }} 남음</div>
-      <div class="small muted" v-else-if="budget.status !== 'NO_BUDGET'">{{ budget.message }}</div>
-      <div class="small" v-if="budget.lodging_cap_krw > 0">숙소는 1박 {{ won(budget.lodging_cap_krw) }} 이하로 찾으세요</div>
-    </div>
-
-    <div v-if="card.overlapping_events && card.overlapping_events.length" class="notice warn">
-      <div><strong>겹치는 일정</strong>
-        <div v-for="(e, i) in card.overlapping_events" :key="i" class="small">{{ e.message || e.title }}</div></div>
-    </div>
-    <div v-if="card.notes && card.notes.length" class="small muted">
-      <div v-for="(n, i) in card.notes" :key="i">· {{ n }}</div>
-    </div>
+    <div class="cost"><span class="muted small">{{ oneWay ? '편도' : '왕복' }}</span>
+      <span class="num">{{ won(card.cost && card.cost.round_trip_krw) }}</span>
+      <span v-if="overnight && budget.lodging_cap_krw > 0" class="small muted">숙소 1박 {{ won(budget.lodging_cap_krw) }} 이하</span></div>
 
     <div class="links" v-if="card.links && card.links.length">
       <BookingLink v-for="(lk, i) in card.links" :key="i" :link="lk" :leg="lk.leg"/>
-    </div>
-    <div v-if="booking && rec" class="notice small" :class="due < 0 ? 'bad' : due <= 3 ? 'warn' : ''">
-      <div>{{ booking.text }} · <strong>{{ due < 0 ? '기한이 지났으니 바로 예매하세요' : due === 0 ? '오늘까지' : due + '일 남음' }}</strong>
-        <div class="muted">잔여석은 예약 화면에서 확인하세요</div></div>
     </div>
 
     <details v-if="card.alternatives && card.alternatives.length">
       <summary class="small muted row">앞뒤 대안 편 {{ card.alternatives.length }}개 <Icon class="chev" name="chev" :size="14"/></summary>
       <div class="small" v-for="(a, i) in card.alternatives" :key="i" style="margin-top:4px">
-        {{ a.service }} · 집 {{ a.home_depart }} → 면접장 {{ a.venue_arrive }}
+        {{ a.service }} · 집 {{ a.home_depart }} → {{ overnight ? '숙소 근처' : '면접장' }} {{ a.venue_arrive }}
         <span class="badge" :class="a.ok ? 'ok' : 'bad'">{{ a.ok ? '기준 충족' : '기준 넘음' }}</span>
       </div>
     </details>
-    <details v-if="timeline.length">
-      <summary class="small muted row">시간표 펼치기 <Icon class="chev" name="chev" :size="14"/></summary>
-      <ul class="timeline">
-        <li v-for="(s, i) in timeline" :key="i" :class="s.kind"><span class="tm">{{ hm(s.start_at) }}</span>
-          <span>{{ s.label }}<span v-if="s.duration_min" class="faint"> · {{ s.duration_min }}분</span></span></li>
-      </ul>
+    <details v-if="overlaps.length">
+      <summary class="small row" style="color:var(--warn)">겹치는 일정 보기 <Icon class="chev" name="chev" :size="14"/></summary>
+      <div v-for="(e, i) in overlaps" :key="i" class="small muted" style="margin-top:4px">{{ e.message || e.title }}</div>
     </details>
 
     <div class="row">
@@ -131,9 +107,10 @@ export const OptionCard = {
       <template v-else>
         <span class="badge ok">저장됨</span>
         <a class="btn sm" :href="'#/plans/' + saved.plan.id">계획 보기</a>
-        <span v-for="(w, i) in saved.warnings" :key="i" class="small muted">{{ w }}</span>
       </template>
     </div>
+    <div v-if="saved && saved.warnings && saved.warnings.length" class="small muted">
+      <div v-for="(w, i) in saved.warnings" :key="i">· {{ w }}</div></div>
   </article>`,
 };
 
@@ -238,7 +215,7 @@ export const AnswerBlock = {
 
     <template v-if="msg.kind === 'plan'">
       <div class="options" :class="{ many: cards.length > 1 }">
-        <OptionCard v-for="(c, i) in cards" :key="c.option_id" :card="c" :rec="i === 0" :booking="r.booking"
+        <OptionCard v-for="(c, i) in cards" :key="c.option_id" :card="c" :rec="i === 0"
           :session-id="sessionId" :interview-id="msg.interview_id" @send="$emit('send', $event)"/>
       </div>
     </template>
