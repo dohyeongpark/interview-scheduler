@@ -48,3 +48,16 @@ def update_user_settings(fields: dict[str, Any], db_path: Path | None = None) ->
         finally:
             conn.close()
     return get_user_settings(db_path) or {}
+
+
+def set_google_connection(status: str, issued_at: str | None, db_path: Path | None = None) -> dict[str, Any]:
+    """웹 콜백만 쓴다 — PUT /api/settings 로는 바꿀 수 없다 (EDITABLE 밖)."""
+    conn = connect(db_path or get_settings().db_path)
+    try:
+        conn.execute("INSERT OR IGNORE INTO user_settings (id) VALUES (1)")
+        conn.execute("UPDATE user_settings SET google_status = ?, google_token_issued_at = ? WHERE id = 1",
+                     (status, issued_at))
+        conn.commit()
+    finally:
+        conn.close()
+    return get_user_settings(db_path) or {}

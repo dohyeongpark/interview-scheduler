@@ -4,8 +4,8 @@
 - 토큰 없음            → MISSING_API_KEY ("Google 연결 필요")
 - scope 부족·갱신 실패 → AUTH_FAILED ("Google 다시 연결")  ← Testing 모드는 refresh token 7일 만료
 
-처음 동의: backend/scripts/google_login.py (Desktop 클라이언트, InstalledAppFlow).
-웹 콜백(/api/auth/google/*)은 M4 에서 붙인다.
+처음 동의: 웹 /api/auth/google/start (app/api/google_oauth.py, 웹 클라이언트)
+          또는 backend/scripts/google_login.py (Desktop 클라이언트, InstalledAppFlow).
 """
 from __future__ import annotations
 

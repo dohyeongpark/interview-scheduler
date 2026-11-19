@@ -66,6 +66,11 @@ class Settings:
     # 스크린샷 글자 옮겨 적기 (선택). 비우면 EXTRACT_MODEL 을 쓴다 — 필수 LLM 변수에 넣지 않음
     vision_model: str = ""
 
+    # Google 웹 OAuth (/api/auth/google/start·callback). 웹 애플리케이션 클라이언트 (최상위 키 'web')
+    google_web_client_file: Path = BACKEND_DIR / "secrets/google_web_client.json"
+    google_redirect_uri: str = "http://localhost:8000/api/auth/google/callback"
+    google_auth_done_url: str = "/api/auth/google/status"   # 연결 후 이동할 곳 (M5 에서 설정 화면으로)
+
     @property
     def vision_model_name(self) -> str:
         return self.vision_model or self.extract_model
@@ -139,6 +144,9 @@ def load_settings(env_file: Path | None = None) -> Settings:
         db_path=_path("DB_PATH", "data/app.db"),
         fixture_dir=_path("FIXTURE_DIR", "tests/fixtures"),
         vision_model=_str("VISION_MODEL"),
+        google_web_client_file=_path("GOOGLE_WEB_CLIENT_FILE", "secrets/google_web_client.json"),
+        google_redirect_uri=_str("GOOGLE_REDIRECT_URI", "http://localhost:8000/api/auth/google/callback"),
+        google_auth_done_url=_str("GOOGLE_AUTH_DONE_URL", "/api/auth/google/status"),
     )
 
 
