@@ -35,8 +35,12 @@ class Fake:
 
     def plan(self, state, runtime):
         self._hit("plan", state)
-        return {"task_list": [{"task_id": f"t{len(self.calls)}", "tool": "geocode_place"}] if self.tasks else [],
-                "plan_reason": "test"}
+        if state.get("replan_requested"):
+            runtime.context.emitter.replan("plan", count=state["replan_count"], trigger=state["replan_trigger"],
+                                           strategy="전날 이동 안 추가")
+        tid = f"t{len(self.calls)}"
+        return {"task_list": [{"task_id": tid, "tool": "geocode_place"}] if self.tasks else [],
+                "new_task_ids": [tid] if self.tasks else [], "plan_reason": "test"}
 
     def execute(self, state, runtime):
         self._hit("execute", state)
@@ -48,7 +52,7 @@ class Fake:
         n = self.calls.count("judge")
         ok = self.satisfied_at is not None and n >= self.satisfied_at
         upd = {"satisfied": ok, "route_options": [{"option_id": "x"}] if ok else []}
-        upd.update(request_replan(state, ok, ["당일 이동 불가"], runtime.context.emitter))
+        upd.update(request_replan(state, ok, ["당일 이동 불가"]))
         return upd
 
     def respond(self, state, runtime):
@@ -101,8 +105,8 @@ def test_replan_once_then_satisfied():
     res, events = run(f)
     assert f.calls == ["analyze", "plan", "execute", "judge", "plan", "execute", "judge", "respond"]
     replans = [e for e in events if e.type is EventType.REPLAN]
-    assert len(replans) == 1 and replans[0].payload == {"count": 1, "trigger": ["당일 이동 불가"],
-                                                        "strategy": "plan 노드에서 재구성"}
+    assert len(replans) == 1 and replans[0].node == "plan"
+    assert replans[0].payload == {"count": 1, "trigger": ["당일 이동 불가"], "strategy": "전날 이동 안 추가"}
     assert res.answer == "PLAN_ROUTE|True|1"
 
 
@@ -133,12 +137,12 @@ def test_route_guard_even_if_judge_misbehaves():
 
 
 def test_request_replan_counts_and_caps():
-    from app.events import RunEmitter
-    em = RunEmitter(None, "s")
-    assert request_replan({"replan_count": 0}, False, ["x"], em)["replan_count"] == 1
-    capped = request_replan({"replan_count": MAX_REPLAN}, False, ["x"], em)
+    assert request_replan({"replan_count": 0}, False, ["x"])["replan_count"] == 1
+    capped = request_replan({"replan_count": MAX_REPLAN}, False, ["x"])
     assert capped == {"replan_requested": False, "replan_count": MAX_REPLAN, "replan_trigger": ["x"]}
-    assert request_replan({"replan_count": 0}, True, [], em)["replan_requested"] is False
+    assert request_replan({"replan_count": 0}, True, [])["replan_requested"] is False
+    assert request_replan({"replan_count": 0, "blocking_error": {"code": "MISSING_API_KEY"}}, False, [])[
+        "replan_requested"] is False
 
 
 @pytest.mark.parametrize("node", ["analyze", "plan", "execute", "judge"])

@@ -3,7 +3,7 @@
 START → analyze ──(SMALL_TALK / 되묻기 / 알림만 / 오류)──────────────────────▶ respond → END
            │
            ▼
-  ┌───▶ plan ──(작업 없음 / 되묻기)──▶ respond
+  ┌───▶ plan ──(새 작업 없음 / 되묻기)──▶ respond
   │        │
   │        ▼
   │     execute ──(오류)──▶ respond
@@ -59,8 +59,10 @@ class AgentState(TypedDict, total=False):
     notice: dict[str, Any] | None        # 이번 턴 안내 원문 분류·추출 결과 {notice_type, category, draft, changed_fields}
 
     # ---- plan ----
-    task_list: list[dict[str, Any]]      # {task_id, tool, args, fixed_args, depends_on}
+    task_list: list[dict[str, Any]]      # 이번 턴 전체 작업 {task_id, tool, role, args, fixed_args, for_each, depends_on}
+    new_task_ids: list[str]              # 이번 plan 라운드에서 새로 만든 작업 (재계획이면 앞 라운드 작업 제외)
     plan_reason: str | None
+    plan_strategy: str | None            # 재계획 때 고른 방법
     rejected_tasks: list[dict[str, Any]]
 
     # ---- execute ----
@@ -93,7 +95,7 @@ def turn_reset(user_input: str, notice_text: str | None = None) -> AgentState:
     return AgentState(
         user_input=user_input, notice_text=notice_text,
         intent=None, intent_reason=None, notice_type=None, missing=[], respond_only=False, notice=None,
-        task_list=[], plan_reason=None, rejected_tasks=[],
+        task_list=[], new_task_ids=[], plan_reason=None, plan_strategy=None, rejected_tasks=[],
         tool_results={}, blocking_error=None,
         route_options=[], excluded=[], satisfied=None, relax=[],
         replan_count=0, replan_requested=False, replan_trigger=[],
@@ -177,7 +179,8 @@ def route_after_analyze(state: AgentState) -> Literal["plan", "respond"]:
 
 
 def route_after_plan(state: AgentState) -> Literal["execute", "respond"]:
-    if state.get("error") or state.get("missing") or not state.get("task_list"):
+    """새 작업이 없으면 멈춘다. 재계획에서 새로 할 방법이 없을 때도 같은 결과를 되풀이하지 않고 respond 로."""
+    if state.get("error") or state.get("missing") or not state.get("new_task_ids"):
         return "respond"
     return "execute"
 
@@ -208,13 +211,14 @@ def build_graph(nodes: Nodes, checkpointer: Any = None):
     return g.compile(checkpointer=checkpointer if checkpointer is not None else InMemorySaver())
 
 
-def request_replan(state: AgentState, satisfied: bool, trigger: list[str], emitter: RunEmitter,
-                   strategy: str = "plan 노드에서 재구성") -> dict[str, Any]:
-    """judge 노드가 쓰는 재계획 판단: 불충족 + 상한 미만 + 막힌 오류 없음 → replan_count+1, replan 이벤트."""
+def request_replan(state: AgentState, satisfied: bool, trigger: list[str]) -> dict[str, Any]:
+    """judge 노드가 쓰는 재계획 판단: 불충족 + 상한 미만 + 막힌 오류 없음 → replan_count+1.
+
+    replan 이벤트는 plan 노드가 방법(strategy)을 정한 뒤 발행한다 (SPEC §6.1 payload: count, trigger, strategy).
+    """
     count = state.get("replan_count", 0)
     if satisfied or state.get("blocking_error") or count >= MAX_REPLAN:
         return {"replan_requested": False, "replan_count": count, "replan_trigger": trigger}
-    emitter.replan("judge", count=count + 1, trigger=trigger, strategy=strategy)
     return {"replan_requested": True, "replan_count": count + 1, "replan_trigger": trigger}
 
 

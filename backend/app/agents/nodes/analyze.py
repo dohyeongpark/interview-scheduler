@@ -16,9 +16,8 @@ from datetime import date, datetime
 from typing import Any
 
 from langgraph.runtime import Runtime
-from pydantic import BaseModel
-
 from app.agents.main_graph import AgentContext, AgentState
+from app.agents.structured import LLMUnparsed, structured_call
 from app.agents.timeutil import at, iso
 from app.config import TZ
 from app.schemas.extract import NOTICE_TYPE, ConstraintUpdate, IntentOutput, InterviewFields, NoticeOutput, Quoted
@@ -28,39 +27,6 @@ WEEKDAYS = "월화수목금토일"
 ROUTE_INTENTS = {"PLAN_ROUTE", "ADJUST"}
 IGNORED_NOTICES = {"RESCHEDULE_REQUEST", "RESULT_OR_OTHER", "AD_NEWSLETTER"}   # 알리기만 하고 Tool 을 부르지 않음
 INTERVIEW_KEYS = ("company", "start_at", "end_at", "location_name", "address")
-
-
-class LLMUnparsed(Exception):
-    """두 번 시도해도 스키마에 맞는 출력을 받지 못함."""
-
-
-# ---- LLM 호출 (구조화 출력 + 1회 재시도) ----
-
-def structured_call(llm: Any, schema: type[BaseModel], messages: list[tuple[str, str]], ctx: AgentContext,
-                    label: str) -> BaseModel:
-    attempts = (("json_schema", {"strict": True}), ("function_calling", {}))
-    last = ""
-    for i, (method, kw) in enumerate(attempts):
-        try:
-            out = llm.with_structured_output(schema, method=method, include_raw=True, **kw).invoke(messages)
-        except Exception as e:  # noqa: BLE001 — 스키마 미지원 등 요청 거부만 재시도 사유로 본다
-            if not _is_schema_rejection(e):
-                raise
-            out, last = None, type(e).__name__
-        if isinstance(out, dict):
-            parsed = out.get("parsed")
-            if isinstance(parsed, schema):
-                return parsed
-            last = type(out.get("parsing_error")).__name__ if out.get("parsing_error") else "파싱 결과 없음"
-        if i == 0:
-            ctx.emitter.llm_decision(NODE, "재시도", f"{label} 출력이 스키마와 맞지 않음 ({last})", method="function_calling")
-    ctx.emitter.llm_decision(NODE, "사용자 확인", f"{label} 출력을 두 번 받지 못함 ({last})")
-    raise LLMUnparsed(label)
-
-
-def _is_schema_rejection(e: Exception) -> bool:
-    return type(e).__name__ in {"BadRequestError", "UnprocessableEntityError", "ValidationError",
-                                "OutputParserException"}
 
 
 # ---- 프롬프트 ----
@@ -246,7 +212,7 @@ def analyze(state: AgentState, runtime: Runtime[AgentContext]) -> dict[str, Any]
         out: IntentOutput = structured_call(  # type: ignore[assignment]
             llm_for("chat"), IntentOutput,
             [("system", INTENT_SYSTEM.format(today=_today_line(today), context=_context_lines(state))),
-             ("human", text)], ctx, "의도 분류")
+             ("human", text)], ctx.emitter, NODE, "의도 분류")
     except LLMUnparsed:
         return {"intent": None, "intent_reason": "의도를 판단하지 못함", "missing": ["llm_unparsed"],
                 "respond_only": True}
@@ -280,7 +246,7 @@ def analyze(state: AgentState, runtime: Runtime[AgentContext]) -> dict[str, Any]
         try:
             n: NoticeOutput = structured_call(  # type: ignore[assignment]
                 llm_for("extract"), NoticeOutput,
-                [("system", NOTICE_SYSTEM.format(today=_today_line(today))), ("human", notice_text)], ctx, "안내 분석")
+                [("system", NOTICE_SYSTEM.format(today=_today_line(today))), ("human", notice_text)], ctx.emitter, NODE, "안내 분석")
         except LLMUnparsed:
             upd.update(interview=iv, missing=["llm_unparsed"], respond_only=True)
             return upd
