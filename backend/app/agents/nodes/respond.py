@@ -31,6 +31,7 @@ QUESTIONS = {
     "interview_date": "면접 날짜를 알려 주세요. (예: 11월 24일)",
     "interview_location": "면접 장소의 주소나 건물 이름을 알려 주세요.",
     "origin": "출발지(집 주소나 가까운 역)를 알려 주세요. 설정에 집 주소를 저장해 두면 다음부터 묻지 않습니다.",
+    "interview_past": "면접 일시가 이미 지났습니다. 날짜를 다시 확인해 주세요. (예: 11월 24일 오후 2시)",
     "notice_uncertain": "이 내용이 면접 안내인가요? 맞다면 면접 일시와 장소를 알려 주세요.",
     "llm_unparsed": "요청을 이해하지 못했습니다. 면접 일시·장소·출발지를 한 문장으로 다시 알려 주세요.",
     "change_target_unknown": "변경 안내에 맞는 기존 면접을 찾지 못했습니다. 새 면접으로 등록할까요?",
@@ -134,13 +135,21 @@ def evidence(state: AgentState) -> list[dict[str, Any]]:
     return list(out.values())
 
 
+def _question(m: str, state: AgentState) -> str:
+    start = _dt((state.get("interview") or {}).get("start_at"))
+    if m == "interview_past" and start:
+        return (f"면접 일시 {start.year}년 {_day(start.date())} {start:%H:%M}은 이미 지났습니다. "
+                "날짜를 다시 확인해 주세요. (예: 11월 24일 오후 2시)")
+    return QUESTIONS.get(m, m)
+
+
 def build_response(state: AgentState, today: date) -> dict[str, Any]:
     """상황별 화면 구조. kind: error | ask | blocked | small_talk | notice | mails | plan | unsatisfied | fact."""
     err, blocking = state.get("error"), state.get("blocking_error")
     if err:
         return {"kind": "error", "node": err.get("node"), "code": err.get("code")}
     if state.get("missing"):
-        return {"kind": "ask", "missing": state["missing"], "questions": [QUESTIONS.get(m, m) for m in state["missing"]],
+        return {"kind": "ask", "missing": state["missing"], "questions": [_question(m, state) for m in state["missing"]],
                 "interviews": state.get("change_candidates") or []}
     if state.get("change_proposal"):
         return {"kind": "change", **state["change_proposal"]}

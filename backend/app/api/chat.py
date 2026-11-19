@@ -108,6 +108,8 @@ def sync_interview(agent: Any, session_id: str, state: dict[str, Any]) -> int | 
     iv = state.get("interview")
     if not iv or not (iv.get("start_at") or iv.get("company") or iv.get("address")):
         return iv.get("id") if iv else None
+    if "interview_past" in (state.get("missing") or []):
+        return None   # 지난 일정은 저장하지 않는다 (되물은 뒤 고친 날짜로 저장) [결정 2026-11-19]
     meta = state.get("notice_meta") or {}
     iid = iv_repo.upsert_draft(session_id, iv, iv.get("id"), source="MAIL" if meta.get("message_id") else "PASTE",
                                db_path=agent.settings.db_path)

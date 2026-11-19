@@ -12,7 +12,7 @@
 from __future__ import annotations
 
 import re
-from datetime import date, datetime
+from datetime import date, datetime, time
 from typing import Any
 
 from langgraph.runtime import Runtime
@@ -182,8 +182,15 @@ def merge_constraints(current: dict[str, Any] | None, upd: ConstraintUpdate) -> 
 
 # ---- 되묻기 판정 (SPEC §2.3) ----
 
+def is_past(iv: dict[str, Any] | None, now: datetime) -> bool:
+    """면접 시작 시각이 이미 지났는가 (지난 날짜 안내를 붙여 넣었거나 연도를 잘못 읽은 경우) [결정 2026-11-19]."""
+    start = (iv or {}).get("start_at")
+    return bool(start) and datetime.fromisoformat(start).astimezone(TZ) <= now
+
+
 def missing_for(intent: str, notice_type: str | None, iv: dict[str, Any] | None, origin: dict[str, Any] | None,
-                invalid: list[str]) -> list[str]:
+                invalid: list[str], now: datetime | None = None) -> list[str]:
+    """되물을 항목. 면접 시각이 지났으면 동선을 찾지 않고 날짜부터 확인한다 (interview_past 만 돌려줌)."""
     miss: list[str] = []
     iv = iv or {}
     if intent == "PARSE_NOTICE":
@@ -193,6 +200,8 @@ def missing_for(intent: str, notice_type: str | None, iv: dict[str, Any] | None,
             return []   # 변경 안내는 analyze_post 가 기존 면접을 찾는다. 그 밖은 알리기만
     elif intent not in ROUTE_INTENTS:
         return []
+    if now is not None and is_past(iv, now):
+        return ["interview_past"]
     if not iv.get("start_at"):
         miss.append("interview_date" if "date" in invalid else "interview_time")
     if not (iv.get("address") or iv.get("location_name")):
@@ -211,6 +220,9 @@ def analyze(state: AgentState, runtime: Runtime[AgentContext]) -> dict[str, Any]
     if llm_for is None:
         from app.agents.llm import get_llm as llm_for
     today: date = extra.get("today") or datetime.now(TZ).date()
+    # 지난 일정 판단 기준. extra 에 today 만 주면 그날 0시 (테스트가 실제 날짜에 흔들리지 않게)
+    now: datetime = extra.get("now") or (datetime.combine(extra["today"], time.min, tzinfo=TZ) if extra.get("today")
+                                         else datetime.now(TZ))
     text = state.get("user_input") or ""
 
     # ① 의도·제약 (CHAT_MODEL)
@@ -270,7 +282,7 @@ def analyze(state: AgentState, runtime: Runtime[AgentContext]) -> dict[str, Any]
 
     upd["notice_type"] = notice_type
     upd["interview"] = iv
-    upd["missing"] = missing_for(upd["intent"], notice_type, iv, origin, invalid)
+    upd["missing"] = missing_for(upd["intent"], notice_type, iv, origin, invalid, now)
     return upd
 
 

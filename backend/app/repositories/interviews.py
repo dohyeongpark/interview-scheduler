@@ -236,3 +236,45 @@ def delete_interview(interview_id: int, db_path: Path | None = None) -> bool:
     finally:
         conn.close()
     return n > 0
+
+
+# ---- 지난 면접 정리 [결정 2026-11-19] ----
+
+def _ts(v: str | None) -> datetime | None:
+    return datetime.fromisoformat(v).astimezone(TZ) if v else None
+
+
+def finished_at(interview: dict[str, Any], plans: list[dict[str, Any]]) -> datetime | None:
+    """면접 관련 일정이 모두 끝나는 시각 = max(면접 종료(없으면 시작), 연결 계획의 귀가 도착·가는 편 도착).
+    시작 시각이 없는 면접은 None (언제 끝나는지 몰라 지우지 않는다)."""
+    start = _ts(interview.get("start_at"))
+    if start is None:
+        return None
+    times = [_ts(interview.get("end_at")) or start]
+    for p in plans:
+        times += [t for t in (_ts(p.get("return_arrive_at")), _ts(p.get("outbound_arrive_at"))) if t]
+    return max(times)
+
+
+def purge_past_interviews(now: datetime | None = None, db_path: Path | None = None) -> list[int]:
+    """일정이 모두 지난 면접과 그 이동 계획을 지운다 → 지운 면접 id.
+
+    남기는 것: 실행 로그(세션 단위로 사용자가 지움), 캘린더 일정(사용자 캘린더 기록),
+    메일 처리 기록(mail_records — 지우면 같은 메일을 다시 면접으로 만든다).
+    """
+    now = (now or datetime.now(TZ)).astimezone(TZ)
+    conn = connect(_path(db_path))
+    try:
+        ivs = conn.execute("SELECT id, start_at, end_at FROM interviews WHERE start_at IS NOT NULL").fetchall()
+        plans: dict[int, list[dict[str, Any]]] = {}
+        for p in conn.execute("SELECT interview_id, outbound_arrive_at, return_arrive_at FROM travel_plans"):
+            plans.setdefault(p["interview_id"], []).append(dict(p))
+        gone = [r["id"] for r in ivs if (f := finished_at(dict(r), plans.get(r["id"], []))) is not None and f <= now]
+        if gone:
+            marks = ",".join("?" * len(gone))
+            conn.execute(f"DELETE FROM travel_plans WHERE interview_id IN ({marks})", gone)
+            conn.execute(f"DELETE FROM interviews WHERE id IN ({marks})", gone)
+            conn.commit()
+    finally:
+        conn.close()
+    return gone

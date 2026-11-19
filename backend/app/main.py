@@ -5,10 +5,14 @@
 - 시작할 때 LLM 설정을 검사한다 (validate_llm). 빠지면 시작하지 않고 어떤 변수가 없는지 알려 준다
 - DB 스키마를 만들고, 메인 Agent(+ 로깅 Agent 구독)를 하나 만들어 app.state.agent 에 둔다
 - 오류 응답은 코드·안내 문구만 (app/api/errors.py, NFR-02)
+- 지난 면접 정리: 시작할 때 한 번 + PURGE_INTERVAL_SEC 마다, 일정이 모두 끝난 면접과 그 계획을 지운다
+  [결정 2026-11-19]. 테스트처럼 agent 를 넣어 만든 앱은 기본으로 하지 않는다 (purge=True 로 켬)
 """
 from __future__ import annotations
 
-from contextlib import asynccontextmanager
+import asyncio
+import logging
+from contextlib import asynccontextmanager, suppress
 from typing import Any
 
 from fastapi import FastAPI
@@ -16,9 +20,33 @@ from fastapi import FastAPI
 from app.api import chat, errors, google_oauth, interviews, logs, plans, settings as settings_api
 from app.config import Settings, get_settings
 from app.db import init_db
+from app.repositories.interviews import purge_past_interviews
+
+log = logging.getLogger(__name__)
+PURGE_INTERVAL_SEC = 600
 
 
-def create_app(settings: Settings | None = None, *, agent: Any = None, validate: bool = True) -> FastAPI:
+def purge_once(db_path: Any) -> list[int]:
+    try:
+        gone = purge_past_interviews(db_path=db_path)
+    except Exception:  # noqa: BLE001 — 정리 실패로 서버가 멈추지 않게
+        log.exception("지난 면접 정리 실패")
+        return []
+    if gone:
+        log.info("지난 면접 %d건과 그 계획을 지움", len(gone))
+    return gone
+
+
+async def _purge_loop(db_path: Any, interval: float) -> None:
+    while True:
+        await asyncio.sleep(interval)
+        await asyncio.to_thread(purge_once, db_path)
+
+
+def create_app(settings: Settings | None = None, *, agent: Any = None, validate: bool = True,
+               purge: bool | None = None, purge_interval: float = PURGE_INTERVAL_SEC) -> FastAPI:
+    do_purge = agent is None if purge is None else purge
+
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         s = settings or get_settings()
@@ -31,7 +59,15 @@ def create_app(settings: Settings | None = None, *, agent: Any = None, validate:
         else:
             app.state.agent = agent
         app.state.settings = s
+        task = None
+        if do_purge:
+            purge_once(s.db_path)
+            task = asyncio.create_task(_purge_loop(s.db_path, purge_interval))
         yield
+        if task:
+            task.cancel()
+            with suppress(asyncio.CancelledError):
+                await task
 
     app = FastAPI(title="면접 이동 플래너 API", version="0.1.0", lifespan=lifespan)
     errors.install(app)
