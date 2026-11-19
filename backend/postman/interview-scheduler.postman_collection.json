@@ -1,0 +1,991 @@
+{
+  "info": {
+    "name": "면접 이동 플래너 API",
+    "description": "Postman 컬렉션·환경 파일을 만든다 (PLAN M4 완료 기준). 요청을 고칠 때는 이 파일을 고치고 다시 실행한다.\n\n    cd backend\n    .venv\\Scripts\\python postman\\build_collection.py\n    postman collection run postman\\interview-scheduler.postman_collection.json ^\n        -e postman\\local.postman_environment.json --timeout-request 180000\n\n흐름: S1 동선 → 편도 전환 → 왕복 복귀 → 면접 확인 → 계획 저장·예매 완료 → 로그 조회 → 오류 경우 → 정리(계획·로그 삭제).\n서버(uvicorn app.main:app)가 켜져 있어야 한다. live 모드면 LLM·ODsay·카카오를 실제로 부른다.\n설정(PUT)은 검증 오류 요청만 보낸다 — 실제 집 주소·예산을 바꾸지 않는다. 키·토큰 값은 어디에도 넣지 않는다.\n",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "0 상태",
+      "description": "",
+      "item": [
+        {
+          "name": "서버 상태",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"status ok\", () => pm.expect(pm.response.json().status).to.eql(\"ok\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "description": "",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/health",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "health"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "1 대화",
+      "description": "",
+      "item": [
+        {
+          "name": "S1 동선 찾기",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test(\"동선 안 답변\", () => {",
+                  "  pm.expect(b.kind).to.eql(\"plan\");",
+                  "  pm.expect(b.route_options).to.be.an(\"array\").that.is.not.empty;",
+                  "  pm.expect(b.answer).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "pm.test(\"6개 노드를 거침\", () => pm.expect(b.steps.map(s => s.node)).to.include.members(",
+                  "  [\"analyze\", \"analyze_post\", \"plan\", \"execute\", \"judge\", \"respond\"]));",
+                  "pm.test(\"왕복 기본: 귀가편 있음\", () => pm.expect(b.route_options[0].return.status).to.not.eql(\"NOT_NEEDED\"));",
+                  "pm.environment.set(\"session_id\", b.session_id);",
+                  "pm.environment.set(\"interview_id\", b.interview_id);",
+                  "pm.environment.set(\"option_id\", b.route_options[0].option_id);",
+                  "",
+                  "pm.test(\"키·토큰 문자열 없음\", () => {",
+                  "  const t = pm.response.text();",
+                  "  [\"client_secret\", \"refresh_token\", \"Bearer \", \"LLM_API_KEY\"].forEach(s => pm.expect(t).to.not.include(s));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "SPEC §10.1 S1. session_id·interview_id·option_id 를 환경 변수에 저장",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/chat",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "chat"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"11월 24일 오후 2시 서울 강남구 테헤란로 212 면접(15시 종료), 반월당역 출발, 왕복 예산 12만 원\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "편도로 바꾸기",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json().route_options[0];",
+                  "pm.test(\"귀가편 계산 안 함\", () => pm.expect(r.return.status).to.eql(\"NOT_NEEDED\"));",
+                  "pm.test(\"비용은 가는 편만\", () => pm.expect(r.cost.round_trip_krw).to.eql(r.cost.outbound_krw));",
+                  "pm.test(\"예산 문구 편도\", () => pm.expect(r.budget.message).to.include(\"편도\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "SPEC §10.1 S8. 같은 세션에서 편도로 전환 (LLM 이 편도 의사를 알아들어야 통과)",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/chat",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "chat"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"session_id\": \"{{session_id}}\",\n  \"message\": \"끝나고 서울에서 약속 있어서 가는 것만 알려줘\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "왕복으로 되돌리기",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json().route_options[0];",
+                  "pm.test(\"귀가편 다시 있음\", () => pm.expect(r.return.status).to.not.eql(\"NOT_NEEDED\"));",
+                  "pm.test(\"왕복 비용 > 가는 편\", () => pm.expect(r.cost.round_trip_krw).to.be.above(r.cost.outbound_krw));",
+                  "pm.environment.set(\"option_id\", r.option_id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "계획 저장에 쓸 option_id 를 다시 저장",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/chat",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "chat"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"session_id\": \"{{session_id}}\",\n  \"message\": \"역시 왕복으로 봐줘\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2 면접",
+      "description": "",
+      "item": [
+        {
+          "name": "면접 상세",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"S1 면접 시각\", () => pm.expect(pm.response.json().start_at).to.eql(\"2026-11-24T14:00:00+09:00\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "description": "",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/interviews/{{interview_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "interviews",
+                "{{interview_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "면접 확인",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"CONFIRMED\", () => pm.expect(pm.response.json().interview.status).to.eql(\"CONFIRMED\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/interviews/{{interview_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "interviews",
+                "{{interview_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"confirm\": true,\n  \"session_id\": \"{{session_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3 계획",
+      "description": "",
+      "item": [
+        {
+          "name": "계획 저장",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const p = pm.response.json().plan;",
+                  "pm.test(\"왕복 계획\", () => {",
+                  "  pm.expect(p.return_legs).to.be.an(\"array\").that.is.not.empty;",
+                  "  pm.expect(p.outbound_status).to.eql(\"NOT_BOOKED\");",
+                  "});",
+                  "pm.environment.set(\"plan_id\", p.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/plans",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "plans"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"session_id\": \"{{session_id}}\",\n  \"interview_id\": \"{{interview_id}}\",\n  \"route_option_id\": \"{{option_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "계획 목록",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"저장한 계획이 목록에 있음\", () => pm.expect(pm.response.json().map(x => x.plan.id))",
+                  "  .to.include(Number(pm.environment.get(\"plan_id\"))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "description": "",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/plans",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "plans"
+              ]
+            }
+          }
+        },
+        {
+          "name": "가는 편 예매 완료",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"BOOKED\", () => pm.expect(pm.response.json().plan.outbound_status).to.eql(\"BOOKED\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/plans/{{plan_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "plans",
+                "{{plan_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"outbound_status\": \"BOOKED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "계획 상세",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"예매 상태 저장됨\", () => pm.expect(pm.response.json().plan.outbound_status).to.eql(\"BOOKED\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "description": "",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/plans/{{plan_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "plans",
+                "{{plan_id}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4 로그",
+      "description": "",
+      "item": [
+        {
+          "name": "세션 목록",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"이번 세션이 있음\", () => pm.expect(pm.response.json().map(s => s.session_id))",
+                  "  .to.include(pm.environment.get(\"session_id\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "description": "",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/logs",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "logs"
+              ]
+            }
+          }
+        },
+        {
+          "name": "세션 이벤트",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test(\"대화 3턴 = run 3개\", () => pm.expect(b.runs).to.have.lengthOf(3));",
+                  "pm.test(\"run 마다 발생 순서대로 (seq 는 run 안에서 1부터)\", () => {",
+                  "  b.runs.forEach(run => {",
+                  "    const seq = b.events.filter(e => e.run_id === run).map(e => e.seq);",
+                  "    pm.expect(seq).to.eql([...seq].sort((x, y) => x - y));",
+                  "  });",
+                  "  pm.expect([...new Set(b.events.map(e => e.run_id))]).to.eql(b.runs);   // run 도 발생 순서대로",
+                  "});",
+                  "pm.test(\"노드·도구 이벤트\", () => pm.expect(b.events.map(e => e.type)).to.include.members(",
+                  "  [\"node_start\", \"node_end\", \"tool_call\", \"tool_result\"]));",
+                  "",
+                  "pm.test(\"키·토큰 문자열 없음\", () => {",
+                  "  const t = pm.response.text();",
+                  "  [\"client_secret\", \"refresh_token\", \"Bearer \", \"LLM_API_KEY\"].forEach(s => pm.expect(t).to.not.include(s));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "description": "",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/logs/{{session_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "logs",
+                "{{session_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "로그는 수정할 수 없음",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 405\", () => pm.response.to.have.status(405));",
+                  "",
+                  "pm.test(\"오류 형식 {error:{code,message}}\", () => {",
+                  "  const e = pm.response.json().error;",
+                  "  pm.expect(e).to.be.an(\"object\");",
+                  "  pm.expect(e.code).to.be.a(\"string\");",
+                  "  pm.expect(e.message).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "description": "FR-14: 실행 로그 수정 API 없음",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/logs/{{session_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "logs",
+                "{{session_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5 설정·인증",
+      "description": "",
+      "item": [
+        {
+          "name": "설정 조회",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"settings 객체\", () => pm.expect(pm.response.json().settings).to.have.property(\"arrival_buffer_min\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "description": "",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/settings",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "settings"
+              ]
+            }
+          }
+        },
+        {
+          "name": "설정 검증 오류 (저장 안 됨)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"INVALID_INPUT\", () => pm.expect(pm.response.json().error.code).to.eql(\"INVALID_INPUT\"));",
+                  "",
+                  "pm.test(\"오류 형식 {error:{code,message}}\", () => {",
+                  "  const e = pm.response.json().error;",
+                  "  pm.expect(e).to.be.an(\"object\");",
+                  "  pm.expect(e.code).to.be.a(\"string\");",
+                  "  pm.expect(e.message).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "description": "도착 여유는 30~60분. 실제 설정을 바꾸지 않는 요청만 보낸다",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/settings",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "settings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"arrival_buffer_min\": 90\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Google 연결 상태",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"상태 값\", () => pm.expect(pm.response.json().status).to.be.oneOf([\"CONNECTED\", \"DISCONNECTED\"]));",
+                  "",
+                  "pm.test(\"키·토큰 문자열 없음\", () => {",
+                  "  const t = pm.response.text();",
+                  "  [\"client_secret\", \"refresh_token\", \"Bearer \", \"LLM_API_KEY\"].forEach(s => pm.expect(t).to.not.include(s));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "description": "",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/auth/google/status",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "google",
+                "status"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6 오류 경우",
+      "description": "",
+      "item": [
+        {
+          "name": "없는 동선 안 저장",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"OPTION_NOT_FOUND\", () => pm.expect(pm.response.json().error.code).to.eql(\"OPTION_NOT_FOUND\"));",
+                  "",
+                  "pm.test(\"오류 형식 {error:{code,message}}\", () => {",
+                  "  const e = pm.response.json().error;",
+                  "  pm.expect(e).to.be.an(\"object\");",
+                  "  pm.expect(e.code).to.be.a(\"string\");",
+                  "  pm.expect(e.message).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/plans",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "plans"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"session_id\": \"{{session_id}}\",\n  \"interview_id\": \"{{interview_id}}\",\n  \"route_option_id\": \"NOPE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "없는 면접",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "",
+                  "pm.test(\"오류 형식 {error:{code,message}}\", () => {",
+                  "  const e = pm.response.json().error;",
+                  "  pm.expect(e).to.be.an(\"object\");",
+                  "  pm.expect(e.code).to.be.a(\"string\");",
+                  "  pm.expect(e.message).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "description": "",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/interviews/999999",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "interviews",
+                "999999"
+              ]
+            }
+          }
+        },
+        {
+          "name": "형식이 틀린 대화 요청",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 422\", () => pm.response.to.have.status(422));",
+                  "",
+                  "pm.test(\"오류 형식 {error:{code,message}}\", () => {",
+                  "  const e = pm.response.json().error;",
+                  "  pm.expect(e).to.be.an(\"object\");",
+                  "  pm.expect(e.code).to.be.a(\"string\");",
+                  "  pm.expect(e.message).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/chat",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "chat"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"unknown\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "7 정리",
+      "description": "면접 기록은 삭제 API 가 없어 남는다",
+      "item": [
+        {
+          "name": "계획 삭제",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "description": "",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/plans/{{plan_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "plans",
+                "{{plan_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "삭제한 계획은 없음",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "",
+                  "pm.test(\"오류 형식 {error:{code,message}}\", () => {",
+                  "  const e = pm.response.json().error;",
+                  "  pm.expect(e).to.be.an(\"object\");",
+                  "  pm.expect(e.code).to.be.a(\"string\");",
+                  "  pm.expect(e.message).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "description": "",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/plans/{{plan_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "plans",
+                "{{plan_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "세션 로그 삭제",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "description": "",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/logs/{{session_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "logs",
+                "{{session_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "삭제한 로그는 없음",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "",
+                  "pm.test(\"오류 형식 {error:{code,message}}\", () => {",
+                  "  const e = pm.response.json().error;",
+                  "  pm.expect(e).to.be.an(\"object\");",
+                  "  pm.expect(e.code).to.be.a(\"string\");",
+                  "  pm.expect(e.message).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "description": "",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/logs/{{session_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "logs",
+                "{{session_id}}"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
