@@ -30,6 +30,16 @@ PURGE_INTERVAL_SEC = 600
 FRONTEND_DIR = BACKEND_DIR.parent / "frontend"   # Vue 3 화면 (빌드 없음) — 같은 출처라 CORS 설정 없음
 
 
+class FrontendFiles(StaticFiles):
+    """화면 파일은 늘 서버에 확인하게 한다 (Cache-Control: no-cache → 바뀐 게 없으면 304).
+    지시가 없으면 브라우저가 수정 시각만 보고 일부 파일을 재확인 없이 오래 쓴다 → 파일마다 새·옛 버전이 섞여 화면이 깨진다."""
+
+    async def get_response(self, path, scope):
+        response = await super().get_response(path, scope)
+        response.headers["Cache-Control"] = "no-cache"
+        return response
+
+
 def purge_once(db_path: Any) -> list[int]:
     try:
         gone = purge_past_interviews(db_path=db_path)
@@ -92,7 +102,7 @@ def create_app(settings: Settings | None = None, *, agent: Any = None, validate:
         # Windows 는 레지스트리 값 때문에 .js 를 text/plain 으로 내보낼 수 있다 → 모듈 스크립트가 막힘
         mimetypes.add_type("text/javascript", ".js")
         mimetypes.add_type("text/css", ".css")
-        app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")
+        app.mount("/", FrontendFiles(directory=FRONTEND_DIR, html=True), name="frontend")
     return app
 
 

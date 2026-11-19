@@ -4,18 +4,22 @@
 
 const SDK_TIMEOUT_MS = 10000;
 let loading = null;
+let reason = "unknown";   // nokey(키 없음) | sdk(SDK 를 못 불러옴) | ok
+
+/** loadKakao() 가 null 일 때 이유 — 화면이 안내 문구를 고른다 */
+export const kakaoReason = () => reason;
 
 async function load() {
   let cfg;
-  try { cfg = await (await fetch("/api/config")).json(); } catch { return null; }
-  if (!cfg || !cfg.kakao_js_key) return null;
-  if (window.kakao && window.kakao.maps && window.kakao.maps.LatLng) return window.kakao;
+  try { cfg = await (await fetch("/api/config")).json(); } catch { reason = "sdk"; return null; }
+  if (!cfg || !cfg.kakao_js_key) { reason = "nokey"; return null; }
+  if (window.kakao && window.kakao.maps && window.kakao.maps.LatLng) { reason = "ok"; return window.kakao; }
   return new Promise((resolve) => {
     const s = document.createElement("script");
     s.async = true;
     s.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${encodeURIComponent(cfg.kakao_js_key)}&autoload=false`;
-    const timer = setTimeout(() => resolve(null), SDK_TIMEOUT_MS);
-    const done = (v) => { clearTimeout(timer); resolve(v); };
+    const timer = setTimeout(() => { reason = "sdk"; resolve(null); }, SDK_TIMEOUT_MS);
+    const done = (v) => { clearTimeout(timer); reason = v ? "ok" : "sdk"; resolve(v); };
     s.onerror = () => done(null);
     s.onload = () => {
       try { window.kakao.maps.load(() => done(window.kakao)); } catch { done(null); }

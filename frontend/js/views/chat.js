@@ -1,8 +1,8 @@
 // 대화 화면 (SPEC §6.5). 첨부가 없으면 SSE 로 진행 단계를 보여 주고, 있으면 multipart POST.
 import { sendChat } from "../api.js";
-import { AnswerBlock } from "../components/cards.js";
+import { AnswerBlock, panelItems } from "../components/cards.js";
 import { Icon, StepList, summarizeProgress } from "../components/common.js";
-import { currentSession, loadGoogle, store, toast, touch, upsertSession } from "../store.js";
+import { currentSession, loadGoogle, openPanel, store, toast, touch, upsertSession } from "../store.js";
 
 const { ref, computed, nextTick, onMounted, watch } = Vue;
 const MAX_FILES = 4;
@@ -26,8 +26,6 @@ export const ChatView = {
     const picker = ref(null);
     const session = computed(() => currentSession());
     const messages = computed(() => (session.value ? session.value.messages : []));
-    // 지도가 있는 답변이 있으면 PC 에서 대화 열을 넓혀 카드 옆에 지도를 둔다
-    const hasMap = computed(() => messages.value.some((m) => m.response && m.response.recommended && m.response.recommended.map));
     const googleOn = computed(() => store.google && store.google.status === "CONNECTED");
     const canSend = computed(() => !busy.value && (text.value.trim() || files.value.length));
 
@@ -79,6 +77,10 @@ export const ChatView = {
           progress: summarizeProgress(ai.live, out.steps, out.replan_points),
         });
         ai.live = [];   // 실시간 이벤트는 요약만 남기고 비운다 (브라우저 저장 용량)
+        if (store.wide && out.response && out.response.kind === "plan") {   // 새 동선이 나오면 오른쪽에 지도를 연다
+          const items = panelItems(out.response);
+          if (items.length) openPanel(`${sid}:${out.run_id}`, items, 0, { auto: true });
+        }
       } catch (e) {
         ai.error = e.message;
       } finally {
@@ -94,7 +96,7 @@ export const ChatView = {
       else { toast("메일 검색은 Google 연결 후 쓸 수 있습니다."); location.hash = "#/settings"; }
     }
 
-    return { hasMap, legacy, mailSearch, text, files, busy, drag, box, picker, messages, googleOn, canSend, EXAMPLES, ACCEPT,
+    return { legacy, mailSearch, text, files, busy, drag, box, picker, messages, googleOn, canSend, EXAMPLES, ACCEPT,
       grow, onPick, onDrop, onPaste, onKey, removeFile, send, store };
   },
   template: `
@@ -107,7 +109,7 @@ export const ChatView = {
       </div>
     </div>
 
-    <div v-else class="thread" :class="{ wide: hasMap }">
+    <div v-else class="thread">
       <template v-for="(m, i) in messages" :key="i">
         <div v-if="m.role === 'user'" class="msg-user">
           <div v-if="m.files && m.files.length" class="files">

@@ -1,12 +1,14 @@
 // 진입점: 틀(왼쪽 메뉴 | 위쪽 탭 | 아래쪽 탭)과 해시 라우팅 (#/chat[/session], #/plans[/id], #/logs[/session], #/settings)
+import { panelItems } from "./components/cards.js";
 import { Icon } from "./components/common.js";
-import { store } from "./store.js";
+import { MapPanel } from "./components/panel.js";
+import { currentSession, openPanel, resetPanel, store, toggleSide } from "./store.js";
 import { ChatView } from "./views/chat.js";
 import { LogsView } from "./views/logs.js";
 import { PlansView } from "./views/plans.js";
 import { SettingsView } from "./views/settings.js";
 
-const { createApp, ref, computed, onMounted, onBeforeUnmount } = Vue;
+const { createApp, ref, computed, watch, onMounted, onBeforeUnmount } = Vue;
 
 const NAV = [
   { key: "chat", label: "대화", icon: "chat" },
@@ -24,7 +26,7 @@ function parseHash() {
 }
 
 const App = {
-  components: { Icon, ChatView, PlansView, LogsView, SettingsView },
+  components: { Icon, MapPanel, ChatView, PlansView, LogsView, SettingsView },
   setup() {
     const route = ref(parseHash());
     const syncChat = () => {   // #/chat/<세션> 이면 그 대화를 연다 (새로고침해도 유지)
@@ -41,28 +43,54 @@ const App = {
     const logSession = computed(() => (route.value.page === "logs" ? route.value.arg : null));
     const title = computed(() => (NAV.find((n) => n.key === route.value.page) || NAV[0]).label);
 
+    // 이 대화에서 가장 최근 동선 답변의 지도 항목 (새로고침·지난 대화를 열어도 지도를 찾을 수 있게)
+    function latestPlan() {
+      const s = currentSession();
+      if (!s) return null;
+      for (let i = s.messages.length - 1; i >= 0; i--) {
+        const m = s.messages[i];
+        if (m.role === "ai" && m.response && m.response.kind === "plan") {
+          const items = panelItems(m.response);
+          return items.length ? { owner: `${s.id}:${m.run_id}`, items } : null;
+        }
+      }
+      return null;
+    }
+    function syncPanel() {
+      if (!store.wide || route.value.page !== "chat") return;
+      const lp = latestPlan();
+      if (lp && store.panel.owner !== lp.owner) openPanel(lp.owner, lp.items, 0, { auto: true });
+    }
+    watch(() => store.currentId, () => { resetPanel(); syncPanel(); });   // 다른 대화로 옮기면 이전 지도는 닫고 그 대화의 지도를 연다
+    watch(() => [store.wide, route.value.page], syncPanel);
+    syncPanel();
+    const reopen = computed(() => (store.wide && route.value.page === "chat" && !store.panel.open ? latestPlan() : null));
     function newChat() { store.currentId = null; location.hash = "#/chat"; }
     function openSession(id) { location.hash = `#/chat/${encodeURIComponent(id)}`; }
 
     // 대화 탭으로 돌아오면 보던 대화를 그대로
     const navHref = (key) => (key === "chat" && store.currentId ? `#/chat/${encodeURIComponent(store.currentId)}` : `#/${key}`);
-    return { route, planId, logSession, title, NAV, store, newChat, openSession, navHref };
+    return { route, planId, logSession, title, NAV, store, newChat, openSession, navHref, toggleSide, reopen, openPanel };
   },
   template: `
   <div class="shell">
-    <aside class="side" aria-label="메뉴">
-      <div class="brand"><span class="brand-mark">✦</span>면접 이동 플래너</div>
-      <button class="side-item" style="color:var(--text);font-weight:600" @click="newChat"><Icon name="plus" :size="18"/> 새 대화</button>
+    <aside class="side" :class="{ collapsed: store.ui.sideCollapsed }" aria-label="메뉴">
+      <div class="side-top">
+        <div class="brand"><span class="brand-mark">✦</span><span class="lbl">면접 이동 플래너</span></div>
+        <button class="icon-btn" :aria-label="store.ui.sideCollapsed ? '메뉴 펴기' : '메뉴 접기'" :title="store.ui.sideCollapsed ? '메뉴 펴기' : '메뉴 접기'"
+          @click="toggleSide"><Icon name="sidebar"/></button>
+      </div>
+      <button class="side-item" style="color:var(--text);font-weight:600" title="새 대화" @click="newChat"><Icon name="plus" :size="18"/><span class="lbl">새 대화</span></button>
       <nav class="side-nav">
-        <a v-for="n in NAV" :key="n.key" :href="navHref(n.key)" :class="{ on: route.page === n.key }"><Icon :name="n.icon" :size="18"/>{{ n.label }}</a>
+        <a v-for="n in NAV" :key="n.key" :href="navHref(n.key)" :title="n.label" :class="{ on: route.page === n.key }"><Icon :name="n.icon" :size="18"/><span class="lbl">{{ n.label }}</span></a>
       </nav>
-      <div class="side-label">최근 대화</div>
-      <div class="side-recent">
+      <div class="side-label lbl">최근 대화</div>
+      <div class="side-recent lbl">
         <button v-for="s in store.sessions" :key="s.id" class="side-item" :class="{ on: s.id === store.currentId && route.page === 'chat' }"
           :title="s.title" @click="openSession(s.id)">{{ s.title }}</button>
         <div v-if="!store.sessions.length" class="side-foot">아직 대화가 없습니다</div>
       </div>
-      <div class="side-foot">대화 내용은 이 브라우저에만 남습니다</div>
+      <div class="side-foot lbl">대화 내용은 이 브라우저에만 남습니다</div>
     </aside>
 
     <header class="topbar">
@@ -80,6 +108,9 @@ const App = {
       <LogsView v-else-if="route.page === 'logs'" :session-id="logSession"/>
       <SettingsView v-else :query="route.query"/>
     </main>
+
+    <MapPanel v-if="store.wide && route.page === 'chat' && store.panel.open"/>
+    <button v-if="reopen" class="btn map-reopen" @click="openPanel(reopen.owner, reopen.items, 0)"><Icon name="map" :size="16"/> 지도 열기</button>
 
     <nav class="bottom-tabs" aria-label="화면">
       <a v-for="n in NAV" :key="n.key" :href="navHref(n.key)" :class="{ on: route.page === n.key }"><Icon :name="n.icon"/>{{ n.label }}</a>

@@ -6,12 +6,53 @@ const { reactive } = Vue;
 const KEY = "planner.sessions.v1";
 const MAX_SESSIONS = 30;
 
+const UI_KEY = "planner.ui.v1";
+const PANEL_MIN = 360, SIDE_W = 264, CHAT_MIN = 480;
+const savedUi = storage.get(UI_KEY, {});
+const wideQuery = window.matchMedia("(min-width: 1024px)");
+
 export const store = reactive({
   sessions: storage.get(KEY, []),      // [{id, title, updated, messages: [...]}], 최근 순
   currentId: null,                     // null = 새 대화
   toast: null,
   google: null,                        // /api/auth/google/status
+  wide: wideQuery.matches,             // PC 폭 (1024px~): 오른쪽 지도 패널·왼쪽 메뉴를 쓴다
+  ui: {                                // 이 브라우저에 기억하는 화면 설정
+    sideCollapsed: !!savedUi.sideCollapsed,
+    panelW: Number(savedUi.panelW) || null,   // null = 직접 조절하기 전 (화면 폭에 맞는 기본값)
+  },
+  // 오른쪽 지도 패널: items=[{id, title, subtitle, map}], owner=어느 답변의 카드인지(세션:run)
+  panel: { open: false, owner: null, items: [], active: 0, userClosed: false },
 });
+wideQuery.addEventListener("change", (e) => { store.wide = e.matches; });
+
+function saveUi() { storage.set(UI_KEY, { sideCollapsed: store.ui.sideCollapsed, panelW: store.ui.panelW }); }
+
+export function toggleSide() { store.ui.sideCollapsed = !store.ui.sideCollapsed; saveUi(); }
+
+/** 지도 패널 너비. 직접 조절하기 전에는 화면 폭의 약 38% (1280px → 486px, 최대 640px) */
+export const currentPanelW = () => store.ui.panelW || Math.round(Math.min(640, Math.max(420, window.innerWidth * 0.38)));
+
+/** 지도 패널 너비 지정: 최소 PANEL_MIN, 대화 열이 CHAT_MIN 보다 좁아지지 않는 만큼까지 */
+export function setPanelWidth(w) {
+  const side = store.ui.sideCollapsed ? 64 : SIDE_W;
+  const max = Math.max(PANEL_MIN, window.innerWidth - side - CHAT_MIN);
+  store.ui.panelW = Math.round(Math.min(max, Math.max(PANEL_MIN, w)));
+  saveUi();
+}
+
+/** 카드를 눌렀을 때(직접)는 늘 열고, 새 답이 왔을 때(auto)는 사용자가 접어 둔 뒤라면 열지 않는다 */
+export function openPanel(owner, items, active = 0, { auto = false } = {}) {
+  Object.assign(store.panel, { owner, items, active: Math.max(0, active) });
+  if (auto && store.panel.userClosed) return;
+  store.panel.open = true;
+  if (!auto) store.panel.userClosed = false;
+}
+
+export function closePanel() { store.panel.open = false; store.panel.userClosed = true; }
+export function setActive(i) { store.panel.active = i; }
+/** 다른 대화로 옮기면 이전 대화의 지도는 닫는다 (접어 둔 선택은 기억) */
+export function resetPanel() { Object.assign(store.panel, { open: false, owner: null, items: [], active: 0 }); }
 
 export function currentSession() {
   return store.sessions.find((s) => s.id === store.currentId) || null;

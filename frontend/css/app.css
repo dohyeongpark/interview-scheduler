@@ -333,15 +333,12 @@ pre.payload {
 .steps > summary.warn { color: var(--warn); }
 
 /* ---- 이동 동선 지도 (SPEC §6.5) ---- */
-.plan-layout { display: block; }
 @media (min-width: 1024px) {
-  .thread.wide { max-width: 1040px; }
-  .thread.wide .md { max-width: 760px; }
-  .plan-layout.withmap { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; align-items: start; }
-  .plan-layout .opt { cursor: pointer; }
+  .options .opt { cursor: pointer; }
   .opt.sel { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent); }
-  .map-side { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 8px; }
 }
+.map-btn { margin-left: auto; color: var(--accent); }
+.map-btn.on { background: var(--accent-soft); }
 .route-map-wrap { position: relative; }
 .route-map { height: 340px; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: var(--surface-2); }
 @media (max-width: 599px) { .route-map { height: 300px; } }
@@ -361,3 +358,45 @@ pre.payload {
 .mk.left .card { right: 12px; }
 .mk .nm { font-weight: 700; }
 .mk .tm { color: #555; font-variant-numeric: tabular-nums; }
+
+/* ---- 왼쪽 메뉴 접기 (PC) ---- */
+.side-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 0 0 10px; }
+@media (min-width: 1024px) {
+  .side { transition: width .15s ease; }
+  .side.collapsed { width: 64px; padding: 14px 8px; align-items: center; }
+  .side.collapsed .side-top { flex-direction: column; gap: 10px; padding-bottom: 14px; }
+  .side.collapsed .lbl { display: none; }
+  .side.collapsed .side-nav { width: 100%; }
+  .side.collapsed .side-nav a, .side.collapsed .side-item { justify-content: center; padding: 8px 0; }
+  .side.collapsed .side-recent { display: none; }
+  .side .brand { padding: 4px 8px; }
+}
+
+/* ---- 오른쪽 분할 패널: 이동 동선 지도 (PC) ---- */
+.panel { max-width: calc(100vw - 264px - 480px); min-width: 320px; position: sticky; top: 0; height: 100dvh; flex: none; display: flex; flex-direction: column; background: var(--surface);
+  border-left: 1px solid var(--line); min-width: 0; }
+.side.collapsed ~ .panel { max-width: calc(100vw - 64px - 480px); }   /* 메뉴를 접으면 그만큼 더 넓게 */
+.panel-resize { position: absolute; left: -4px; top: 0; bottom: 0; width: 9px; cursor: col-resize; z-index: 5; touch-action: none; }
+.panel-resize:hover, body.resizing .panel-resize { background: color-mix(in srgb, var(--accent) 35%, transparent); }
+body.resizing { cursor: col-resize; user-select: none; }
+body.resizing .route-map { pointer-events: none; }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 8px 8px 18px; }
+.panel-title { font-weight: 700; font-size: 16px; letter-spacing: -.01em; }
+.panel-tabs { display: flex; gap: 6px; flex-wrap: wrap; padding: 0 18px 10px; }
+.panel-tabs .chip { min-height: 34px; padding: 4px 12px; font-size: 13px; }
+.panel-tabs .chip.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.panel-body { flex: 1; min-height: 0; display: flex; padding: 0 12px 12px; }
+.panel-body .route-map-wrap { flex: 1; min-width: 0; display: flex; }
+.panel-body .route-map { flex: 1; height: auto; min-height: 320px; }
+.ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.map-reopen { position: fixed; top: 14px; right: 18px; z-index: 25; box-shadow: var(--shadow); color: var(--accent); }
+
+/* 지도 확대·축소 버튼 (지도 위는 늘 밝은 배경이라 색을 고정) */
+.map-zoom { position: absolute; top: 10px; right: 10px; z-index: 6; display: flex; flex-direction: column; background: #fff;
+  border: 1px solid #d8d5cc; border-radius: 10px; box-shadow: 0 2px 8px rgba(0, 0, 0, .2); overflow: hidden; }
+.map-zoom button { width: 40px; height: 40px; border: 0; background: transparent; color: #24231f; font-size: 22px; line-height: 1;
+  display: grid; place-items: center; cursor: pointer; }
+.map-zoom button + button { border-top: 1px solid #e6e3da; }
+.map-zoom button:hover { background: #f1efe9; }
+@media (pointer: coarse) { .map-zoom button { width: 44px; height: 44px; } }
