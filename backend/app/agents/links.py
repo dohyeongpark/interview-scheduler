@@ -9,7 +9,8 @@
 - KOBUS: `alcnSrch.do` 가 배차 목록을 바로 보여 줌(그날 전체, 시각 필터 없음). 터미널 코드 필요.
   화면 머리의 출발·도착·날짜는 deprNm·arvlNm·deprDtmAll 로 채워지는데, GET 쿼리는 서버가 ISO-8859-1 로
   읽어 한글이 깨진다. POST(UTF-8)는 정상 → 링크(url)는 한글 값을 빼고, 화면용 post_form 에 전부 담는다
-- 시외버스(티머니): 미확인 → 기본 페이지
+- 시외버스(티머니): `readAlcnList.do` 는 POST 전용(GET 405). UTF-8 POST 로 배차 목록이 바로 열리고 정시 단위 시각 필터가 됨.
+  터미널 코드 필요 → 링크(url)는 기본 페이지, 화면용 post_form 에 조건을 담는다
 """
 from __future__ import annotations
 
@@ -19,7 +20,8 @@ from urllib.parse import urlencode
 
 from app.agents.timeutil import to_kst
 
-__all__ = ["BookingLink", "PostForm", "build_booking_link", "build_kobus_link", "build_korail_link", "build_srt_link"]
+__all__ = ["BookingLink", "PostForm", "build_booking_link", "build_kobus_link", "build_korail_link", "build_srt_link",
+           "build_tmoney_link"]
 
 Provider = Literal["KORAIL", "SRT", "KOBUS", "TMONEY_BUS"]
 Opens = Literal["LIST", "FORM", "HOME"]
@@ -36,6 +38,7 @@ NAME: dict[str, str] = {"KORAIL": "코레일", "SRT": "SRT", "KOBUS": "고속버
 KORAIL_LIST_URL = "https://www.korail.com/ticket/search/list"
 SRT_SEARCH_URL = "https://etk.srail.kr/hpg/hra/01/selectScheduleList.do"
 KOBUS_LIST_URL = "https://www.kobus.co.kr/mrs/alcnSrch.do"
+TMONEY_LIST_URL = "https://txbus.t-money.co.kr/otck/readAlcnList.do"
 
 # SRT 메인 페이지 역 선택 목록 (2026-11-19)
 SRT_STATION_CODES: dict[str, str] = {
@@ -63,22 +66,31 @@ KOBUS_ALIASES: dict[str, str] = {
 }
 SEOUL_EXPRESS = "서울"  # '서울고속버스터미널' 접미사 제거 결과
 HONAM_KOBUS = {"500", "602"}  # 이쪽과 잇는 서울고속버스터미널은 호남선(센트럴시티) [가정]
-TERMINAL_SUFFIXES = ("종합버스터미널", "종합터미널", "고속버스터미널", "버스터미널", "터미널", "정류소")
+# 티머니 메인 '주요 출발지' (2026-11-19): 이름 → 코드
+TMONEY_TERMINALS: dict[str, str] = {
+    "동서울": "0511601", "원주": "2638201", "인천공항1터미널": "2238201", "인천공항2터미널": "2238202",
+    "서울남부": "0671801", "인천": "2224201", "광주(유·스퀘어)": "6193701", "대전복합": "3455101", "수원": "1658501",
+    "성남": "1349701", "대구서부": "4248201", "천안": "3112001", "청주": "2839701",
+}
+TMONEY_ALIASES: dict[str, str] = {"광주": "광주(유·스퀘어)"}
+TERMINAL_SUFFIXES = ("시외버스공용터미널", "시외버스터미널", "공용버스터미널", "종합버스터미널", "고속버스터미널",
+                     "공용터미널", "종합터미널", "버스터미널", "터미널", "정류소")
 
 
 class PostForm(TypedDict):
     action: str
-    fields: dict[str, str]   # 화면에서 hidden input 으로 만들어 target=_blank 로 제출
+    fields: dict[str, str]   # 화면에서 hidden input 으로 만들어 target=_blank 로 제출(UTF-8)
+    opens: Opens             # 이 폼을 제출했을 때 열리는 화면
 
 
 class BookingLink(TypedDict, total=False):
     provider: Provider
     label: str         # "코레일에서 조회"
     url: str
-    prefilled: bool    # 링크에 구간·날짜가 담겨 있음
-    opens: Opens       # LIST: 목록이 바로 나옴 / FORM: 조건만 채워짐('조회' 클릭 필요) / HOME: 기본 페이지
+    prefilled: bool    # url 에 구간·날짜가 담겨 있음
+    opens: Opens       # url 을 열면: LIST 목록이 바로 나옴 / FORM 조건만 채워짐('조회' 클릭 필요) / HOME 기본 페이지
     conditions: str    # "동대구 → 서울 · 2026-11-25(수) 07:30 이후 · 어른 1명" — 화면에 항상 함께 표시
-    post_form: PostForm  # 있으면 화면은 url 대신 이 폼을 제출(KOBUS: 한글 머리 표시용). 채팅·캘린더는 url
+    post_form: PostForm  # 있으면 화면은 url 대신 이 폼을 제출(KOBUS 한글 머리, 티머니 POST 전용). 채팅·캘린더는 url
 
 
 def _station(name: str) -> str:
@@ -146,7 +158,29 @@ def build_kobus_link(from_terminal: str, to_terminal: str, depart_at: datetime |
              "crchDeprArvlYn": "N", "deprDtm": d.strftime("%Y%m%d"), "busClsCd": "0", "prmmDcYn": "N", "takeTime": "0"}
     display = {"deprNm": dep, "arvlNm": arr, "deprDtmAll": f"{d.year}. {d.month}. {d.day}. {WEEKDAYS[d.weekday()]}"}
     link = _link("KOBUS", f"{KOBUS_LIST_URL}?{urlencode(query)}", "LIST", _conditions(dep, arr, d, adults))
-    link["post_form"] = PostForm(action=KOBUS_LIST_URL, fields={**query, **display})
+    link["post_form"] = PostForm(action=KOBUS_LIST_URL, fields={**query, **display}, opens="LIST")
+    return link
+
+
+def _tmoney_name(name: str) -> str:
+    key = _terminal(name)
+    return TMONEY_ALIASES.get(key, key)
+
+
+def build_tmoney_link(from_terminal: str, to_terminal: str, depart_at: datetime | str, adults: int = 1) -> BookingLink:
+    """티머니 시외버스. POST 전용이라 url 은 기본 페이지, post_form 이 배차 목록(정시 단위, 07:30 → 07:00 이후)을 연다.
+
+    코드표에 없는 터미널이면 post_form 없이 기본 페이지.
+    """
+    d = to_kst(depart_at)
+    dep, arr = _tmoney_name(from_terminal), _tmoney_name(to_terminal)
+    link = _link("TMONEY_BUS", HOME["TMONEY_BUS"], "HOME", _conditions(dep, arr, d, adults))
+    dep_cd, arr_cd = TMONEY_TERMINALS.get(dep), TMONEY_TERMINALS.get(arr)
+    if dep_cd and arr_cd:
+        fields = {"depr_Trml_Cd": dep_cd, "depr_Trml_Nm": dep, "arvl_Trml_Cd": arr_cd, "arvl_Trml_Nm": arr,
+                  "depr_Dt": d.strftime("%Y-%m-%d"), "depr_Time": f"{d.hour:02d}:00",
+                  "ig": str(adults), "im": "0", "ic": "0", "iv": "0", "bef_Aft_Dvs": "D", "req_Rec_Num": "10"}
+        link["post_form"] = PostForm(action=TMONEY_LIST_URL, fields=fields, opens="LIST")
     return link
 
 
@@ -159,7 +193,5 @@ def build_booking_link(mode: str, from_name: str, to_name: str, depart_at: datet
     if mode == "EXPRESS_BUS":
         return build_kobus_link(from_name, to_name, depart_at, adults)
     if mode == "INTERCITY_BUS":
-        d = to_kst(depart_at)
-        return _link("TMONEY_BUS", HOME["TMONEY_BUS"], "HOME",
-                     _conditions(_terminal(from_name), _terminal(to_name), d, adults))
+        return build_tmoney_link(from_name, to_name, depart_at, adults)
     raise ValueError(f"알 수 없는 수단입니다: {mode!r}")

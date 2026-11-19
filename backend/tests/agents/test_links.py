@@ -3,7 +3,8 @@ from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
-from app.agents.links import build_booking_link, build_kobus_link, build_korail_link, build_srt_link
+from app.agents.links import (build_booking_link, build_kobus_link, build_korail_link, build_srt_link,
+                              build_tmoney_link)
 
 
 def k(s: str) -> datetime:
@@ -74,6 +75,7 @@ def test_kobus_link_opens_list_with_header_values():
     form = link["post_form"]
     assert form["action"] == "https://www.kobus.co.kr/mrs/alcnSrch.do"
     assert form["fields"] == {**q, "deprNm": "동대구", "arvlNm": "서울경부", "deprDtmAll": "2026. 11. 25. 수"}
+    assert form["opens"] == "LIST"
     assert link["conditions"] == "동대구 → 서울경부 · 2026-11-25(수) 07:30 이후 · 어른 1명"
 
 
@@ -98,6 +100,32 @@ def test_kobus_unknown_terminal_falls_back_to_home():
     assert link["conditions"].startswith("서대구 → 동서울")
 
 
+# ---- 티머니 시외버스 ----
+
+def test_tmoney_post_form_opens_list_and_url_is_home():
+    link = build_tmoney_link("동서울종합터미널", "원주시외버스터미널", k("2026-11-25T09:40"))
+    assert (link["provider"], link["url"], link["prefilled"], link["opens"]) ==         ("TMONEY_BUS", "https://txbus.t-money.co.kr", False, "HOME")   # GET 405 라 링크는 기본 페이지
+    form = link["post_form"]
+    assert (form["action"], form["opens"]) == ("https://txbus.t-money.co.kr/otck/readAlcnList.do", "LIST")
+    assert form["fields"] == {
+        "depr_Trml_Cd": "0511601", "depr_Trml_Nm": "동서울", "arvl_Trml_Cd": "2638201", "arvl_Trml_Nm": "원주",
+        "depr_Dt": "2026-11-25", "depr_Time": "09:00", "ig": "1", "im": "0", "ic": "0", "iv": "0",
+        "bef_Aft_Dvs": "D", "req_Rec_Num": "10",
+    }
+    assert link["conditions"] == "동서울 → 원주 · 2026-11-25(수) 09:40 이후 · 어른 1명"
+
+
+def test_tmoney_aliases_and_adults():
+    f = build_tmoney_link("서울남부터미널", "광주종합버스터미널", k("2026-11-25T18:05"), adults=2)["post_form"]["fields"]
+    assert (f["depr_Trml_Cd"], f["arvl_Trml_Cd"], f["arvl_Trml_Nm"], f["depr_Time"], f["ig"]) ==         ("0671801", "6193701", "광주(유·스퀘어)", "18:00", "2")
+
+
+def test_tmoney_unknown_terminal_has_no_post_form():
+    link = build_tmoney_link("현풍시외버스터미널", "서울남부터미널", k("2026-11-25T07:30"))
+    assert "post_form" not in link and link["opens"] == "HOME"
+    assert link["conditions"].startswith("현풍 → 서울남부")
+
+
 # ---- 수단별 분기 ----
 
 def test_train_goes_to_korail():
@@ -119,10 +147,9 @@ def test_express_bus_goes_to_kobus():
     assert (link["provider"], link["opens"]) == ("KOBUS", "LIST")
 
 
-def test_intercity_bus_falls_back_to_home():
-    link = build_booking_link("INTERCITY_BUS", "현풍시외버스터미널", "서울남부터미널", k("2026-11-25T07:30"))
-    assert (link["provider"], link["prefilled"], link["opens"]) == ("TMONEY_BUS", False, "HOME")
-    assert "현풍시외 → 서울남부" in link["conditions"]
+def test_intercity_bus_goes_to_tmoney():
+    link = build_booking_link("INTERCITY_BUS", "동서울종합터미널", "원주시외버스터미널", k("2026-11-25T07:30"))
+    assert (link["provider"], link["post_form"]["opens"]) == ("TMONEY_BUS", "LIST")
 
 
 def test_unknown_mode_rejected():
