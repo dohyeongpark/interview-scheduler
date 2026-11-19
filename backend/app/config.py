@@ -63,6 +63,13 @@ class Settings:
     db_path: Path
     fixture_dir: Path
 
+    # 스크린샷 글자 옮겨 적기 (선택). 비우면 EXTRACT_MODEL 을 쓴다 — 필수 LLM 변수에 넣지 않음
+    vision_model: str = ""
+
+    @property
+    def vision_model_name(self) -> str:
+        return self.vision_model or self.extract_model
+
     def model_for(self, task: str) -> str:
         if task not in LLM_TASK_ENV:
             raise ConfigError(f"알 수 없는 LLM 작업: {task} (가능: {', '.join(LLM_TASK_ENV)})")
@@ -131,6 +138,7 @@ def load_settings(env_file: Path | None = None) -> Settings:
         cache_ignore_expiry=_bool("CACHE_IGNORE_EXPIRY"),
         db_path=_path("DB_PATH", "data/app.db"),
         fixture_dir=_path("FIXTURE_DIR", "tests/fixtures"),
+        vision_model=_str("VISION_MODEL"),
     )
 
 

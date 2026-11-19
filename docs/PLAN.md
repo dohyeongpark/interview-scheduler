@@ -188,7 +188,7 @@ UI·API보다 **CLI로 R1이 끝까지 도는 것**을 먼저 만듭니다(M3 �
 | 작업 | 파일 |
 | --- | --- |
 | 저장소 클래스: plans, interviews, logs(update 없음), mails, settings | `app/repositories/*.py` |
-| `/api/chat`, `/api/chat/stream`(SSE, `astream(stream_mode="updates")`) | `app/api/chat.py` |
+| `/api/chat`, `/api/chat/stream`(SSE, `astream(stream_mode="updates")`). 첨부는 `multipart/form-data` → `UploadFile` 을 `notice_input.Attachment` 로 → `build_notice_input()` → `run_turn(notice_text=...)`. `AttachmentError` 는 `code.http_status` + 안내 문구로. 첨부 처리는 그래프 밖에서 하므로 이미지가 체크포인트에 남지 않음 (`python-multipart` 필요) | `app/api/chat.py` |
 | `/api/plans` CRUD + 겹침 목록 + PATCH 경고(여유 시간 재검사, 체크인 날짜) | `app/api/plans.py` |
 | `/api/interviews/{id}` PATCH(확인·변경 이력) | `app/api/interviews.py` |
 | `/api/logs` 목록·상세·삭제 | `app/api/logs.py` |
@@ -202,7 +202,7 @@ UI·API보다 **CLI로 R1이 끝까지 도는 것**을 먼저 만듭니다(M3 �
 
 | 화면 | 핵심 요소 |
 | --- | --- |
-| 대화 | 입력·붙여넣기, "메일함에서 찾기", 추출 확인 카드(원문 인용·이전→새 값), 동선 안 카드, **실행 단계 타임라인**(SSE, 재계획 지점 강조), 오류 안내 |
+| 대화 | 입력·붙여넣기, "메일함에서 찾기", **안내 첨부**(파일 선택·끌어 놓기·클립보드 이미지 붙여넣기, 미리보기·제거, 첨부 경고 표시), 추출 확인 카드(원문 인용·이전→새 값), 동선 안 카드, **실행 단계 타임라인**(SSE, 재계획 지점 강조), 오류 안내 |
 | 계획 관리 | 목록·상세, 예매 기한·남은 일수, 가는 편·귀가편 예매 완료, 시각 수정, 숙소 입력, 삭제, 겹침·재검토·경고 배지 |
 | 실행 로그 | 세션 목록, 이벤트 순서 보기, 삭제 |
 | 설정 | 출발지, 왕복 예산, 여유 시간, Google 연결 상태 |

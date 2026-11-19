@@ -1,6 +1,6 @@
 # 면접 이동 플래너 — 스펙
 
-- 상태: 초안 v2.1 (2026-11-18)
+- 상태: 초안 v2.2 (2026-11-19)
 - 근거 문서
   - [면접 스케줄링 에이전트 기획서](https://claude.ai/artifact/5biuz4xHpZLiZrtLSR7HT3) (2026-11-16 기준)
   - 1단계(MVP) 스펙 초안 v1 (2026-11-17)
@@ -15,6 +15,14 @@
 ---
 
 ## 0. 변경 이력
+
+### 0.0 v2.2 추가 (2026-11-19)
+
+| 항목 | 결정 | 반영 위치 |
+| --- | --- | --- |
+| 안내 첨부 입력 | Gmail(T6)은 OAuth Testing 상태라 등록한 테스트 계정만 쓸 수 있음 → 누구나 쓸 수 있게 **스크린샷(PNG·JPG·WEBP)·`.txt`·`.eml` 첨부**를 받음. 2단계 "스크린샷 인식"을 MVP로 당김 | §2.2, §6.4, §6.5, §9 |
+| 스크린샷 처리 | 멀티모달 LLM은 글자를 **그대로 옮겨 적기만** 하고, 분류·추출은 기존 `analyze`(EXTRACT_MODEL)가 함 → `source_quote`를 옮겨 적은 글과 대조할 수 있음. 모델은 `VISION_MODEL`(비우면 `EXTRACT_MODEL`) | `app/agents/notice_input.py` |
+| 첨부 제한 | 4개, 이미지 10MB·텍스트 256KB, 합친 원문 20,000자. 형식은 파일 앞 바이트로 판정. HEIC·PDF는 안내 후 거부. 원본은 저장하지 않음(NFR-02) | 같은 파일 |
 
 ### 0.1 v2.1 결정 사항 (2026-11-18)
 
@@ -100,7 +108,7 @@
 
 | 의도 | 예 | 부르는 Tool |
 | --- | --- | --- |
-| `PARSE_NOTICE` 면접 안내 분석 | 안내 메일·문자 붙여넣기 | 없음(LLM 추출) → `geocode_place` |
+| `PARSE_NOTICE` 면접 안내 분석 | 안내 메일·문자 붙여넣기, 스크린샷·`.txt`·`.eml` 첨부(v2.2) | 없음(첨부는 글자 옮겨 적기 → LLM 추출) → `geocode_place` |
 | `FETCH_MAIL` 메일 확인 | "면접 메일 왔는지 봐줘" | `search_interview_mails` → (분석) → `geocode_place` |
 | `PLAN_ROUTE` 동선 계획 수립 | "어떻게 가?" | `geocode_place` → `search_intercity_routes` → `get_timetable`(가는 편·귀가편) → `search_city_route` (+ `search_lodging_area`) |
 | `ADJUST` 조건 변경 | "전날 가긴 싫어" | 캐시된 결과 재사용, 시내 구간이 바뀔 때만 `search_city_route` |
@@ -474,7 +482,7 @@ anomaly_reports  run_id, verdict(OK|WARN|UNDECIDABLE), warnings(json),
 
 | 메서드 | 경로 | 요청 | 응답 |
 | --- | --- | --- | --- |
-| POST | `/api/chat` | `{session_id, message}` | `{answer, route_options[], excluded[], steps[], replan_points[]}` |
+| POST | `/api/chat` | `{session_id, message}` (첨부가 있으면 `multipart/form-data`: `message`, `notice_text`, `files[]` ≤ 4) | `{answer, route_options[], excluded[], steps[], replan_points[], notice_input{sources[], chars, warnings[]}}`. 첨부 오류는 413·415·422·502 + 코드(`notice_input.AttachmentErrorCode`) |
 | GET | `/api/chat/stream` | `session_id, message` | SSE: 단계·Tool 이벤트, 마지막에 답변 |
 | GET/PUT | `/api/settings` | 출발지, 왕복 예산, 여유 시간 | 설정 |
 | GET | `/api/auth/google/start` | — | Google 동의 화면으로 리디렉션 |
@@ -494,7 +502,8 @@ anomaly_reports  run_id, verdict(OK|WARN|UNDECIDABLE), warnings(json),
 ### 6.5 화면 (FR-18, FR-19)
 
 - **대화 화면**
-  - 붙여넣기·대화 입력, "메일함에서 찾기" 버튼(T6)
+  - 붙여넣기·대화 입력, "메일함에서 찾기" 버튼(T6, Google 연결 계정만), **안내 첨부 버튼**(스크린샷·`.txt`·`.eml`, 끌어 놓기·붙여넣기 이미지 지원, 누구나)
+  - 첨부 경고(일부 글자 판독 불가 등)는 추출 확인 카드 위에 표시
   - 추출 결과 확인 카드: 필드마다 원문 인용, 없으면 "원문에 없음". 변경 안내면 "이전 → 새 값" 비교
   - 동선 안 카드: 가는 편·귀가편 시각, 왕복 비용·예산 대비, 숙박비 상한, 충돌, 제외 사유
   - 실행 단계 타임라인: Tool 호출 이력, 재계획 지점 강조, 처리 중 표시, API 키 누락·Tool 실패·Google 연결 끊김 안내
@@ -624,7 +633,7 @@ v2 구조와 3일 일정에 맞춰 v1 MVP에서 뺀 것입니다.
 - **[변경]** Gmail 주기 조회, 백그라운드 인증 만료 감지 → 대화로 요청할 때만 T6 호출
 - **[변경]** 더미 숙박 가격표(`PriceProvider`) → 예산 역산 상한으로 대체
 - 면접 취소 안내 처리, 변경 안내 후 승차권 변경 대행
-- 기존 2단계 항목(v1 §10): 네이버 메일, 스크린샷 인식, 출발·준비물 알림, 일정 조율 메일 초안, 실시간 지연·매진, 승차권 검증, 숙박 실가격 API, 지출 기록
+- 기존 2단계 항목(v1 §10): 네이버 메일, ~~스크린샷 인식~~(v2.2에서 MVP로 당김), 출발·준비물 알림, 일정 조율 메일 초안, 실시간 지연·매진, 승차권 검증, 숙박 실가격 API, 지출 기록
 
 ---
 
