@@ -133,13 +133,18 @@ def test_train_goes_to_korail():
     assert (link["provider"], link["opens"]) == ("KORAIL", "LIST")
 
 
-@pytest.mark.parametrize(("frm", "to", "train_type"), [
-    ("동대구", "수서", "KTX"),      # ODsay 가 SRT 구간을 KTX 로 줄 때도 있음
-    ("부산", "서울", "SRT"),
-])
+@pytest.mark.parametrize(("frm", "to", "train_type"), [("부산", "서울", "SRT"), ("동대구", "수서", "SRT")])
 def test_srt_routes_go_to_srt(frm, to, train_type):
     link = build_booking_link("TRAIN", frm, to, k("2026-11-25T07:30"), train_type=train_type)
     assert (link["provider"], link["opens"]) == ("SRT", "FORM")
+
+
+@pytest.mark.parametrize("train_type", ["KTX", "KTX-산천", None])
+def test_ktx_to_suseo_goes_to_korail(train_type):
+    """KTX·SRT 통합으로 KTX 도 수서를 다님 → 역이 아니라 표시 이름으로 고른다 [변경 2026-11-19]."""
+    link = build_booking_link("TRAIN", "동대구", "수서", k("2026-11-25T07:30"), train_type=train_type)
+    assert (link["provider"], link["opens"]) == ("KORAIL", "LIST")
+    assert query(link["url"])["txtGoEnd"] == "수서"
 
 
 def test_express_bus_goes_to_kobus():

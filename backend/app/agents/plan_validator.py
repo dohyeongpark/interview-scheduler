@@ -6,6 +6,7 @@
 - 모르는 인자 이름은 버림, 필수 인자가 없으면 작업을 버림, 리터럴만 있는 작업은 입력 모델로 미리 검사
 - 참조한 작업은 depends_on 에 자동 추가, 모르는 작업 참조·순환 의존 → 버림, 버린 작업에 기댄 작업도 버림
 - 전날 이동을 사용자가 막았으면(allow_overnight=False) 전날 시간표·숙박 작업은 버림
+- 편도(trip_type=ONE_WAY)면 귀가 작업(inbound_timetable, back_access, back_egress)은 버림 [결정 2026-11-19]
 - 첫 계획에서는 전날 시간표·숙박 작업을 버림 (SPEC §5.4: 전날 이동은 재계획 ③에서 추가). 사용자가 전날 이동을
   명시적으로 허용했으면(allow_overnight=True) 첫 계획에서도 둔다 [결정 2026-11-19]
 결과는 의존 순서로 정렬한다.
@@ -18,7 +19,7 @@ from typing import Any
 from pydantic import BaseModel, Field, ValidationError
 
 from app.config import TZ
-from app.schemas.tasks import ROLE_TOOL, STATE_REFS, Task, TaskListOutput, literal, parse_ref
+from app.schemas.tasks import RETURN_ROLES, ROLE_TOOL, STATE_REFS, Task, TaskListOutput, is_one_way, literal, parse_ref
 from app.tools.base import validation_message
 
 MAX_TASKS = 20
@@ -96,6 +97,7 @@ def validate_tasks(out: TaskListOutput, state: dict[str, Any], registry: Any,
     values = state_values(state)
     prev_ids = {t.task_id for t in previous or []}
     allow_overnight = (state.get("constraints") or {}).get("allow_overnight")
+    one_way = is_one_way(state.get("constraints"))
     if replan is None:
         replan = bool(previous) and bool(state.get("replan_requested"))
     missing: list[str] = []
@@ -119,6 +121,9 @@ def validate_tasks(out: TaskListOutput, state: dict[str, Any], registry: Any,
         expected_tool = ROLE_TOOL.get(t.role)
         if expected_tool is not None and expected_tool != t.tool:
             reject(t.task_id, t.tool, f"role {t.role} 은 {expected_tool} 로만 할 수 있음")
+            continue
+        if t.role in RETURN_ROLES and one_way:
+            reject(t.task_id, t.tool, "편도로 계산하므로 귀가 작업은 버림")
             continue
         if t.role in OVERNIGHT_ROLES and allow_overnight is False:
             reject(t.task_id, t.tool, "전날 이동은 사용자 조건으로 제외")

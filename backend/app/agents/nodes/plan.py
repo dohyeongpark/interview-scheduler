@@ -18,11 +18,18 @@ from langgraph.runtime import Runtime
 from app.agents.main_graph import AgentContext, AgentState
 from app.agents.plan_validator import state_values, validate_tasks
 from app.agents.structured import LLMUnparsed, structured_call
-from app.schemas.tasks import ArgPair, Task, TaskListOutput, TaskOut
+from app.schemas.tasks import RETURN_ROLES, ArgPair, Task, TaskListOutput, TaskOut, is_one_way
 
 NODE = "plan"
 ROUTE_INTENTS = {"PLAN_ROUTE", "ADJUST"}
 ROUTE_ROLES = ("routes", "outbound_timetable", "inbound_timetable", "access", "egress", "back_access", "back_egress")
+
+
+def route_roles(state: dict[str, Any]) -> tuple[str, ...]:
+    """동선 계산에 꼭 필요한 role. 편도면 귀가 작업(RETURN_ROLES)은 뺀다."""
+    if is_one_way(state.get("constraints")):
+        return tuple(r for r in ROUTE_ROLES if r not in RETURN_ROLES)
+    return ROUTE_ROLES
 
 
 # ---- 표준 템플릿 ----
@@ -98,9 +105,10 @@ def template_plan(state: AgentState, previous: list[Task]) -> TaskListOutput:
                               strategy="새로 시도할 방법 없음")
 
     tasks, venue, home = _places(values)
-    tasks += [ROLE_TEMPLATES[r](venue, home) for r in ROUTE_ROLES]
-    return TaskListOutput(tasks=tasks, plan_reason="면접장·출발지 좌표 → 도시 간 후보 → 가는 편·귀가편 시간표 → 시내 구간",
-                          strategy=None)
+    tasks += [ROLE_TEMPLATES[r](venue, home) for r in route_roles(state)]
+    return TaskListOutput(tasks=tasks, plan_reason=(
+        "면접장·출발지 좌표 → 도시 간 후보 → 가는 편 시간표 → 시내 구간 (편도라 귀가편 제외)" if is_one_way(state.get("constraints"))
+        else "면접장·출발지 좌표 → 도시 간 후보 → 가는 편·귀가편 시간표 → 시내 구간"), strategy=None)
 
 
 # ---- 프롬프트 ----
@@ -110,6 +118,7 @@ SYSTEM = """당신은 면접 이동 플래너의 작업 계획기입니다. 아�
 규칙
 - tool 은 명세에 있는 이름만, role 은 결과를 쓸 자리입니다. 동선 계산(PLAN_ROUTE·ADJUST)에는
   routes, outbound_timetable, inbound_timetable, access, egress, back_access, back_egress 가 모두 필요합니다.
+  제약 trip_type 이 ONE_WAY(편도)이면 귀가 작업(inbound_timetable, back_access, back_egress)은 만들지 않습니다.
 - 인자 value 는 JSON 리터럴 또는 참조입니다. 터미널 ID·좌표처럼 앞 결과에서 오는 값은 지어내지 말고 참조를 씁니다.
   · 상태 참조: {state_refs}
   · 앞 작업 결과: {{{{<task_id>.<경로>}}}} 예) {{{{t_home.places.0}}}}, {{{{t_routes.candidates}}}}
@@ -190,7 +199,7 @@ def plan(state: AgentState, runtime: Runtime[AgentContext]) -> dict[str, Any]:
 
     # 첫 계획에서 동선 계산 role 이 빠지면 표준 작업 목록으로 바꾼다 (ID·참조가 섞이지 않게 통째로)
     if not v.missing and not replan and state.get("intent") in ROUTE_INTENTS and source == "llm":
-        lacking = [r for r in ROUTE_ROLES if r not in {t.role for t in v.tasks}]
+        lacking = [r for r in route_roles(state) if r not in {t.role for t in v.tasks}]
         if lacking:
             out, source = template_plan(state, previous), "template"
             v = validate_tasks(out, state, registry, previous)

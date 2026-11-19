@@ -50,8 +50,11 @@ class ConstraintUpdate(BaseModel):
     allow_overnight: bool | None = Field(description="전날 이동·숙박 허용 여부. '당일만', '전날 가긴 싫어' → false")
     preferred_mode: Literal["TRAIN", "BUS"] | None = Field(description="선호 수단. 열차/KTX → TRAIN, 버스 → BUS")
     prefer_cheap: bool | None = Field(description="싼 편을 우선해 달라고 했는지")
+    trip_type: Literal["ROUND", "ONE_WAY"] | None = Field(description=(
+        "왕복/편도. 기본은 왕복이라 말하지 않으면 null. '편도로', '돌아오는 건 알아서 할게', '끝나고 서울에서 약속 있어', "
+        "'가는 것만 알려줘' → ONE_WAY / '왕복으로', '귀가편도 봐줘' → ROUND"))
     clear: list[Literal["arrival_buffer_min", "earliest_departure", "max_transfers", "budget_krw",
-                        "allow_overnight", "preferred_mode", "prefer_cheap"]] = Field(
+                        "allow_overnight", "preferred_mode", "prefer_cheap", "trip_type"]] = Field(
         description="사용자가 없애 달라고 한 제약 (예: '예산은 상관없어' → budget_krw). 없으면 빈 목록")
 
 

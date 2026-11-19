@@ -62,8 +62,8 @@ def test_s1_plan_response(s1_state):
                              "deadline": "13:15", "slack_min": 35, "fare_krw": 37500}
     assert c["return"]["service"] == "KTX 341 15:51발" and c["return"]["home_arrive"] == "18:05"
     assert [lk["leg"] for lk in c["links"]] == ["가는 편", "귀가편"]
-    assert c["links"][0]["provider"] == "SRT"                                   # 동대구→수서는 SRT 예매
-    assert any("SRT 에서 예매" in n for n in c["notes"])
+    assert [lk["provider"] for lk in c["links"]] == ["KORAIL", "KORAIL"]       # KTX 392·341 → 표시 이름대로 코레일
+    assert not any("SRT" in n for n in c["notes"])
     assert r["booking"] == {"due_date": "2026-11-17", "days_left": -2, "text": "예매 권장 기한 11/17(화) (면접 7일 전)"}
     assert {e["source"] for e in r["evidence"]} >= {"카카오 로컬", "ODsay 경로", "ODsay 시간표", "ODsay 시내 경로"}
     assert r["basis"]["arrival_buffer_min"] == 45
@@ -75,7 +75,7 @@ def test_s1_template_text(s1_state):
     assert "추천: TRAIN 동대구→수서 · KTX 392 10:20발" in text
     assert "집 출발 09:56 → 면접장 도착 12:40 (도착 기준 13:15, 여유 35분)" in text
     assert "귀가 KTX 341 15:51발 → 집 도착 18:05" in text and "왕복 81,100원" in text
-    assert "etk.srail.kr" in text and "잔여석" in text
+    assert "korail.com/ticket/search/list" in text and "etk.srail.kr" not in text and "잔여석" in text
     assert "기한이 지났으니 바로 예매하세요" in text                          # 11/19 기준 기한(11/17) 지남
     assert upd["response"]["answer_source"] == "template"
     assert upd["last_recommendation"]["outbound"] == "KTX 392 10:20발"

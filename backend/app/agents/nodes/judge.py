@@ -6,6 +6,7 @@
    - 희망 출발 "HH:MM" → 면접 날짜의 시각, 도착 여유·예산은 제약 > 사용자 설정 > 기본값
    - 선호 수단(TRAIN/BUS)이 있으면 그 수단만, 맞는 경로가 없으면 전체로 두고 메모
    - 기존 일정은 캘린더 연결 전이라 빈 목록 (PLAN §1)
+   - 편도(trip_type=ONE_WAY)면 귀가편을 계산하지 않고 예산은 가는 편과 비교 [결정 2026-11-19]
 3) 결과 → route_options / excluded / satisfied / relax, 불충족이면 request_replan (상한·blocking 은 그 함수가 막음)
 면접장·출발지 좌표를 얻었으면 맥락(interview·origin)에 넣어 다음 턴에 다시 찾지 않게 한다.
 """
@@ -20,6 +21,7 @@ from app.agents.judge_options import JudgeInput, RouteData, judge as judge_optio
 from app.agents.judge_rules import Buffers, CityLeg, Constraints, Service
 from app.agents.main_graph import AgentContext, AgentState, request_replan
 from app.agents.timeutil import at, to_kst
+from app.schemas.tasks import RETURN_ROLES, is_one_way
 
 NODE = "judge"
 ROUTE_INTENTS = {"PLAN_ROUTE", "ADJUST"}
@@ -61,8 +63,12 @@ def _error_text(result: dict[str, Any] | None) -> str:
     return f"{err.get('code', '결과 없음')}" + (f": {err['message']}" if err.get("message") else "")
 
 
-def collect_routes(results: dict[str, Any]) -> tuple[list[RouteData], list[dict[str, Any]], dict[str, Any]]:
-    """→ (RouteData 목록, 제외 사유, 참고 정보{same_city, lodging_area, venue, origin})."""
+def collect_routes(results: dict[str, Any], one_way: bool = False
+                   ) -> tuple[list[RouteData], list[dict[str, Any]], dict[str, Any]]:
+    """→ (RouteData 목록, 제외 사유, 참고 정보{same_city, lodging_area, venue, origin}).
+
+    편도면 귀가 시간표·귀가 시내 구간이 없어도 후보를 제외하지 않는다.
+    """
     roles = _by_role(results)
     info: dict[str, Any] = {"venue": _single_data(roles.get("venue_geocode", [])),
                             "origin": _single_data(roles.get("origin_geocode", [])),
@@ -88,6 +94,8 @@ def collect_routes(results: dict[str, Any]) -> tuple[list[RouteData], list[dict[
 
         legs: dict[str, CityLeg] = {}
         for role, desc in LEG_ROLES.items():
+            if one_way and role in RETURN_ROLES:
+                continue
             r = per[role].get(i)
             if r and r.get("ok"):
                 legs[role] = CityLeg.from_tool(r["data"])
@@ -105,7 +113,7 @@ def collect_routes(results: dict[str, Any]) -> tuple[list[RouteData], list[dict[
             return None
 
         outbound = services("outbound_timetable", "가는 편", True)
-        inbound = services("inbound_timetable", "귀가편", True)
+        inbound = None if one_way else services("inbound_timetable", "귀가편", True)
         prev = services("outbound_prev_timetable", "전날 가는 편", False) if i in per["outbound_prev_timetable"] else None
         if problems:
             excluded.append({"kind": None, "route": label, "reason": "; ".join(problems)})
@@ -132,6 +140,7 @@ def build_input(state: AgentState, user_settings: dict[str, Any] | None, lodging
                       constraints=Constraints(earliest_departure=earliest, max_transfers=cons.get("max_transfers"),
                                               prefer_cheap=bool(cons.get("prefer_cheap"))),
                       buffers=buffers, budget_krw=budget, allow_overnight=cons.get("allow_overnight"),
+                      one_way=is_one_way(cons),
                       lodging_area=lodging_area, schedule_events=[])
 
 
@@ -148,7 +157,7 @@ def filter_mode(routes: list[RouteData], preferred: str | None) -> tuple[list[Ro
 
 def judge(state: AgentState, runtime: Runtime[AgentContext]) -> dict[str, Any]:
     results = state.get("tool_results") or {}
-    routes, excluded, info = collect_routes(results)
+    routes, excluded, info = collect_routes(results, is_one_way(state.get("constraints")))
     upd: dict[str, Any] = {}
 
     # 좌표를 맥락에 저장 (다음 턴·재계획에서 geocode 생략)
@@ -182,6 +191,7 @@ def judge(state: AgentState, runtime: Runtime[AgentContext]) -> dict[str, Any]:
     upd.update(route_options=options, excluded=excluded, satisfied=res.satisfied, relax=res.relax,
                judge_basis={"arrival_buffer_min": inp.buffers.arrival_min, "transfer_buffer_min": inp.buffers.transfer_min,
                             "budget_krw": inp.budget_krw, "allow_overnight": inp.allow_overnight,
+                            "trip_type": "ONE_WAY" if inp.one_way else "ROUND",
                             "earliest_departure": inp.constraints.earliest_departure.isoformat()
                             if inp.constraints.earliest_departure else None,
                             "routes_compared": len(routes), "mode_note": notes})

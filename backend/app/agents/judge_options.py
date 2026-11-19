@@ -10,6 +10,7 @@ judge(routes, inp) → JudgeResult(options, excluded, satisfied, relax)
 - BUDGET    : 고속·시외버스 경로에서 조건을 지키는 가장 싼 요금의 편(같은 요금이면 늦게 출발)과 가장 싼 귀가편.
               귀가편 있음 → 왕복이 싼 경로. 당일 안보다 싸지 않으면 만들지 않음
 
+편도 (one_way) [결정 2026-11-19]: 귀가편을 고르지 않고(NOT_NEEDED) 비용·예산은 가는 편만. 순서·제외 규칙은 그대로
 귀가편이 없는 안 (막차 이후) [결정]: 충족으로 두되 has_return=False 와 메모를 붙이고, 귀가편이 있는 안보다 뒤에 둔다.
 
 예산 (왕복 기준 [결정])
@@ -34,7 +35,7 @@ from pydantic import BaseModel, Field
 
 from app.agents.judge_rules import (Buffers, CityLeg, Constraints, OutboundCheck, OutboundChoice, ReturnChoice,
                                     ReturnStatus, RoundTripCost, Service, choose_outbound, choose_return,
-                                    outbound_timeline, return_timeline, round_trip_cost, summarize)
+                                    one_way_return, outbound_timeline, return_timeline, round_trip_cost, summarize)
 from app.agents.judge_overlap import OverlappingEvent, find_overlapping_events, window_of_option
 from app.agents.timeutil import TZ, iso, minutes, to_kst
 
@@ -63,10 +64,10 @@ class RouteData(BaseModel):
     to_name: str
     access: CityLeg            # 집 → 출발역
     egress: CityLeg            # 도착역 → 면접장
-    back_access: CityLeg       # 면접장 → 귀가 터미널 (T4 따로 호출)
-    back_egress: CityLeg       # 귀가 도착역 → 집 (T4 따로 호출)
+    back_access: CityLeg | None = None   # 면접장 → 귀가 터미널 (T4 따로 호출). 편도면 None
+    back_egress: CityLeg | None = None   # 귀가 도착역 → 집 (T4 따로 호출). 편도면 None
     outbound: list[Service]    # 면접 당일 가는 편
-    inbound: list[Service]     # 면접 당일 귀가편
+    inbound: list[Service] = Field(default_factory=list)   # 면접 당일 귀가편 (편도면 조회하지 않음)
     outbound_prev_day: list[Service] | None = None  # 전날 가는 편 (전날 이동 안)
     lodging_leg: CityLeg | None = None              # 숙소 → 면접장 (숙소를 정한 뒤)
 
@@ -80,7 +81,8 @@ class JudgeInput(BaseModel):
     interview_end: datetime | None = None
     constraints: Constraints = Field(default_factory=Constraints)
     buffers: Buffers = Field(default_factory=Buffers)
-    budget_krw: int | None = Field(default=None, ge=0)   # 왕복 기준
+    budget_krw: int | None = Field(default=None, ge=0)   # 왕복 기준 (편도면 가는 편과 비교)
+    one_way: bool = False                                # 편도: 귀가편을 계산하지 않음 [결정 2026-11-19]
     allow_overnight: bool | None = None                  # None = 정하지 않음(시도함), False = 제외
     lodging_area: dict[str, Any] | None = None           # T5 결과 (숙박 밀집 지역)
     schedule_events: list[dict[str, Any]] = Field(default_factory=list)   # L1 형식 기존 일정 (표시 전용, 연결 전에는 빈 목록)
@@ -158,8 +160,11 @@ class JudgeResult(BaseModel):
 
 # ---- 예산 ----
 
-def budget_verdict(cost: RoundTripCost, budget_krw: int | None, with_lodging: bool) -> BudgetVerdict:
+def budget_verdict(cost: RoundTripCost, budget_krw: int | None, with_lodging: bool,
+                   one_way: bool = False) -> BudgetVerdict:
+    """예산과 이번 이동 합계 비교. 편도면 가는 편만 예산과 비교한다 [결정 2026-11-19]."""
     rt = cost.round_trip_krw
+    trip = "편도" if one_way else "왕복"
     if budget_krw is None:
         return BudgetVerdict(status=BudgetStatus.NO_BUDGET, budget_krw=None, round_trip_krw=rt,
                              message="예산을 정하지 않았습니다")
@@ -170,13 +175,13 @@ def budget_verdict(cost: RoundTripCost, budget_krw: int | None, with_lodging: bo
         ok = rt <= budget_krw
         return BudgetVerdict(status=BudgetStatus.WITHIN if ok else BudgetStatus.OVER, budget_krw=budget_krw,
                              round_trip_krw=rt,
-                             message=f"왕복 {rt:,}원 / 예산 {budget_krw:,}원" + ("" if ok else f" ({rt - budget_krw:,}원 초과)"))
+                             message=f"{trip} {rt:,}원 / 예산 {budget_krw:,}원" + ("" if ok else f" ({rt - budget_krw:,}원 초과)"))
     cap = budget_krw - rt
     if cap > 0:
         return BudgetVerdict(status=BudgetStatus.WITHIN, budget_krw=budget_krw, round_trip_krw=rt, lodging_cap_krw=cap,
-                             message=f"왕복 {rt:,}원 → 숙소는 1박 {cap:,}원 이하로 찾으세요")
+                             message=f"{trip} {rt:,}원 → 숙소는 1박 {cap:,}원 이하로 찾으세요")
     return BudgetVerdict(status=BudgetStatus.OVER, budget_krw=budget_krw, round_trip_krw=rt, lodging_cap_krw=cap,
-                         message=f"왕복 교통비 {rt:,}원만으로 예산 {budget_krw:,}원을 {-cap:,}원 넘어 숙박비를 쓸 수 없습니다")
+                         message=f"{trip} 교통비 {rt:,}원만으로 예산 {budget_krw:,}원을 {-cap:,}원 넘어 숙박비를 쓸 수 없습니다")
 
 
 def over_hard_limit(cost: RoundTripCost, budget_krw: int | None) -> bool:
@@ -208,8 +213,9 @@ def _pick(route: RouteData, services: list[Service], start: datetime, inp: Judge
     out = choose_outbound(services, route.access, route.egress, start, inp.buffers, c)
     if out.recommended is None:
         return None
-    ret = choose_return(route.inbound, route.back_access, route.back_egress, inp.interview_end,
-                        outbound=out.recommended.service, buffers=inp.buffers, prefer_cheap=c.prefer_cheap)
+    ret = one_way_return() if inp.one_way else choose_return(
+        route.inbound, route.back_access, route.back_egress, inp.interview_end,  # type: ignore[arg-type]
+        outbound=out.recommended.service, buffers=inp.buffers, prefer_cheap=c.prefer_cheap)
     cost = round_trip_cost(out.recommended.service, route.access, route.egress, ret,
                            route.back_access, route.back_egress)
     return _Picked(outbound=out, ret=ret, cost=cost, cheap=c.prefer_cheap)
@@ -220,7 +226,7 @@ def _cheaper_variant(route: RouteData, services: list[Service], start: datetime,
     """선호 등급 안이 예산을 넘을 때, 같은 시각의 저렴한 등급 안. 실제로 더 쌀 때만."""
     if inp.budget_krw is None or base.cheap or base.cost.round_trip_krw is None:
         return None
-    if budget_verdict(base.cost, inp.budget_krw, with_lodging).status is not BudgetStatus.OVER:
+    if budget_verdict(base.cost, inp.budget_krw, with_lodging, inp.one_way).status is not BudgetStatus.OVER:
         return None
     cheaper = _pick(route, services, start, inp, constraints, cheap=True)
     if cheaper is None or cheaper.cost.round_trip_krw is None or cheaper.rt >= base.rt:
@@ -251,7 +257,7 @@ def _option(kind: PlanKind, route: RouteData, picked: _Picked, inp: JudgeInput, 
         option_id=option_id, kind=kind, variant=variant, route=route.label, mode=route.mode,
         outbound=out.recommended, outbound_alternatives=alts,  # type: ignore[arg-type]
         return_choice=picked.ret, has_return=picked.has_return, cost=picked.cost,
-        budget=budget_verdict(picked.cost, inp.budget_krw, with_lodging),
+        budget=budget_verdict(picked.cost, inp.budget_krw, with_lodging, inp.one_way),
         lodging_area=inp.lodging_area if with_lodging else None,
         lodging_depart_by=lodging_depart_by, notes=notes,
         timeline_outbound=[g.view() for g in timeline_out],
@@ -355,13 +361,13 @@ def _pick_cheapest(route: RouteData, inp: JudgeInput) -> _Picked | None:
     if out is None or out.recommended is None:
         return None
 
-    ret = None
-    for fare in _fares(route.inbound):
+    ret = one_way_return() if inp.one_way else None
+    for fare in [] if inp.one_way else _fares(route.inbound):
         ret = choose_return([s for s in route.inbound if s.fare_krw == fare], route.back_access, route.back_egress,
                             inp.interview_end, outbound=out.recommended.service, buffers=inp.buffers, prefer_cheap=True)
         if ret.status is not ReturnStatus.NO_SERVICE:
             break
-    if ret is None or ret.status is ReturnStatus.NO_SERVICE:  # 요금으로 거른 결과가 없으면 전체에서
+    if not inp.one_way and (ret is None or ret.status is ReturnStatus.NO_SERVICE):  # 요금으로 거른 결과가 없으면 전체에서
         ret = choose_return(route.inbound, route.back_access, route.back_egress, inp.interview_end,
                             outbound=out.recommended.service, buffers=inp.buffers, prefer_cheap=True)
     cost = round_trip_cost(out.recommended.service, route.access, route.egress, ret,

@@ -50,7 +50,6 @@ SRT_STATION_CODES: dict[str, str] = {
     "진영": "0056", "진주": "0063", "창원": "0057", "창원중앙": "0512", "천안아산": "0502", "평택지제": "0553",
     "포항": "0515",
 }
-SRT_ONLY_STATIONS = {"수서", "동탄", "평택지제"}  # 이 역이 끼면 코레일이 아니라 SRT 에서 예매
 
 # KOBUS 조회 화면 '주요출발지' (2026-11-19): 코드 → 화면 이름
 KOBUS_TERMINALS: dict[str, str] = {
@@ -186,9 +185,13 @@ def build_tmoney_link(from_terminal: str, to_terminal: str, depart_at: datetime 
 
 def build_booking_link(mode: str, from_name: str, to_name: str, depart_at: datetime | str,
                        train_type: str | None = None, adults: int = 1) -> BookingLink:
-    """T1 후보·선택한 편 → 예약 링크. mode 는 odsay.Mode 값(TRAIN | EXPRESS_BUS | INTERCITY_BUS)."""
+    """T1 후보·선택한 편 → 예약 링크. mode 는 odsay.Mode 값(TRAIN | EXPRESS_BUS | INTERCITY_BUS).
+
+    열차는 표시 이름대로: SRT 면 SRT, 그 밖(KTX·ITX 등)은 코레일. KTX·SRT 통합으로 KTX 도 수서·동탄·평택지제를
+    다니므로 역 이름으로 SRT 를 고르지 않는다 [변경 2026-11-19].
+    """
     if mode == "TRAIN":
-        srt = train_type == "SRT" or bool({_station(from_name), _station(to_name)} & SRT_ONLY_STATIONS)
+        srt = "SRT" in (train_type or "").upper()
         return (build_srt_link if srt else build_korail_link)(from_name, to_name, depart_at, adults)
     if mode == "EXPRESS_BUS":
         return build_kobus_link(from_name, to_name, depart_at, adults)

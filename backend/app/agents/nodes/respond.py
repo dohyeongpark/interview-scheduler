@@ -97,8 +97,6 @@ def option_card(o: dict[str, Any]) -> dict[str, Any]:
         if ret.get("depart_at"):
             links.append({"leg": "귀가편", **build_booking_link(o["mode"], o["to_name"], o["from_name"], ret["depart_at"],
                                                               ret.get("service_type"))})
-        if lk.get("provider") == "SRT" and "SRT" not in (out.get("service_type") or ""):
-            notes.append("수서·동탄·평택지제 발착 열차는 SRT 에서 예매합니다 (시간표 표기는 KTX)")
     ob = o.get("outbound") or {}
     if ob.get("slack_min") is not None and 0 <= ob["slack_min"] < SMALL_SLACK_MIN and o.get("outbound_alternatives"):
         earlier = o["outbound_alternatives"][0]
@@ -189,6 +187,8 @@ def build_response(state: AgentState, today: date) -> dict[str, Any]:
     basis = dict(state.get("judge_basis") or {})
     if basis.get("arrival_buffer_min") is not None:
         basis["deadline_rule"] = f"도착 기준 시각 = 면접 시작 − 도착 여유 {basis['arrival_buffer_min']}분"
+    if basis.get("trip_type") == "ONE_WAY":
+        basis["trip_rule"] = "편도로 계산했습니다 (가는 편만, 예산도 가는 편과 비교). 귀가편이 필요하면 '왕복으로'라고 말하면 됩니다"
     common = {"basis": basis, "excluded": [e["reason"] for e in excl if e.get("stage") != "candidates"][:8],
               "candidate_excluded": list(dict.fromkeys(e["reason"] for e in excl if e.get("stage") == "candidates"))[:5],
               "evidence": evidence(state), "replan_count": state.get("replan_count", 0),
@@ -281,11 +281,14 @@ def render_text(r: dict[str, Any]) -> str:
              f"- 집 출발 {ob['home_depart']} → 면접장 도착 {ob['venue_arrive']} (도착 기준 {ob['deadline']}, 여유 {ob['slack_min']}분)"]
     if rt.get("service"):
         lines.append(f"- 귀가 {rt['service']} → 집 도착 {rt['home_arrive']}")
+    elif rt.get("status") == "NOT_NEEDED":
+        lines.append("- 귀가편: 편도로 계산해 정하지 않았습니다 (필요하면 '왕복으로'라고 말해 주세요)")
     elif rt.get("status") == "END_UNKNOWN":
         lines.append("- 귀가편: 면접 종료 시각을 몰라 정하지 않았습니다 (요금은 대표 요금으로 반영)")
     else:
         lines.append("- 귀가편: 면접 당일 돌아오는 편이 없습니다")
-    lines.append(f"- 왕복 {_won((c['cost'] or {}).get('round_trip_krw'))} · {(c['budget'] or {}).get('message', '')}")
+    trip = "편도" if rt.get("status") == "NOT_NEEDED" else "왕복"
+    lines.append(f"- {trip} {_won((c['cost'] or {}).get('round_trip_krw'))} · {(c['budget'] or {}).get('message', '')}")
     lines += [f"- {n}" for n in c["notes"]]
     lines += [f"- 겹치는 일정: {e['message']}" for e in c["overlapping_events"]]
     for lk in c["links"]:
@@ -307,6 +310,7 @@ SYSTEM = """당신은 면접 이동 플래너입니다. 아래 사실(JSON)만�
 - 시각·요금·날짜·링크는 사실에 있는 값만 그대로 씁니다. 계산하거나 새 숫자를 만들지 않습니다.
 - 도착 기준 시각은 basis.deadline_rule 대로 설명합니다 (환승 여유와 다릅니다).
 - candidate_excluded(처음부터 비교에서 뺀 후보)는 묻지 않으면 말하지 않습니다.
+- basis.trip_rule 이 있으면 편도입니다. 귀가편·왕복 비용을 말하지 말고 편도 비용으로 설명한 뒤 trip_rule 안내를 덧붙입니다.
 - 동선 안이면 추천 안(가는 편, 귀가편, 왕복 비용과 예산), 판단 기준(도착 기준 시각), 주의 메모, 예약 링크와 예매 기한,
   다른 안·제외 사유를 짧게 정리합니다. 잔여석은 예약 화면에서 확인하라고 덧붙입니다.
 - 조건을 만족하는 안이 없으면 어떤 제약 때문인지와 완화 제안을 알려 줍니다.

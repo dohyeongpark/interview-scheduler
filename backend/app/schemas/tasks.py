@@ -34,6 +34,14 @@ Role = Literal[
     "fact",                     # 사실 질문용 조회 (FACT_QUERY)
 ]
 
+RETURN_ROLES = frozenset({"inbound_timetable", "back_access", "back_egress"})   # 편도면 만들지 않는 귀가 작업
+
+
+def is_one_way(constraints: dict[str, Any] | None) -> bool:
+    """trip_type 이 ONE_WAY 일 때만 편도. 말하지 않았거나 지웠으면(None) 왕복 [결정 2026-11-19]."""
+    return (constraints or {}).get("trip_type") == "ONE_WAY"
+
+
 ROLE_TOOL: dict[str, str] = {
     "venue_geocode": "geocode_place", "origin_geocode": "geocode_place", "routes": "search_intercity_routes",
     "outbound_timetable": "get_timetable", "inbound_timetable": "get_timetable",

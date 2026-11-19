@@ -249,6 +249,7 @@ class ReturnStatus(str, Enum):
     SELECTED = "SELECTED"          # 귀가편을 골랐음
     END_UNKNOWN = "END_UNKNOWN"    # 면접 종료 시각이 없어 귀가편 시각을 정하지 않음
     NO_SERVICE = "NO_SERVICE"      # 종료 후 탈 수 있는 편이 없음 (막차 이후)
+    NOT_NEEDED = "NOT_NEEDED"      # 편도 — 귀가편을 계산하지 않음 [결정 2026-11-19]
 
 
 class ReturnCheck(BaseModel):
@@ -352,12 +353,24 @@ def _sum(items: list[CostItem]) -> int | None:
     return None if any(i.fare_krw is None for i in items) else sum(i.fare_krw for i in items)  # type: ignore[misc]
 
 
+def one_way_return() -> ReturnChoice:
+    return ReturnChoice(status=ReturnStatus.NOT_NEEDED, reasons=["편도로 계산해 귀가편은 정하지 않았습니다"])
+
+
 def round_trip_cost(outbound: Service, access: CityLeg, egress: CityLeg,
-                    ret: ReturnChoice, back_access: CityLeg, back_egress: CityLeg) -> RoundTripCost:
-    """왕복 교통비 = 가는 편(시내 + 도시 간 + 시내) + 귀가편(시내 + 도시 간 + 시내). 지어내지 않는다 (FR-08)."""
+                    ret: ReturnChoice, back_access: CityLeg | None, back_egress: CityLeg | None) -> RoundTripCost:
+    """왕복 교통비 = 가는 편(시내 + 도시 간 + 시내) + 귀가편(시내 + 도시 간 + 시내). 지어내지 않는다 (FR-08).
+
+    편도(NOT_NEEDED)면 귀가편 항목 없이 가는 편만 → round_trip_krw 는 '이번 이동 합계'(= 가는 편), return_krw 는 None.
+    """
     out_items = [CostItem(label="가는 편 시내(집 → 출발역)", fare_krw=access.fare_krw),
                  CostItem(label=f"가는 편 {outbound.label()}", fare_krw=outbound.fare_krw),
                  CostItem(label="가는 편 시내(도착역 → 면접장)", fare_krw=egress.fare_krw)]
+    if ret.status is ReturnStatus.NOT_NEEDED:
+        pending = [f"{i.label} 요금을 확인하지 못했습니다" for i in out_items if i.fare_krw is None]
+        out_sum = _sum(out_items)
+        return RoundTripCost(items=out_items, outbound_krw=out_sum, return_krw=None, round_trip_krw=out_sum,
+                             pending=pending)
     ret_label = f"귀가편 {ret.recommended.service.label()}" if ret.recommended else f"귀가편 ({ret.fare_basis})"
     back_items = [CostItem(label="귀가편 시내(면접장 → 역)", fare_krw=back_access.fare_krw),
                   CostItem(label=ret_label, fare_krw=ret.fare_krw),
