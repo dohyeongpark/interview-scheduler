@@ -34,3 +34,16 @@ def delete_session_logs(session_id: str, db_path: Path | None = None) -> int:
     finally:
         conn.close()
     return n
+
+
+def list_sessions(db_path: Path | None = None) -> list[dict[str, Any]]:
+    """세션별 요약 (최근 순): 첫·마지막 이벤트 시각, run 수, 이벤트 수, 오류·재계획 수."""
+    conn = connect(db_path or get_settings().db_path)
+    try:
+        rows = conn.execute(
+            "SELECT session_id, MIN(ts) AS started_at, MAX(ts) AS last_at, COUNT(DISTINCT run_id) AS runs,"
+            " COUNT(*) AS events, SUM(type = 'error') AS errors, SUM(type = 'replan') AS replans"
+            " FROM execution_logs GROUP BY session_id ORDER BY MAX(id) DESC").fetchall()
+    finally:
+        conn.close()
+    return [dict(r) for r in rows]

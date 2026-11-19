@@ -147,3 +147,92 @@ def apply_interview_change(interview_id: int, changes: list[dict[str, Any]], sou
     finally:
         conn.close()
     return {"interview": get_interview(interview_id, db_path), "affected_plans": affected, "warnings": warnings}
+
+
+# ---- 대화 초안 저장·수정 (M4) ----
+
+DRAFT_KEYS = ("company", "start_at", "end_at", "location_name", "address", "lat", "lng", "dress_code", "notes")
+
+
+def list_interviews(session_id: str | None = None, db_path: Path | None = None) -> list[dict[str, Any]]:
+    sql, params = "SELECT * FROM interviews", []
+    if session_id:
+        sql += " WHERE session_id = ?"
+        params.append(session_id)
+    conn = connect(_path(db_path))
+    try:
+        rows = conn.execute(sql + " ORDER BY start_at IS NULL, start_at, id", params).fetchall()
+    finally:
+        conn.close()
+    return [_row(r) for r in rows]
+
+
+def upsert_draft(session_id: str, draft: dict[str, Any], interview_id: int | None = None, source: str = "PASTE",
+                 db_path: Path | None = None) -> int:
+    """대화 맥락의 면접 → DB. 확인(CONFIRMED)된 면접은 대화로 덮어쓰지 않는다 (변경은 변경 안내 확인으로만)."""
+    if interview_id is not None:
+        cur = get_interview(interview_id, db_path)
+        if cur is not None:
+            if cur["status"] == "CONFIRMED":
+                return interview_id
+            sets = {k: draft.get(k) for k in DRAFT_KEYS}
+            conn = connect(_path(db_path))
+            try:
+                conn.execute(f"UPDATE interviews SET {', '.join(f'{k} = ?' for k in sets)}, items_to_bring = ?,"
+                             " source_quotes = ?, updated_at = ? WHERE id = ?",
+                             (*sets.values(), json.dumps(draft.get("items_to_bring") or [], ensure_ascii=False),
+                              json.dumps(draft.get("source_quotes") or {}, ensure_ascii=False), now_iso(), interview_id))
+                conn.commit()
+            finally:
+                conn.close()
+            return interview_id
+    return create_interview(session_id, draft, source="MAIL" if source == "MAIL" else "PASTE", status="DRAFT",
+                            db_path=db_path)
+
+
+def update_interview(interview_id: int, fields: dict[str, Any], confirm: bool, source: str = "USER_EDIT",
+                     db_path: Path | None = None) -> dict[str, Any]:
+    """PATCH /api/interviews/{id}: 사용자가 고친 값 반영 + confirm 이면 CONFIRMED.
+
+    DRAFT 를 고치면 이력 없이 반영, CONFIRMED 를 고치면 apply_interview_change 로 이력·계획 재검토까지 처리한다.
+    """
+    cur = get_interview(interview_id, db_path)
+    if cur is None:
+        raise LookupError(f"면접이 없습니다: {interview_id}")
+    bad = set(fields) - set(EDITABLE)
+    if bad:
+        raise ValueError(f"수정할 수 없는 항목: {', '.join(sorted(bad))}")
+    changes = [{"field": k, "old": cur.get(k), "new": v, "quote": None} for k, v in fields.items() if cur.get(k) != v]
+    result: dict[str, Any] = {"affected_plans": [], "warnings": []}
+    if changes and cur["status"] == "CONFIRMED":
+        result = apply_interview_change(interview_id, changes, source, db_path)
+    elif changes:
+        conn = connect(_path(db_path))
+        try:
+            cols = ", ".join(f"{c['field']} = ?" for c in changes)
+            conn.execute(f"UPDATE interviews SET {cols}, updated_at = ? WHERE id = ?",
+                         (*[c["new"] for c in changes], now_iso(), interview_id))
+            conn.commit()
+        finally:
+            conn.close()
+    if confirm and cur["status"] != "CONFIRMED":
+        conn = connect(_path(db_path))
+        try:
+            conn.execute("UPDATE interviews SET status = 'CONFIRMED', updated_at = ? WHERE id = ?", (now_iso(), interview_id))
+            conn.commit()
+        finally:
+            conn.close()
+    return {"interview": get_interview(interview_id, db_path), "affected_plans": result["affected_plans"],
+            "warnings": result["warnings"]}
+
+
+def delete_interview(interview_id: int, db_path: Path | None = None) -> bool:
+    conn = connect(_path(db_path))
+    try:
+        if conn.execute("SELECT 1 FROM travel_plans WHERE interview_id = ? LIMIT 1", (interview_id,)).fetchone():
+            raise ValueError("연결된 이동 계획이 있어 삭제할 수 없습니다. 계획을 먼저 지워 주세요.")
+        n = conn.execute("DELETE FROM interviews WHERE id = ?", (interview_id,)).rowcount
+        conn.commit()
+    finally:
+        conn.close()
+    return n > 0
