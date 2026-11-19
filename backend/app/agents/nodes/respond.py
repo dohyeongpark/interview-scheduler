@@ -128,6 +128,7 @@ def option_card(o: dict[str, Any]) -> dict[str, Any]:
         "cost": o.get("cost"), "budget": o.get("budget"), "lodging_depart_by": o.get("lodging_depart_by"),
         "overlapping_events": o.get("overlapping_events") or [], "notes": notes, "links": links,
         "timeline_outbound": o.get("timeline_outbound"), "timeline_return": o.get("timeline_return"),
+        "map": o.get("map"),
     }
 
 

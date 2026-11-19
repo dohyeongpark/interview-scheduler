@@ -71,6 +71,9 @@ class Settings:
     google_redirect_uri: str = "http://localhost:8000/api/auth/google/callback"
     google_auth_done_url: str = "/#/settings"   # 연결 후 이동할 곳 (설정 화면)
 
+    # 지도(카카오맵 JavaScript SDK). 브라우저 코드에 들어가는 공개용 키 — 카카오 콘솔의 웹 도메인 등록이 보호 수단
+    kakao_js_key: str = field(default="", repr=False)
+
     @property
     def vision_model_name(self) -> str:
         return self.vision_model or self.extract_model
@@ -147,6 +150,7 @@ def load_settings(env_file: Path | None = None) -> Settings:
         google_web_client_file=_path("GOOGLE_WEB_CLIENT_FILE", "secrets/google_web_client.json"),
         google_redirect_uri=_str("GOOGLE_REDIRECT_URI", "http://localhost:8000/api/auth/google/callback"),
         google_auth_done_url=_str("GOOGLE_AUTH_DONE_URL", "/#/settings"),
+        kakao_js_key=_str("KAKAO_JS_KEY"),
     )
 
 

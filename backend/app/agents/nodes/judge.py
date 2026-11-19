@@ -20,6 +20,7 @@ from langgraph.runtime import Runtime
 from app.agents.judge_options import JudgeInput, RouteData, judge as judge_options
 from app.agents.judge_rules import Buffers, CityLeg, Constraints, Service
 from app.agents.main_graph import AgentContext, AgentState, request_replan
+from app.agents.route_map import build_map
 from app.agents.timeutil import at, to_kst
 from app.schemas.tasks import RETURN_ROLES, is_one_way
 
@@ -72,7 +73,8 @@ def collect_routes(results: dict[str, Any], one_way: bool = False
     roles = _by_role(results)
     info: dict[str, Any] = {"venue": _single_data(roles.get("venue_geocode", [])),
                             "origin": _single_data(roles.get("origin_geocode", [])),
-                            "lodging_area": _single_data(roles.get("lodging_area", [])), "same_city": False}
+                            "lodging_area": _single_data(roles.get("lodging_area", [])), "same_city": False,
+                            "terminals": {}}   # 후보 label → {from, to} 터미널 ({name, lat, lng}) — 지도용
     excluded: list[dict[str, Any]] = []
     routes_data = _single_data(roles.get("routes", []))
     if routes_data is None:
@@ -91,6 +93,7 @@ def collect_routes(results: dict[str, Any], one_way: bool = False
     for i, c in enumerate(routes_data.get("candidates") or []):
         label = f"{c.get('mode')} {(c.get('from_terminal') or {}).get('name')}→{(c.get('to_terminal') or {}).get('name')}"
         problems: list[str] = []
+        info["terminals"][label] = {"from": c.get("from_terminal"), "to": c.get("to_terminal")}
 
         legs: dict[str, CityLeg] = {}
         for role, desc in LEG_ROLES.items():
@@ -181,11 +184,15 @@ def judge(state: AgentState, runtime: Runtime[AgentContext]) -> dict[str, Any]:
 
     excluded += [e.model_dump(mode="json") for e in res.excluded]
     names = {r.label: (r.from_name, r.to_name) for r in routes}
+    cur = {**state, **upd}
+    home, venue = cur.get("origin") or {}, cur.get("interview") or {}   # 집·면접장 좌표 (이번 턴 또는 이전 턴에 찾은 값)
     options = []
     for o in res.options:
         frm, to = names.get(o.route, (None, None))
+        term = info["terminals"].get(o.route) or {}
         options.append({**o.view(), "mode": o.mode, "from_name": frm, "to_name": to,
-                        "notes": [*notes, *o.view()["notes"]], "detail": o.model_dump(mode="json")})
+                        "notes": [*notes, *o.view()["notes"]], "detail": o.model_dump(mode="json"),
+                        "map": build_map(o, term.get("from"), term.get("to"), home, venue)})
     trigger = [e["reason"] for e in excluded
                if e.get("stage") != "candidates" and e.get("kind") in (None, "SAME_DAY", "OVERNIGHT")][:6]
     upd.update(route_options=options, excluded=excluded, satisfied=res.satisfied, relax=res.relax,

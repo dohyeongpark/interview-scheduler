@@ -20,7 +20,7 @@ from typing import Any
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
-from app.api import chat, errors, go, google_oauth, interviews, logs, plans, settings as settings_api
+from app.api import chat, client_config, errors, go, google_oauth, interviews, logs, plans, settings as settings_api
 from app.config import BACKEND_DIR, Settings, get_settings
 from app.db import init_db
 from app.repositories.interviews import purge_past_interviews
@@ -82,6 +82,7 @@ def create_app(settings: Settings | None = None, *, agent: Any = None, validate:
     app.include_router(settings_api.router)
     app.include_router(google_oauth.router)
     app.include_router(go.router)
+    app.include_router(client_config.router)
 
     @app.get("/api/health", tags=["system"])
     def health() -> dict[str, str]:

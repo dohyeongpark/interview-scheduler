@@ -3,8 +3,13 @@ import { api } from "../api.js";
 import { toast } from "../store.js";
 import { daysUntil, hm, mdhm, parseDate, won } from "../util.js";
 import { BookingLink, Icon, Md } from "./common.js";
+import { RouteMap } from "./map.js";
 
 const { ref, computed } = Vue;
+
+const wideQuery = window.matchMedia("(min-width: 1024px)");
+const wide = ref(wideQuery.matches);   // 모듈 하나가 한 번만 듣는다
+wideQuery.addEventListener("change", (e) => { wide.value = e.matches; });
 
 export const KIND_TITLE = { SAME_DAY: "당일 이동", OVERNIGHT: "전날 이동 + 1박", BUDGET: "저렴한 안" };
 const MODE = { TRAIN: "열차", EXPRESS_BUS: "고속버스", INTERCITY_BUS: "시외버스" };
@@ -25,10 +30,12 @@ const show = (v) => {
  *  당일 이동·추천·예산·편도·겹침 배지, 집 출발 → 면접장 도착, 귀가 집 도착, 왕복(편도) 비용, 조회 링크, 앞뒤 대안, 저장.
  *  도착 기준·예산 설명·메모·예매 기한은 답변 문장과 계획 화면에 있다. 이동 동선은 지도(작업 ④)에서 본다. */
 export const OptionCard = {
-  components: { BookingLink, Icon },
-  props: { card: Object, rec: Boolean, sessionId: String, interviewId: Number },
-  emits: ["send"],
+  components: { BookingLink, Icon, RouteMap },
+  props: { card: Object, rec: Boolean, selected: Boolean, inlineMap: Boolean, sessionId: String, interviewId: Number },
+  emits: ["send", "select"],
   setup(p) {
+    const mapOpen = ref(false);   // 지도는 펼칠 때 만든다 (접힌 곳에서는 크기가 0이라 지도가 깨짐)
+    const onToggle = (e) => { if (e.target.open) mapOpen.value = true; };
     const saving = ref(false);
     const saved = ref(null);
     const ret = computed(() => p.card.return || {});
@@ -45,10 +52,10 @@ export const OptionCard = {
         toast("계획에 저장했습니다.");
       } catch (e) { toast(e.message); } finally { saving.value = false; }
     }
-    return { ret, oneWay, overnight, budget, budgetBadge, overlaps, save, saving, saved, KIND_TITLE, routeText, won };
+    return { ret, oneWay, overnight, budget, budgetBadge, overlaps, save, saving, saved, mapOpen, onToggle, KIND_TITLE, routeText, won };
   },
   template: `
-  <article class="card opt" :class="{ rec }">
+  <article class="card opt" :class="{ rec, sel: selected }" @click="$emit('select')">
     <div>
       <div class="row">
         <span class="opt-title">{{ KIND_TITLE[card.kind] || card.kind }}</span>
@@ -88,6 +95,11 @@ export const OptionCard = {
     <div class="links" v-if="card.links && card.links.length">
       <BookingLink v-for="(lk, i) in card.links" :key="i" :link="lk" :leg="lk.leg"/>
     </div>
+
+    <details v-if="inlineMap && card.map" class="map-details" @toggle="onToggle">
+      <summary class="small row" style="color:var(--accent);font-weight:600">이동 동선 지도 <Icon class="chev" name="chev" :size="14"/></summary>
+      <div style="margin-top:8px"><RouteMap v-if="mapOpen" :map="card.map"/></div>
+    </details>
 
     <details v-if="card.alternatives && card.alternatives.length">
       <summary class="small muted row">앞뒤 대안 편 {{ card.alternatives.length }}개 <Icon class="chev" name="chev" :size="14"/></summary>
@@ -200,23 +212,33 @@ export const ChangeCard = {
 
 /** 한 답변 블록: 문장 + kind 별 카드 */
 export const AnswerBlock = {
-  components: { Md, OptionCard, NoticeCard, ChangeCard, Icon },
+  components: { Md, OptionCard, NoticeCard, ChangeCard, Icon, RouteMap },
   props: { msg: Object, sessionId: String },
   emits: ["send"],
   setup(p) {
     const r = computed(() => p.msg.response || {});
     const cards = computed(() => (r.value.recommended ? [r.value.recommended, ...(r.value.others || [])] : []));
+    const selected = ref(0);   // PC: 오른쪽 지도에 보여 줄 카드
+    const sideMap = computed(() => (wide.value && cards.value[selected.value] ? cards.value[selected.value].map : null));
     const sources = computed(() => (r.value.evidence || []).filter((e) => e.ok).map((e) => e.source));
-    return { r, cards, sources, mdhm };
+    return { r, cards, sources, mdhm, wide, selected, sideMap, KIND_TITLE };
   },
   template: `
   <div class="stack">
     <Md :text="msg.answer"/>
 
     <template v-if="msg.kind === 'plan'">
-      <div class="options" :class="{ many: cards.length > 1 }">
-        <OptionCard v-for="(c, i) in cards" :key="c.option_id" :card="c" :rec="i === 0"
-          :session-id="sessionId" :interview-id="msg.interview_id" @send="$emit('send', $event)"/>
+      <div class="plan-layout" :class="{ withmap: sideMap }">
+        <div class="options" :class="{ many: cards.length > 1 && !wide }">
+          <OptionCard v-for="(c, i) in cards" :key="c.option_id" :card="c" :rec="i === 0"
+            :selected="wide && cards.length > 1 && i === selected" :inline-map="!wide"
+            :session-id="sessionId" :interview-id="msg.interview_id" @select="selected = i" @send="$emit('send', $event)"/>
+        </div>
+        <aside v-if="sideMap" class="map-side">
+          <div class="between small muted"><span><strong style="color:var(--text)">이동 동선</strong> · {{ KIND_TITLE[cards[selected].kind] || '' }}</span>
+            <span v-if="cards.length > 1">카드를 누르면 바뀝니다</span></div>
+          <RouteMap :map="sideMap" :key="cards[selected].option_id"/>
+        </aside>
       </div>
     </template>
 

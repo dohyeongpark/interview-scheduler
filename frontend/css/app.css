@@ -331,3 +331,33 @@ pre.payload {
 
 .steps-now { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; min-height: 32px; }
 .steps > summary.warn { color: var(--warn); }
+
+/* ---- 이동 동선 지도 (SPEC §6.5) ---- */
+.plan-layout { display: block; }
+@media (min-width: 1024px) {
+  .thread.wide { max-width: 1040px; }
+  .thread.wide .md { max-width: 760px; }
+  .plan-layout.withmap { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; align-items: start; }
+  .plan-layout .opt { cursor: pointer; }
+  .opt.sel { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent); }
+  .map-side { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 8px; }
+}
+.route-map-wrap { position: relative; }
+.route-map { height: 340px; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: var(--surface-2); }
+@media (max-width: 599px) { .route-map { height: 300px; } }
+.map-loading { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.map-fallback { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.map-fallback li { display: flex; gap: 10px; align-items: baseline; }
+.map-fallback .nm { font-weight: 600; min-width: 64px; }
+/* 지도 위 점·라벨은 지도(밝은 배경)에 맞춰 늘 같은 색 */
+.mk { position: relative; width: 0; height: 0; font: 12px/1.35 var(--font); }
+.mk .dot { position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 50%; background: #2f6f68;
+  border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .35); }
+.mk.venue .dot { background: #c0392b; }
+.mk.from .dot, .mk.to .dot { background: #3d5a80; }
+.mk .card { position: absolute; top: -24px; white-space: nowrap; background: #fff; color: #24231f; border: 1px solid #d8d5cc;
+  border-radius: 10px; padding: 4px 8px; box-shadow: 0 2px 8px rgba(0, 0, 0, .18); }
+.mk.right .card { left: 12px; }
+.mk.left .card { right: 12px; }
+.mk .nm { font-weight: 700; }
+.mk .tm { color: #555; font-variant-numeric: tabular-nums; }
