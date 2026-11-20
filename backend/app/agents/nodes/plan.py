@@ -71,7 +71,24 @@ ROLE_TEMPLATES = {
                                    "{{t_routes.candidates}}", **{"from": v, "to": "{{item.to_terminal}}"}),
     "back_egress": lambda v, h: _t("t_back_egress", "search_city_route", "back_egress", "귀가 도착 터미널 → 집",
                                    "{{t_routes.candidates}}", **{"from": "{{item.from_terminal}}", "to": h}),
+    # 면접 전후 기존 일정 (충돌 알림용, 선택 정보)
+    "schedule": lambda v, h: _t("t_schedule", "list_schedule", "schedule", "면접 전후 기존 일정 확인",
+                                from_at="{{interview.window_from}}", to_at="{{interview.window_to}}"),
+    # 같은 도시 안 이동 (도시 간 후보가 없을 때): 시내 경로만 조회
+    "city_out": lambda v, h: _t("t_city_out", "search_city_route", "city_out", "집 → 면접장 시내 경로", **{"from": h, "to": v}),
+    "city_back": lambda v, h: _t("t_city_back", "search_city_route", "city_back", "면접장 → 집 시내 경로", **{"from": v, "to": h}),
 }
+
+
+def routes_same_city(state: dict[str, Any]) -> bool:
+    """이번 턴 T1(도시 간 후보) 결과가 '같은 도시'인가 — 그러면 도시 간 시간표 대신 시내 경로를 조회한다."""
+    for e in (state.get("tool_results") or {}).values():
+        if e.get("role") == "routes":
+            for it in e.get("items") or []:
+                r = it.get("result") or {}
+                if r.get("ok") and (r.get("data") or {}).get("same_city"):
+                    return True
+    return False
 
 
 def template_plan(state: AgentState, previous: list[Task]) -> TaskListOutput:
@@ -88,6 +105,15 @@ def template_plan(state: AgentState, previous: list[Task]) -> TaskListOutput:
         return TaskListOutput(tasks=tasks, plan_reason="안내 속 면접 장소를 좌표로 확인", strategy=None)
     if intent not in ROUTE_INTENTS:
         return TaskListOutput(tasks=[], plan_reason="표준 작업이 없는 의도", strategy=None)
+
+    if replan and routes_same_city(state):
+        if "city_out" in done_roles:
+            return TaskListOutput(tasks=[], plan_reason="같은 도시라 시내 경로를 이미 조회함", strategy="새로 시도할 방법 없음")
+        tasks, venue, home = _places(values)
+        tasks.append(ROLE_TEMPLATES["city_out"](venue, home))
+        if not is_one_way(state.get("constraints")):
+            tasks.append(ROLE_TEMPLATES["city_back"](venue, home))
+        return TaskListOutput(tasks=tasks, plan_reason="출발지와 면접장이 같은 도시 → 시내 경로 조회", strategy="시내 경로 조회 (같은 도시)")
 
     if replan:
         allow = (state.get("constraints") or {}).get("allow_overnight")
@@ -106,6 +132,7 @@ def template_plan(state: AgentState, previous: list[Task]) -> TaskListOutput:
 
     tasks, venue, home = _places(values)
     tasks += [ROLE_TEMPLATES[r](venue, home) for r in route_roles(state)]
+    tasks.append(ROLE_TEMPLATES["schedule"](venue, home))
     return TaskListOutput(tasks=tasks, plan_reason=(
         "면접장·출발지 좌표 → 도시 간 후보 → 가는 편 시간표 → 시내 구간 (편도라 귀가편 제외)" if is_one_way(state.get("constraints"))
         else "면접장·출발지 좌표 → 도시 간 후보 → 가는 편·귀가편 시간표 → 시내 구간"), strategy=None)
@@ -184,12 +211,16 @@ def plan(state: AgentState, runtime: Runtime[AgentContext]) -> dict[str, Any]:
     replan = bool(previous) and bool(state.get("replan_requested"))
 
     source = "llm"
-    try:
-        out: TaskListOutput = structured_call(llm_for("plan"), TaskListOutput,  # type: ignore[assignment]
-                                              build_messages(state, registry, previous), em, NODE, "작업 계획")
-    except LLMUnparsed:
+    if replan and routes_same_city(state):   # 같은 도시는 정해진 작업 (LLM 에 맡기지 않음)
         out, source = template_plan(state, previous), "template"
-        em.llm_decision(NODE, "템플릿 대체", "LLM 작업 계획을 받지 못해 표준 작업 목록을 씀")
+    else:
+        try:
+            out: TaskListOutput = structured_call(llm_for("plan"), TaskListOutput,  # type: ignore[assignment]
+                                                  build_messages(state, registry, previous), em, NODE, "작업 계획")
+        except LLMUnparsed:
+            out, source = template_plan(state, previous), "template"
+            em.llm_decision(NODE, "템플릿 대체", "LLM 작업 계획을 받지 못해 표준 작업 목록을 씀")
+
 
     v = validate_tasks(out, state, registry, previous)
     for r in v.rejected:
@@ -204,6 +235,12 @@ def plan(state: AgentState, runtime: Runtime[AgentContext]) -> dict[str, Any]:
             out, source = template_plan(state, previous), "template"
             v = validate_tasks(out, state, registry, previous)
             em.llm_decision(NODE, "템플릿 대체", f"동선 계산에 필요한 작업이 빠짐: {', '.join(lacking)}")
+
+    if not replan and state.get("intent") in ROUTE_INTENTS and "schedule" not in {t.role for t in v.tasks}:
+        # LLM 이 일정 조회를 빠뜨려도 넣는다. 면접 시각을 아직 모르면 값을 못 채워 조용히 건너뛴다
+        extra = validate_tasks(TaskListOutput(tasks=[ROLE_TEMPLATES["schedule"]("", "")], plan_reason="", strategy=None),
+                               state, registry, previous + v.tasks, replan=False)
+        v.tasks += extra.tasks
 
     if replan:
         em.replan(NODE, count=state.get("replan_count", 0), trigger=state.get("replan_trigger") or [],

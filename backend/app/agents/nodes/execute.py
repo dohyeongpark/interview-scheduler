@@ -21,7 +21,7 @@ from typing import Any
 from langgraph.runtime import Runtime
 
 from app.agents.main_graph import AgentContext, AgentState
-from app.schemas.tasks import Task, parse_ref
+from app.schemas.tasks import Task, parse_ref, OPTIONAL_ROLES
 from app.schemas.tool import ErrorCode, ToolResult
 
 NODE = "execute"
@@ -144,7 +144,7 @@ def run_task(task: Task, results: dict[str, Any], registry: Any, settings: Any, 
         entry["items"].append(rec)
         if res.ok:
             oks += 1
-        elif code in BLOCKING and blocking is None:
+        elif code in BLOCKING and blocking is None and task.role not in OPTIONAL_ROLES:
             blocking = res
 
     n = len(entry["items"])

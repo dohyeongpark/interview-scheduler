@@ -16,7 +16,7 @@ from typing import Any
 
 from langgraph.runtime import Runtime
 
-from app.agents.links import build_booking_link
+from app.agents.links import build_booking_link, build_citymap_link
 from app.agents.main_graph import AgentContext, AgentState
 from app.agents.timeutil import to_kst
 from app.config import TZ
@@ -98,12 +98,51 @@ def _card_link(leg: str, lk: dict[str, Any]) -> dict[str, Any]:
     return row
 
 
+def conflict_summary(card: dict[str, Any]) -> dict[str, int]:
+    """추천 안의 겹치는 일정 개수. moving = 이동 중(가는 길·귀갓길) 겹침 → 조정 필요, interview = 면접 시간 겹침 → 확인 필요."""
+    evs = card.get("overlapping_events") or []
+    moving = sum(1 for e in evs if e.get("while_moving"))
+    return {"count": len(evs), "moving": moving, "interview": len(evs) - moving}
+
+
+def conflict_notice(r: dict[str, Any]) -> list[tuple[str, str]]:
+    """사용자에게 알릴 일정 충돌 안내 [(문장에 꼭 들어갈 말, 문장)]. 판정은 겹침 목록(코드)이 한다 — LLM 이 아니라."""
+    out: list[tuple[str, str]] = []
+    cf = r.get("conflicts") or {}
+    if cf.get("moving"):
+        out.append(("조정", "기존 일정과 이동 시간이 겹쳐 조정이 필요합니다. 일정을 옮기거나 다른 동선을 골라 주세요."))
+    if cf.get("interview"):
+        out.append(("면접 시간", "면접 시간에 걸친 일정이 있습니다. 그 면접 일정이 아니라면 확인해 주세요."))
+    if (r.get("schedule_check") or {}).get("status") == "FAILED":
+        out.append(("캘린더", "캘린더를 확인하지 못해 일정 충돌은 확인하지 못했습니다 (설정에서 Google 연결 상태를 확인해 주세요)."))
+    return out
+
+
+def llm_view(r: dict[str, Any]) -> dict[str, Any]:
+    """답변 LLM 에 보낼 사실. 뺀 메일 제목, 일정 제목·시각은 보내지 않는다 (개수·구간만) — 제목은 화면 카드가 보여 준다."""
+    out = {k: v for k, v in r.items() if k not in ("evidence", "dropped")}
+    if "dropped" in r:
+        out["dropped_count"] = len(r["dropped"])
+    if r.get("kind") == "plan":
+        def strip(c: dict[str, Any]) -> dict[str, Any]:
+            return {**c, "overlapping_events": [{"phase": e.get("phase"), "while_moving": e.get("while_moving")}
+                                                for e in c.get("overlapping_events") or []]}
+        out["recommended"] = strip(r["recommended"])
+        out["others"] = [strip(c) for c in r.get("others") or []]
+        out["conflict_notice"] = [t for _, t in conflict_notice(r)]
+    return out
+
+
 def option_card(o: dict[str, Any]) -> dict[str, Any]:
     d = o.get("detail") or {}
     out = (d.get("outbound") or {}).get("service") or {}
     ret = ((d.get("return_choice") or {}).get("recommended") or {}).get("service") or {}
     links, notes = [], list(o.get("notes") or [])
-    if o.get("from_name") and o.get("to_name") and out.get("depart_at"):
+    if o.get("mode") == "CITY":   # 같은 도시: 편명이 없으니 길찾기 링크
+        pts = (o.get("map") or {}).get("points") or []
+        if len(pts) >= 2 and out.get("depart_at"):
+            links.append({"leg": "길찾기", **build_citymap_link(pts[0], pts[-1], out["depart_at"])})
+    elif o.get("from_name") and o.get("to_name") and out.get("depart_at"):
         lk = build_booking_link(o["mode"], o["from_name"], o["to_name"], out["depart_at"], out.get("service_type"))
         links.append(_card_link("가는 편", lk))
         if ret.get("depart_at"):
@@ -211,6 +250,8 @@ def build_response(state: AgentState, today: date) -> dict[str, Any]:
     basis = dict(state.get("judge_basis") or {})
     if basis.get("arrival_buffer_min") is not None:
         basis["deadline_rule"] = f"도착 기준 시각 = 면접 시작 − 도착 여유 {basis['arrival_buffer_min']}분"
+    if basis.get("same_city"):
+        basis["city_rule"] = "출발지와 면접장이 같은 도시라 열차·버스 편명 없이 대중교통 평균 소요 시간으로 계산했습니다 (시간표가 아님)"
     if basis.get("trip_type") == "ONE_WAY":
         basis["trip_rule"] = "편도로 계산했습니다 (가는 편만, 예산도 가는 편과 비교). 귀가편이 필요하면 '왕복으로'라고 말하면 됩니다"
     common = {"basis": basis, "excluded": [e["reason"] for e in excl if e.get("stage") != "candidates"][:8],
@@ -219,7 +260,8 @@ def build_response(state: AgentState, today: date) -> dict[str, Any]:
               "interview": {k: (state.get("interview") or {}).get(k) for k in ("company", "start_at", "end_at", "address",
                                                                              "location_name")}}
     if cards:
-        return {"kind": "plan", "recommended": cards[0], "others": cards[1:], "booking": booking(state, today), **common}
+        return {"kind": "plan", "recommended": cards[0], "others": cards[1:], "booking": booking(state, today),
+                "conflicts": conflict_summary(cards[0]), "schedule_check": basis.get("schedule_check"), **common}
     return {"kind": "unsatisfied", "relax": state.get("relax") or [], "strategy": state.get("plan_strategy"), **common}
 
 
@@ -317,6 +359,7 @@ def render_text(r: dict[str, Any]) -> str:
     trip = "편도" if rt.get("status") == "NOT_NEEDED" else "왕복"
     lines.append(f"- {trip} {_won((c['cost'] or {}).get('round_trip_krw'))} · {(c['budget'] or {}).get('message', '')}")
     lines += [f"- {n}" for n in c["notes"]]
+    lines += [f"- ⚠ {t}" for _, t in conflict_notice(r)]
     lines += [f"- 겹치는 일정: {e['message']}" for e in c["overlapping_events"]]
     for lk in c["links"]:
         lines.append(f"- {lk['leg']} 예약: {lk['label']} {lk['url']} ({lk['conditions']})")
@@ -337,6 +380,8 @@ SYSTEM = """당신은 면접 이동 플래너입니다. 아래 사실(JSON)만�
 - 시각·요금·날짜·링크는 사실에 있는 값만 그대로 씁니다. 계산하거나 새 숫자를 만들지 않습니다.
 - 도착 기준 시각은 basis.deadline_rule 대로 설명합니다 (환승 여유와 다릅니다).
 - candidate_excluded(처음부터 비교에서 뺀 후보)는 묻지 않으면 말하지 않습니다.
+- basis.city_rule 이 있으면 같은 도시 안 이동입니다. 편명·열차 얘기 없이 시내 대중교통 소요 시간 기준이라고 한 줄 덧붙입니다.
+- conflict_notice 가 있으면 그 내용을 빠짐없이 한 줄로 알립니다. 일정 제목·시각은 쓰지 않습니다 (카드가 보여 줍니다).
 - basis.trip_rule 이 있으면 편도입니다. 귀가편·왕복 비용을 말하지 말고 편도 비용으로 설명한 뒤 trip_rule 안내를 덧붙입니다.
 - 동선 안이면 추천 안(가는 편, 귀가편, 왕복 비용과 예산), 판단 기준(도착 기준 시각), 주의 메모, 예약 링크와 예매 기한,
   다른 안·제외 사유를 짧게 정리합니다. 잔여석은 예약 화면에서 확인하라고 덧붙입니다.
@@ -374,8 +419,7 @@ def respond(state: AgentState, runtime: Runtime[AgentContext]) -> dict[str, Any]
         if llm_for is None:
             from app.agents.llm import get_llm as llm_for
         # 뺀 메일의 제목·보낸 사람은 LLM 에 보내지 않고 개수만 알린다
-        facts = json.dumps({**{k: v for k, v in r.items() if k not in ("evidence", "dropped")},
-                            **({"dropped_count": len(r["dropped"])} if "dropped" in r else {})}, ensure_ascii=False, default=str)
+        facts = json.dumps(llm_view(r), ensure_ascii=False, default=str)
         try:
             msg = llm_for("plan").invoke([("system", SYSTEM), ("human", f"사용자: {state.get('user_input')}\n사실: {facts}")])
             text = (getattr(msg, "content", msg) or "").strip() if not isinstance(msg, str) else msg.strip()
@@ -388,6 +432,11 @@ def respond(state: AgentState, runtime: Runtime[AgentContext]) -> dict[str, Any]
                 answer, source = text, "llm"
         except Exception as e:  # noqa: BLE001 — 답변 문장 실패는 코드 문장으로 대신
             ctx.emitter.llm_decision(NODE, "응답 교체", f"LLM 호출 실패 ({type(e).__name__})")
+
+    if r["kind"] == "plan" and source == "llm":   # 일정 충돌 알림은 LLM 이 빠뜨려도 붙인다
+        missing = [t for key, t in conflict_notice(r) if key not in answer]
+        if missing:
+            answer += "\n\n" + "\n".join(f"⚠ {t}" for t in missing)
 
     upd: dict[str, Any] = {"answer": answer, "response": {**r, "answer_source": source}}
     if r["kind"] == "plan":

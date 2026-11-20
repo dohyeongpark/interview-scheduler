@@ -5,6 +5,7 @@ POST /api/chat
   - multipart/form-data: message, session_id?, notice_text?, files[] (≤ 4, 스크린샷·.txt·.eml)
     첨부는 그래프 밖에서 build_notice_input() 으로 글자만 뽑아 notice_text 로 넘긴다 → 이미지가 체크포인트에 남지 않음
     AttachmentError → code.http_status (413·415·422·502) + 안내 문구
+DELETE /api/chat/{session_id}  204 — 대화 삭제: 서버에 남은 대화 맥락(체크포인트)과 실행 기록을 지운다. 저장한 면접·계획은 그대로
 GET /api/chat/stream?session_id&message — SSE. 실행 이벤트(step)를 흘리고 마지막에 answer(위 응답과 같은 구조)
 
 턴이 끝나면 대화 맥락의 면접을 DB 에 DRAFT 로 저장하고 id 를 맥락에 되돌려 넣는다 (계획 저장·면접 확인 API 가 씀)
@@ -16,7 +17,7 @@ import json
 import threading
 from typing import Any
 
-from fastapi import APIRouter, Query, Request
+from fastapi import APIRouter, Query, Request, Response
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
@@ -26,6 +27,7 @@ from app.agents.notice_input import Attachment, AttachmentError, build_notice_in
 from app.api.errors import ApiProblem
 from app.events import Event, EventType, new_session_id
 from app.repositories import interviews as iv_repo
+from app.repositories.logs import delete_session_logs
 
 router = APIRouter(prefix="/api/chat", tags=["chat"])
 
@@ -166,6 +168,17 @@ def _sse(event: str, data: Any) -> str:
 
 STREAM_TYPES = {EventType.NODE_START, EventType.NODE_END, EventType.TOOL_CALL, EventType.TOOL_RESULT, EventType.REPLAN,
                 EventType.ERROR}
+
+
+@router.delete("/{session_id}", status_code=204, summary="대화 삭제 (맥락·실행 기록)")
+def delete_chat(session_id: str, request: Request) -> Response:
+    """기록이 없어도 204 — 브라우저에만 남은 대화도 지울 수 있어야 한다. 면접·계획은 지우지 않는다."""
+    agent = request.app.state.agent
+    delete_session_logs(session_id, agent.settings.db_path)
+    saver = getattr(agent.graph, "checkpointer", None)
+    if saver is not None and hasattr(saver, "delete_thread"):
+        saver.delete_thread(session_id)
+    return Response(status_code=204)
 
 
 @router.get("/stream", summary="한 턴 실행 (SSE: step 이벤트 → answer)")

@@ -80,6 +80,8 @@ def _svc(s: dict[str, Any] | None) -> dict[str, Any]:
 def legs_from_option(option: dict[str, Any]) -> tuple[list[dict[str, Any]], list[dict[str, Any]] | None]:
     """동선 안 → 가는 편·귀가편 구간 목록 (집 → 터미널 / 도시 간 편 / 터미널 → 목적지)."""
     d = option.get("detail") or {}
+    if d.get("city"):   # 같은 도시 안 이동: 시내 구간 하나씩 (도시 간 편 없음)
+        return d["city"]["outbound_legs"], d["city"].get("return_legs")
     ob = d.get("outbound") or {}
     s = _svc(ob.get("service"))
     frm, to = option.get("from_name") or "출발 터미널", option.get("to_name") or "도착 터미널"

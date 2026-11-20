@@ -11,6 +11,8 @@ from app.agents.plan_validator import validate_tasks
 from app.main import create_app
 from app.schemas.extract import IntentOutput
 from app.schemas.tasks import RETURN_ROLES, TaskListOutput, is_one_way
+
+INTERCITY_RETURN = {"inbound_timetable", "back_access", "back_egress"}   # 도시 간 안의 귀가 작업
 from app.tools.registry import default_registry
 from tests.agents.test_agent_e2e import S1, agent_for
 from tests.agents.test_analyze import cons, intent
@@ -62,7 +64,7 @@ def test_s1_round_then_one_way_then_round():
 
     first = a.turn("s_oneway", S1_MSG).state
     assert first["response"]["recommended"]["return"]["service"] == "KTX 341 15:51발"
-    assert RETURN_ROLES <= roles_run(first)
+    assert INTERCITY_RETURN <= roles_run(first)
 
     one = a.turn("s_oneway", "끝나고 서울에서 약속 있어서 가는 것만 알려줘").state
     assert one["constraints"]["trip_type"] == "ONE_WAY" and one["constraints"]["budget_krw"] == 120000   # 다른 제약은 유지
@@ -83,7 +85,7 @@ def test_s1_round_then_one_way_then_round():
 
     qs[IntentOutput].append(S1()[IntentOutput][0])
     fresh = a.turn("s_other", S1_MSG).state
-    assert fresh["constraints"].get("trip_type") is None and RETURN_ROLES <= roles_run(fresh)       # 새 대화는 왕복
+    assert fresh["constraints"].get("trip_type") is None and INTERCITY_RETURN <= roles_run(fresh)       # 새 대화는 왕복
 
 
 def test_save_one_way_plan_has_no_return():

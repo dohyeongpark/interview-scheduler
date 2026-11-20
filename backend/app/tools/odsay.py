@@ -31,6 +31,10 @@ CITY_MIN_PER_KM = 3          # 후보 순위용 시내 이동 추정: 직선 1km
 FAR_ACCESS_KM = 20           # 출발역이 이 거리와 (가장 가까운 출발역 거리 × 2) 중 큰 값보다 멀면 제외 [가정]
 FAR_ACCESS_RATIO = 2
 WEEKDAYS = "월화수목금토일"   # date.weekday() 순서
+# ODsay 는 구미→대구처럼 광역 시내버스가 이어지는 구간을 '도시 안 이동'(searchType 0)으로 돌려준다 (145분·48km 시내버스 환승).
+# 시내 경로가 이만큼 길면 도시 간(열차·고속·시외버스)이 더 맞을 수 있어 SearchType=1 로 도시 간 후보를 다시 조회한다 [사용 후 수정 2026-11-20]
+CITY_TRIP_LONG_MIN = 100     # 시내 최단 경로가 이 분 이상이면
+CITY_TRIP_LONG_M = 40_000    # 또는 경로 거리가 이 m 이상이면 도시 간 후보를 확인
 WALK_M_PER_MIN = 67          # 도보 4km/h [가정]
 WALK_DETOUR = 1.3            # 직선 거리 대비 실제 도보 거리 [가정]
 
@@ -222,13 +226,39 @@ def build_candidates(result: dict, origin: LatLng | None = None,
     return candidates, excluded
 
 
+def _city_trip_is_long(result: dict) -> bool:
+    """ODsay 시내(searchType 0) 결과의 최단 경로가 도시 간 이동 수준으로 긴가."""
+    infos = [p.get("info") or {} for p in result.get("path") or []]
+    if not infos:
+        return False
+    best = min(infos, key=lambda i: i.get("totalTime", 1e9))
+    return best.get("totalTime", 0) >= CITY_TRIP_LONG_MIN or best.get("totalDistance", 0) >= CITY_TRIP_LONG_M
+
+
 @safe_tool
 def search_intercity_routes(origin: LatLng | dict, destination: LatLng | dict,
                             settings: Settings | None = None) -> ToolResult:
-    """T1. 도시 간 수단·터미널 쌍 후보. 같은 도시면 candidates 가 비고 same_city=true."""
+    """T1. 도시 간 수단·터미널 쌍 후보. 같은 도시면 candidates 가 비고 same_city=true.
+
+    ODsay 가 시내(searchType 0)로 답해도 그 경로가 너무 길면(CITY_TRIP_LONG_*) SearchType=1 로 도시 간 후보를 다시 조회하고,
+    후보가 있으면 도시 간으로 본다 (구미→대구). 후보가 없으면 같은 도시로 둔다.
+    """
     s = settings or get_settings()
     args = IntercityInput(origin=origin, destination=destination)
-    result, cached = _call("searchPubTransPathT", _route_params(args.origin, args.destination), s)
+    params = _route_params(args.origin, args.destination)
+    result, cached = _call("searchPubTransPathT", params, s)
+
+    if result.get("searchType") == 0 and _city_trip_is_long(result):
+        try:
+            inter, inter_cached = _call("searchPubTransPathT", {**params, "SearchType": 1}, s)
+        except ApiError:
+            inter, inter_cached = None, cached
+        if inter and inter.get("searchType") != 0:
+            candidates, excluded = build_candidates(inter, args.origin, args.destination)
+            if candidates:
+                return ToolResult.success({"same_city": False, "candidates": candidates, "excluded": excluded},
+                                          cached=cached and inter_cached,
+                                          basis="시내 경로가 길어(광역 시내버스) 도시 간 경로로 다시 조회")
 
     if result.get("searchType") == 0:
         return ToolResult.success({"same_city": True, "candidates": [], "excluded": []}, cached=cached,

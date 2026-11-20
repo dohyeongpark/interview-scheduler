@@ -13,8 +13,10 @@ router = APIRouter(tags=["system"])
 
 class ClientConfig(BaseModel):
     kakao_js_key: str | None = None
+    schedule_backend: str = "local"   # 기존 일정 확인 방식: local(개발용 로컬 일정) | google(Google Calendar)
 
 
 @router.get("/api/config", response_model=ClientConfig, summary="화면용 공개 설정 (지도 키)")
 def client_config(request: Request) -> ClientConfig:
-    return ClientConfig(kakao_js_key=request.app.state.agent.settings.kakao_js_key or None)
+    s = request.app.state.agent.settings
+    return ClientConfig(kakao_js_key=s.kakao_js_key or None, schedule_backend=s.schedule_backend.value)

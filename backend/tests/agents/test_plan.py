@@ -243,7 +243,7 @@ def test_node_uses_llm_plan():
     llm_out.plan_reason = "LLM 이 고른 이유"
     upd, log, events = run_plan(STATE, [llm_out])
     assert upd["missing"] == [] and upd["plan_reason"] == "LLM 이 고른 이유"
-    assert upd["new_task_ids"][:3] == ["t_venue", "t_home", "t_routes"] and len(upd["task_list"]) == 9
+    assert upd["new_task_ids"][:3] == ["t_venue", "t_home", "t_routes"] and len(upd["task_list"]) == 10
     assert decisions(events) == ["계획"]
     final = [e for e in events if e.type is EventType.LLM_DECISION][-1].payload
     assert final["source"] == "llm" and final["reason"] == "LLM 이 고른 이유"
@@ -261,7 +261,7 @@ def test_node_replaces_incomplete_llm_plan_with_template():
 def test_node_falls_back_to_template_when_llm_fails():
     upd, _, events = run_plan(STATE, ["bad", "bad"])
     assert decisions(events)[:3] == ["재시도", "사용자 확인", "템플릿 대체"]
-    assert len(upd["new_task_ids"]) == 9
+    assert len(upd["new_task_ids"]) == 10
 
 
 def test_node_reports_rejections_and_corrections():
@@ -285,7 +285,7 @@ def test_node_replan_emits_event_and_keeps_previous_tasks():
           "replan_trigger": ["당일 이동 불가 — 10:40 도착"], "relax": ["출발을 05:24로 당기면 가능"]}
     llm_out = template_plan(st, first)
     upd, log, events = run_plan(st, [llm_out])
-    assert upd["new_task_ids"] == ["t_out_prev", "t_lodging"] and len(upd["task_list"]) == 11
+    assert upd["new_task_ids"] == ["t_out_prev", "t_lodging"] and len(upd["task_list"]) == 12
     [rp] = [e for e in events if e.type is EventType.REPLAN]
     assert rp.node == "plan" and rp.payload == {"count": 1, "trigger": ["당일 이동 불가 — 10:40 도착"],
                                                 "strategy": "전날 이동 안 추가 (SPEC §5.4 ③)"}

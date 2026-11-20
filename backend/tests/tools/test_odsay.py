@@ -12,6 +12,7 @@ import pytest
 from app.config import ToolMode, get_settings
 from app.schemas.tool import ErrorCode
 from app.tools import odsay
+from app.tools.base import ApiError
 
 BANWOLDANG = {"lat": 35.8655, "lng": 128.5936}
 GANGNAM = {"lat": 37.4979, "lng": 127.0276}
@@ -244,3 +245,64 @@ def test_parse_error(body, code):
 
 def test_parse_error_ok():
     assert odsay.parse_error(200, {"result": {}}) is None
+
+
+# ---- 구미→대구처럼 ODsay 가 시내(searchType 0)로 답하는 긴 구간 [사용 후 수정 2026-11-20] ----
+
+def _city_result(minutes: int, meters: int) -> dict:
+    return {"searchType": 0, "path": [{"pathType": 2, "info": {"totalTime": minutes, "totalDistance": meters, "payment": 1950},
+                                       "subPath": [{"trafficType": 2, "sectionTime": minutes}]}]}
+
+
+def _inter_result() -> dict:
+    train = {"pathType": 11, "info": {"totalTime": 27, "totalDistance": 40000}, "subPath": [{
+        "trafficType": 4, "sectionTime": 27, "distance": 40000, "startID": 1, "startName": "구미", "startX": 128.33, "startY": 36.13,
+        "endID": 2, "endName": "대구", "endX": 128.59, "endY": 35.87, "lane": [{"name": "무궁화호", "trainType": 4}]}]}
+    return {"searchType": 1, "path": [train]}
+
+
+def _fake_call(monkeypatch, responses: dict):
+    calls = []
+
+    def fake(endpoint, params, settings):
+        calls.append(dict(params))
+        key = params.get("SearchType", "default")
+        if isinstance(responses[key], Exception):
+            raise responses[key]
+        return responses[key], False
+    monkeypatch.setattr(odsay, "_call", fake)
+    return calls
+
+
+GUMI = {"lat": 36.1081, "lng": 128.414}
+DAEGU_DONGGU = {"lat": 35.8797, "lng": 128.6285}
+
+
+def test_long_city_route_is_rechecked_as_intercity(s, monkeypatch):
+    """시내 145분·48km 면 SearchType=1 로 도시 간을 다시 묻고, 후보가 있으면 도시 간으로 본다."""
+    calls = _fake_call(monkeypatch, {"default": _city_result(145, 47745), 1: _inter_result()})
+    r = odsay.search_intercity_routes(GUMI, DAEGU_DONGGU, settings=s)
+    assert r.ok and r.data["same_city"] is False and r.data["candidates"]
+    assert r.data["candidates"][0]["mode"] == "TRAIN" and r.data["candidates"][0]["from_terminal"]["name"] == "구미"
+    assert [c.get("SearchType") for c in calls] == [None, 1]
+    assert "도시 간 경로로 다시 조회" in r.meta.basis
+
+
+@pytest.mark.parametrize("minutes,meters", [(145, 20000), (60, 47745)])
+def test_either_long_time_or_long_distance_triggers_recheck(s, monkeypatch, minutes, meters):
+    calls = _fake_call(monkeypatch, {"default": _city_result(minutes, meters), 1: _inter_result()})
+    assert odsay.search_intercity_routes(GUMI, DAEGU_DONGGU, settings=s).data["same_city"] is False
+    assert len(calls) == 2
+
+
+def test_short_city_route_stays_same_city_without_second_call(s, monkeypatch):
+    calls = _fake_call(monkeypatch, {"default": _city_result(55, 18000)})
+    r = odsay.search_intercity_routes(DAEGU_DONGGU, BANWOLDANG, settings=s)
+    assert r.ok and r.data["same_city"] is True and len(calls) == 1
+
+
+def test_long_city_route_without_intercity_candidates_stays_same_city(s, monkeypatch):
+    for second in ({"searchType": 1, "path": []}, ApiError(ErrorCode.NO_RESULT, "없음"), {"searchType": 0, "path": []}):
+        _fake_call(monkeypatch, {"default": _city_result(145, 47745), 1: second})
+        r = odsay.search_intercity_routes(GUMI, DAEGU_DONGGU, settings=s)
+        assert r.ok and r.data["same_city"] is True, second

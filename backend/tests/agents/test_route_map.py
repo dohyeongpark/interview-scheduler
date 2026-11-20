@@ -83,7 +83,7 @@ def test_client_config_exposes_only_the_public_map_key():
                                              llm_api_key="LLM-SECRET")
         with TestClient(create_app(agent.settings, agent=agent, validate=False)) as c:
             r = c.get("/api/config")
-        assert r.status_code == 200 and r.json() == {"kakao_js_key": expect}
+        assert r.status_code == 200 and r.json() == {"kakao_js_key": expect, "schedule_backend": agent.settings.schedule_backend.value}
         assert "REST-SECRET" not in r.text and "LLM-SECRET" not in r.text
 
 

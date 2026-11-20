@@ -20,6 +20,7 @@ from langgraph.runtime import Runtime
 from app.agents.judge_options import JudgeInput, RouteData, judge as judge_options
 from app.agents.judge_rules import Buffers, CityLeg, Constraints, Service
 from app.agents.main_graph import AgentContext, AgentState, request_replan
+from app.agents.city_trip import build_city_option
 from app.agents.mail_filter import mails_from_results, screen_mails
 from app.agents.route_map import build_map
 from app.agents.timeutil import at, to_kst
@@ -82,9 +83,8 @@ def collect_routes(results: dict[str, Any], one_way: bool = False
         reason = next((e.get("reason") for e in roles.get("routes", [])), None) or "도시 간 후보를 조회하지 않음"
         return [], [{"kind": None, "route": None, "reason": f"도시 간 후보를 확인하지 못함 ({reason})"}], info
     if routes_data.get("same_city"):
-        info["same_city"] = True
-        return [], [{"kind": None, "route": None,
-                     "reason": "출발지와 면접장이 같은 도시입니다 (시내 이동만 필요, MVP 범위 밖)"}], info
+        info["same_city"] = True   # 같은 도시: judge 가 시내 경로(city_out·city_back)로 안을 만든다
+        return [], [], info
     for x in routes_data.get("excluded") or []:   # T1 단계에서 거른 후보 (항공, 너무 먼 터미널) — 재계획 사유가 아님
         excluded.append({"kind": None, "route": x.get("kind"), "reason": x.get("reason"), "stage": "candidates"})
 
@@ -129,8 +129,21 @@ def collect_routes(results: dict[str, Any], one_way: bool = False
 
 # ---- 입력 만들기 ----
 
-def build_input(state: AgentState, user_settings: dict[str, Any] | None, lodging_area: dict[str, Any] | None
-                ) -> JudgeInput:
+def schedule_from_results(results: dict[str, Any]) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """list_schedule 결과 → (일정 목록, 확인 상태). 상태: SKIPPED 조회 안 함 / OK / FAILED (실패해도 동선 안내는 계속)."""
+    for e in _by_role(results).get("schedule", []):
+        for it in e.get("items") or []:
+            r = it.get("result") or {}
+            if r.get("ok"):
+                events = (r.get("data") or {}).get("events") or []
+                return events, {"status": "OK", "events": len(events)}
+            err = r.get("error") or {}
+            return [], {"status": "FAILED", "code": err.get("code"), "message": err.get("message")}
+    return [], {"status": "SKIPPED"}
+
+
+def build_input(state: AgentState, user_settings: dict[str, Any] | None, lodging_area: dict[str, Any] | None,
+                schedule_events: list[dict[str, Any]] | None = None) -> JudgeInput:
     iv = state.get("interview") or {}
     cons = state.get("constraints") or {}
     us = user_settings or {}
@@ -145,7 +158,7 @@ def build_input(state: AgentState, user_settings: dict[str, Any] | None, lodging
                                               prefer_cheap=bool(cons.get("prefer_cheap"))),
                       buffers=buffers, budget_krw=budget, allow_overnight=cons.get("allow_overnight"),
                       one_way=is_one_way(cons),
-                      lodging_area=lodging_area, schedule_events=[])
+                      lodging_area=lodging_area, schedule_events=list(schedule_events or []))
 
 
 def filter_mode(routes: list[RouteData], preferred: str | None) -> tuple[list[RouteData], list[str]]:
@@ -158,6 +171,43 @@ def filter_mode(routes: list[RouteData], preferred: str | None) -> tuple[list[Ro
 
 
 # ---- 노드 ----
+
+def _basis(inp: Any, routes_n: int, notes: list[str], **extra: Any) -> dict[str, Any]:
+    return {"arrival_buffer_min": inp.buffers.arrival_min, "transfer_buffer_min": inp.buffers.transfer_min,
+            "budget_krw": inp.budget_krw, "allow_overnight": inp.allow_overnight,
+            "trip_type": "ONE_WAY" if inp.one_way else "ROUND",
+            "earliest_departure": inp.constraints.earliest_departure.isoformat() if inp.constraints.earliest_departure else None,
+            "routes_compared": routes_n, "mode_note": notes, **extra}   # extra: same_city, schedule_check
+
+
+def _same_city_turn(state: AgentState, upd: dict[str, Any], results: dict[str, Any], inp: Any) -> dict[str, Any]:
+    """출발지와 면접장이 같은 도시 — 시내 경로(city_out·city_back)로 안 하나를 만든다 (city_trip.py).
+    시내 경로를 아직 조회하지 않았으면 재계획을 요청해 plan 이 조회 작업을 넣게 한다."""
+    roles = _by_role(results)
+    out, back = _single_data(roles.get("city_out", [])), _single_data(roles.get("city_back", []))
+    cur = {**state, **upd}
+    basis = _basis(inp, 0, [], same_city=True, schedule_check=schedule_from_results(results)[1])
+    if out is None:
+        ran = bool(roles.get("city_out"))
+        failed = next((it.get("result") for e in roles.get("city_out", []) for it in e.get("items") or []), None)
+        reason = (f"같은 도시 안 이동이지만 시내 경로를 확인하지 못했습니다 ({_error_text(failed)})" if ran
+                  else "같은 도시 안 이동 — 시내 경로를 조회해야 합니다")
+        res = {"route_options": [], "excluded": [{"kind": None, "route": None, "reason": reason, "stage": "city"}],
+               "satisfied": False, "relax": [], "judge_basis": basis}
+        if ran:   # 이미 조회했는데 실패 → 다시 계획해도 달라질 것이 없다
+            res.update(replan_requested=False)
+        else:
+            res.update(request_replan({**cur, **res}, False, [reason]))
+        return res
+    option = build_city_option(
+        start=inp.interview_start, end=inp.interview_end, arrival_min=inp.buffers.arrival_min,
+        earliest=inp.constraints.earliest_departure, max_transfers=inp.constraints.max_transfers, budget_krw=inp.budget_krw,
+        one_way=inp.one_way, out=out, back=back, home=cur.get("origin") or {}, venue=cur.get("interview") or {},
+        events=inp.schedule_events)
+    res = {"route_options": [option], "excluded": [], "satisfied": True, "relax": [], "judge_basis": basis}
+    res.update(request_replan({**cur, **res}, True, []))
+    return res
+
 
 def judge(state: AgentState, runtime: Runtime[AgentContext]) -> dict[str, Any]:
     results = state.get("tool_results") or {}
@@ -189,7 +239,11 @@ def judge(state: AgentState, runtime: Runtime[AgentContext]) -> dict[str, Any]:
     if loader is None:
         from app.repositories.settings import get_user_settings as loader
     routes, notes = filter_mode(routes, (state.get("constraints") or {}).get("preferred_mode"))
-    inp = build_input({**state, **upd}, loader(), info["lodging_area"])
+    events, schedule_check = schedule_from_results(results)
+    inp = build_input({**state, **upd}, loader(), info["lodging_area"], events)
+    if info["same_city"]:
+        upd.update(_same_city_turn(state, upd, results, inp))
+        return upd
     res = judge_options(routes, inp)
 
     excluded += [e.model_dump(mode="json") for e in res.excluded]
@@ -206,11 +260,6 @@ def judge(state: AgentState, runtime: Runtime[AgentContext]) -> dict[str, Any]:
     trigger = [e["reason"] for e in excluded
                if e.get("stage") != "candidates" and e.get("kind") in (None, "SAME_DAY", "OVERNIGHT")][:6]
     upd.update(route_options=options, excluded=excluded, satisfied=res.satisfied, relax=res.relax,
-               judge_basis={"arrival_buffer_min": inp.buffers.arrival_min, "transfer_buffer_min": inp.buffers.transfer_min,
-                            "budget_krw": inp.budget_krw, "allow_overnight": inp.allow_overnight,
-                            "trip_type": "ONE_WAY" if inp.one_way else "ROUND",
-                            "earliest_departure": inp.constraints.earliest_departure.isoformat()
-                            if inp.constraints.earliest_departure else None,
-                            "routes_compared": len(routes), "mode_note": notes})
+               judge_basis=_basis(inp, len(routes), notes, schedule_check=schedule_check))
     upd.update(request_replan({**state, **upd}, res.satisfied, trigger))
     return upd

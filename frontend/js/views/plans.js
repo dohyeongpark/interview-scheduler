@@ -155,6 +155,8 @@ export const PlansView = {
             <div class="row"><span v-for="b in badges(detail)" :key="b[1]" class="badge" :class="b[0]">{{ b[1] }}</span></div>
             <div v-for="(w, i) in detail.warnings" :key="'w' + i" class="notice warn small">{{ w }}</div>
             <div v-for="(o, i) in detail.overlaps" :key="'o' + i" class="notice warn small">{{ o.message }}</div>
+            <div v-for="(o, i) in detail.schedule_conflicts || []" :key="'c' + i" class="notice warn small">
+              {{ o.while_moving ? '조정 필요 — ' : '확인 필요 — ' }}{{ o.message }}</div>
             <div class="notice" :class="dueDays < 0 ? 'bad' : dueDays <= 3 ? 'warn' : ''">
               <div>예매 권장 기한 <strong>{{ dateOnly(detail.plan.booking_due_date) }}</strong> (면접 7일 전) ·
                 {{ dueDays < 0 ? '기한이 지났으니 바로 예매하세요' : dueDays === 0 ? '오늘까지' : dueDays + '일 남음' }}</div>

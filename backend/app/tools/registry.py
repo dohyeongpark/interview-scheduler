@@ -5,7 +5,8 @@ Tool 마다 이름·"언제 쓰는지" 설명·입력 스키마·출력 요약·
 - invoke(name, args)   : execute 노드가 이름과 인자로 실행. 등록 안 된 이름·잘못된 인자도 ToolResult 로 답함
 - as_langchain_tools() : langchain_core StructuredTool 목록
 
-기본 레지스트리에는 T1~T6 만 등록한다. 캘린더 L1·L2 는 Agent 연결을 2일차 저녁에 정한다 (PLAN §1, §5).
+기본 레지스트리에는 T1~T6 과 캘린더 조회 L1(list_schedule)을 등록한다 — 기존 일정과의 충돌 알림용 [2026-11-20].
+계획 일정 등록 L2(register_plan_to_calendar)는 Agent 가 아니라 화면 버튼·API 가 부른다.
 """
 from __future__ import annotations
 
@@ -18,7 +19,7 @@ from pydantic import BaseModel, ValidationError
 
 from app.config import Settings
 from app.schemas.tool import ErrorCode, ToolResult
-from app.tools import gmail, kakao, odsay
+from app.tools import gmail, kakao, odsay, schedule
 from app.tools.base import validation_message
 
 E = ErrorCode
@@ -148,6 +149,14 @@ T_SPECS = [
         input_model=gmail.MailSearchInput, func=gmail.search_interview_mails,
         output="query, mails[] {message_id, thread_id, subject, sender, received_at, body_excerpt, processed}",
         errors=(*COMMON_ERRORS, E.NO_RESULT), source="Gmail API users.messages",
+    ),
+    ToolSpec(
+        name="list_schedule",
+        description="면접 전후에 사용자의 기존 일정이 이동 시간과 겹치는지 보려고 캘린더를 확인할 때 쓴다. 동선 계산(PLAN_ROUTE·ADJUST)에서 "
+                    "면접 전날 0시부터 다음 날 06시까지를 조회한다. 실패해도 동선 안내는 계속한다.",
+        input_model=schedule.ListScheduleInput, func=schedule.list_schedule,
+        output="events[] {title, start_at, end_at, all_day, created_by_agent}",
+        errors=COMMON_ERRORS, source="Google Calendar API events.list (SCHEDULE_BACKEND=google) 또는 로컬 일정",
     ),
 ]
 

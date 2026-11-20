@@ -17,15 +17,15 @@ from __future__ import annotations
 import re
 from datetime import datetime
 from typing import Literal, TypedDict
-from urllib.parse import urlencode
+from urllib.parse import quote, urlencode
 
 from app.agents.terminals import KOBUS_TERMINAL_PAIRS, TMONEY_TERMINAL_PAIRS
 from app.agents.timeutil import to_kst
 
 __all__ = ["BookingLink", "PostForm", "build_booking_link", "build_kobus_link", "build_korail_link", "build_srt_link",
-           "build_tmoney_link", "kobus_form", "tmoney_form"]
+           "build_tmoney_link", "build_citymap_link", "kobus_form", "tmoney_form"]
 
-Provider = Literal["KORAIL", "SRT", "KOBUS", "TMONEY_BUS"]
+Provider = Literal["KORAIL", "SRT", "KOBUS", "TMONEY_BUS", "KAKAOMAP"]
 Opens = Literal["LIST", "FORM", "HOME"]
 
 WEEKDAYS = "월화수목금토일"
@@ -34,8 +34,10 @@ HOME: dict[str, str] = {
     "SRT": "https://etk.srail.kr",
     "KOBUS": "https://www.kobus.co.kr/mrs/rotinf.do",
     "TMONEY_BUS": "https://txbus.t-money.co.kr",
+    "KAKAOMAP": "https://map.kakao.com",
 }
-NAME: dict[str, str] = {"KORAIL": "코레일", "SRT": "SRT", "KOBUS": "고속버스 통합예매", "TMONEY_BUS": "시외버스 통합예매"}
+NAME: dict[str, str] = {"KORAIL": "코레일", "SRT": "SRT", "KOBUS": "고속버스 통합예매", "TMONEY_BUS": "시외버스 통합예매",
+                        "KAKAOMAP": "카카오맵"}
 
 KORAIL_LIST_URL = "https://www.korail.com/ticket/search/list"
 SRT_SEARCH_URL = "https://etk.srail.kr/hpg/hra/01/selectScheduleList.do"
@@ -253,6 +255,18 @@ def build_tmoney_link(from_terminal: str, to_terminal: str, depart_at: datetime 
     if form:
         link["post_form"] = form
         link["go"] = "/go/tmoney?" + urlencode({"dep": dep_cd, "arr": arr_cd, "date": date, "time": hhmm, "adults": adults})
+    return link
+
+
+def build_citymap_link(home: dict, venue: dict, depart_at: datetime | str, from_name: str = "집", to_name: str = "면접장") -> BookingLink:
+    """같은 도시 안 이동: 카카오맵 대중교통 길찾기(link/by/traffic — publictransit 은 인식 못 해 자동차로 열림, 2026-11-20 확인). 시간표가 없어 실제 배차는 거기서 확인."""
+    d = to_kst(depart_at)
+
+    def part(name: str, p: dict) -> str:
+        return f"{quote(name, safe='')},{p['lat']},{p['lng']}"
+    url = f"{HOME['KAKAOMAP']}/link/by/traffic/{part(from_name, home)}/{part(to_name, venue)}"
+    link = _link("KAKAOMAP", url, "LIST", f"{from_name} → {to_name} · {d:%Y-%m-%d}({WEEKDAYS[d.weekday()]}) {d:%H:%M} 출발 기준 · 대중교통")
+    link["label"] = "카카오맵에서 길찾기"
     return link
 
 

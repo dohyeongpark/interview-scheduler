@@ -189,9 +189,12 @@ VISION_SYSTEM = f"""당신은 면접 안내 스크린샷의 글자를 옮겨 적
 def _vision_llm(settings: Settings) -> Any:
     from langchain_openai import ChatOpenAI
 
+    from app.agents.llm import provider_headers
+
     settings.validate_llm()
     return ChatOpenAI(model=settings.vision_model_name, base_url=settings.llm_base_url,
-                      api_key=settings.llm_api_key, timeout=90, max_retries=1)
+                      api_key=settings.llm_api_key, timeout=90, max_retries=1,
+                      default_headers=provider_headers(settings.llm_base_url, settings.llm_api_key))
 
 
 def _image_rejected(e: Exception) -> bool:

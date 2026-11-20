@@ -172,8 +172,11 @@ def test_empty_for_each_skipped():
 
 # ---- 녹화 S1 재생 (실제 Tool, replay 모드) ----
 
-def test_s1_template_plan_runs_on_recorded_fixtures():
-    settings = dataclasses.replace(get_settings(), tool_mode=ToolMode.REPLAY, kakao_rest_api_key="x", odsay_api_key="x")
+def test_s1_template_plan_runs_on_recorded_fixtures(tmp_path):
+    from app.db import init_db
+    settings = dataclasses.replace(get_settings(), tool_mode=ToolMode.REPLAY, kakao_rest_api_key="x", odsay_api_key="x",
+                                   db_path=tmp_path / "t.db")
+    init_db(settings.db_path)
     v = validate_tasks(template_plan(STATE, []), STATE, REG)
     events = []
     bus = EventBus()
@@ -192,5 +195,5 @@ def test_s1_template_plan_runs_on_recorded_fixtures():
     inbound = r["t_in"]["items"][0]["args"]
     assert (inbound["from_terminal_id"], inbound["to_terminal_id"]) == (first["args"]["to_terminal_id"],
                                                                         first["args"]["from_terminal_id"])
-    assert sum(e.type is EventType.TOOL_CALL for e in events) == 3 + 6 * n
+    assert sum(e.type is EventType.TOOL_CALL for e in events) == 3 + 6 * n + 1     # geocode 2 + 도시 간 1 + 후보별 6 + 일정 조회 1
     assert "KEYVALUE" not in str([e.payload for e in events])

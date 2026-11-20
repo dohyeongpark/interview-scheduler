@@ -9,19 +9,23 @@ DELETE /api/plans/{id}       204
 """
 from __future__ import annotations
 
-from datetime import date, datetime
+import logging
+from datetime import date, datetime, timedelta
 from typing import Any, Literal
 
 from fastapi import APIRouter, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.agents.judge_overlap import find_overlapping_events, window_of_plan
 from app.agents.plan_checks import PlanEditError, plan_warnings, save_warnings
 from app.api.errors import ApiProblem
 from app.repositories import interviews as iv_repo
 from app.repositories import plans as plan_repo
 from app.repositories.settings import get_user_settings
 from app.schemas.plan import TravelPlan
+from app.tools.schedule import get_store
 
+log = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/plans", tags=["plans"])
 
 Status = Literal["NOT_BOOKED", "BOOKED"]
@@ -51,6 +55,7 @@ class PlanPatch(BaseModel):
 class PlanOut(BaseModel):
     plan: TravelPlan
     overlaps: list[dict[str, Any]] = Field(default_factory=list)
+    schedule_conflicts: list[dict[str, Any]] = Field(default_factory=list, description="기존 일정(캘린더)과 겹치는 구간 — 조정 필요")
     warnings: list[str] = Field(default_factory=list)
 
 
@@ -69,13 +74,28 @@ def _get(plan_id: int, db: Any) -> TravelPlan:
     return plan
 
 
-def _out(plan: TravelPlan, db: Any, warnings: list[str] | None = None) -> PlanOut:
+def schedule_conflicts(plan: TravelPlan, settings: Any) -> list[dict[str, Any]]:
+    """계획의 이동 구간과 겹치는 기존 일정 (캘린더). 캘린더를 못 읽어도 계획은 보여 주므로 실패는 빈 목록."""
+    w = window_of_plan(plan)
+    if w is None:
+        return []
+    try:
+        events = get_store(settings).list_events(w.start_at, max(w.end_at, w.start_at + timedelta(minutes=1)))
+    except Exception:  # noqa: BLE001 — 인증 만료·네트워크·저장소 오류 모두 (알림은 선택 기능)
+        log.warning("계획 %s 의 기존 일정을 확인하지 못함", plan.id, exc_info=True)
+        return []
+    return [c.view() for c in find_overlapping_events(w, [e.l1() for e in events])]
+
+
+def _out(plan: TravelPlan, db: Any, warnings: list[str] | None = None, settings: Any = None) -> PlanOut:
+    """settings 를 주면 기존 일정과의 겹침도 확인한다 (저장·상세에서만 — 목록은 캘린더를 부르지 않음)."""
     if warnings is None:
         try:
             warnings = plan_warnings(plan, _buffer(db))
         except PlanEditError as e:
             warnings = [str(e)]
-    return PlanOut(plan=plan, overlaps=[o.view() for o in plan_repo.overlaps_for(plan, db)], warnings=warnings)
+    return PlanOut(plan=plan, overlaps=[o.view() for o in plan_repo.overlaps_for(plan, db)], warnings=warnings,
+                   schedule_conflicts=schedule_conflicts(plan, settings) if settings is not None else [])
 
 
 @router.post("", response_model=PlanOut, status_code=201, summary="채팅에서 고른 동선 안을 계획으로 저장")
@@ -98,7 +118,7 @@ def create_plan(body: PlanCreate, request: Request) -> PlanOut:
     except ValueError as e:
         raise ApiProblem(422, "INVALID_INPUT", str(e))
     plan = _get(pid, db)
-    out = _out(plan, db, [])
+    out = _out(plan, db, [], agent.settings)
     out.warnings = save_warnings(plan, interview) + [o["message"] for o in out.overlaps]
     agent.graph.update_state({"configurable": {"thread_id": body.session_id}},
                              {"selected_option_id": body.route_option_id})
@@ -114,7 +134,7 @@ def list_plans(request: Request) -> list[PlanOut]:
 @router.get("/{plan_id}", response_model=PlanOut, summary="계획 상세")
 def get_plan(plan_id: int, request: Request) -> PlanOut:
     db = _db(request)
-    return _out(_get(plan_id, db), db)
+    return _out(_get(plan_id, db), db, settings=request.app.state.agent.settings)
 
 
 @router.patch("/{plan_id}", response_model=PlanOut, summary="시각·예매 상태·숙소 정보 수정")

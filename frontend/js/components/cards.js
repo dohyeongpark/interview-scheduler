@@ -9,7 +9,9 @@ const { ref, computed } = Vue;
 
 
 export const KIND_TITLE = { SAME_DAY: "당일 이동", OVERNIGHT: "전날 이동 + 1박", BUDGET: "저렴한 안" };
-const MODE = { TRAIN: "열차", EXPRESS_BUS: "고속버스", INTERCITY_BUS: "시외버스" };
+const MODE = { TRAIN: "열차", EXPRESS_BUS: "고속버스", INTERCITY_BUS: "시외버스", CITY: "시내" };
+/** 카드 제목: 같은 도시 안 이동은 "시내 이동", 그 밖은 안 종류 */
+export const cardTitle = (c) => (String(c.route || "").startsWith("CITY") ? "시내 이동" : (KIND_TITLE[c.kind] || c.kind));
 export const routeText = (r) => {
   const [mode, ...rest] = String(r || "").split(" ");
   return `${MODE[mode] || mode} ${rest.join(" ")}`.trim();
@@ -18,7 +20,7 @@ export const routeText = (r) => {
 /** 오른쪽 지도 패널에 올릴 항목 (지도가 있는 카드만) */
 export const panelItems = (response) => [response.recommended, ...(response.others || [])]
   .filter((c) => c && c.map)
-  .map((c) => ({ id: c.option_id, title: KIND_TITLE[c.kind] || c.kind, subtitle: routeText(c.route), map: c.map }));
+  .map((c) => ({ id: c.option_id, title: cardTitle(c), subtitle: routeText(c.route), map: c.map }));
 const FIELD = { company: "회사", start_at: "시작", end_at: "종료", location_name: "장소", address: "주소",
   dress_code: "복장", items_to_bring: "준비물", notes: "메모" };
 const show = (v) => {
@@ -46,6 +48,8 @@ export const OptionCard = {
     const budget = computed(() => p.card.budget || {});
     const budgetBadge = computed(() => ({ WITHIN: ["ok", "예산 안"], OVER: ["bad", "예산 초과"], PENDING: ["warn", "예산 판단 보류"] }[budget.value.status]));
     const overlaps = computed(() => p.card.overlapping_events || []);
+    const movingOverlaps = computed(() => overlaps.value.filter((e) => e.while_moving));
+    const savedConflicts = computed(() => (saved.value && saved.value.schedule_conflicts) || []);
     async function save() {
       if (!p.interviewId) return toast("면접 정보가 아직 없어 저장할 수 없습니다.");
       saving.value = true;
@@ -54,18 +58,19 @@ export const OptionCard = {
         toast("계획에 저장했습니다.");
       } catch (e) { toast(e.message); } finally { saving.value = false; }
     }
-    return { ret, oneWay, overnight, budget, budgetBadge, overlaps, save, saving, saved, mapOpen, onToggle, store, KIND_TITLE, routeText, won };
+    return { ret, oneWay, overnight, budget, budgetBadge, overlaps, movingOverlaps, savedConflicts, save, saving, saved, mapOpen, onToggle, store, cardTitle, routeText, won };
   },
   template: `
   <article class="card opt" :class="{ rec, sel: selected }" @click="$emit('select')">
     <div>
       <div class="row">
-        <span class="opt-title">{{ KIND_TITLE[card.kind] || card.kind }}</span>
+        <span class="opt-title">{{ cardTitle(card) }}</span>
         <span v-if="rec" class="badge accent">추천</span>
         <span v-if="budgetBadge" class="badge" :class="budgetBadge[0]">{{ budgetBadge[1] }}</span>
         <span v-if="card.variant === 'CHEAPER_CLASS'" class="badge info">저렴한 등급</span>
         <span v-if="oneWay" class="badge info">편도</span>
-        <span v-if="overlaps.length" class="badge warn">일정 겹침 {{ overlaps.length }}</span>
+        <span v-if="movingOverlaps.length" class="badge bad">일정 조정 필요</span>
+        <span v-else-if="overlaps.length" class="badge warn">일정 겹침 {{ overlaps.length }}</span>
       </div>
       <div class="muted small">{{ routeText(card.route) }}</div>
     </div>
@@ -112,7 +117,9 @@ export const OptionCard = {
         <span class="badge" :class="a.ok ? 'ok' : 'bad'">{{ a.ok ? '기준 충족' : '기준 넘음' }}</span>
       </div>
     </details>
-    <details v-if="overlaps.length">
+    <div v-if="movingOverlaps.length" class="notice warn small">
+      기존 일정과 이동 시간이 겹칩니다. 일정을 옮기거나 다른 동선을 골라 주세요.</div>
+    <details v-if="overlaps.length" :open="movingOverlaps.length > 0">
       <summary class="small row" style="color:var(--warn)">겹치는 일정 보기 <Icon class="chev" name="chev" :size="14"/></summary>
       <div v-for="(e, i) in overlaps" :key="i" class="small muted" style="margin-top:4px">{{ e.message || e.title }}</div>
     </details>
@@ -125,6 +132,7 @@ export const OptionCard = {
         <a class="btn sm" :href="'#/plans/' + saved.plan.id">계획 보기</a>
       </template>
     </div>
+    <div v-if="savedConflicts.length" class="notice warn small">저장한 계획이 기존 일정 {{ savedConflicts.length }}건과 겹칩니다. 계획 보기에서 확인하세요.</div>
     <div v-if="saved && saved.warnings && saved.warnings.length" class="small muted">
       <div v-for="(w, i) in saved.warnings" :key="i">· {{ w }}</div></div>
   </article>`,

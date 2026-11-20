@@ -13,6 +13,7 @@
 """
 from __future__ import annotations
 
+import re
 from datetime import datetime, timedelta
 from typing import Any
 
@@ -35,7 +36,19 @@ FIXED_BY_ROLE: dict[str, dict[str, str]] = {
     "outbound_prev_timetable": {"date": "interview.prev_date"},
 }
 
+STREET_RE = re.compile(r"(로|길)\s*\d|\d+번길|\d+(-\d+)?\s*(번지)?$")   # 도로명·지번이 있는 주소
+
+
+def place_query(iv: dict[str, Any]) -> str | None:
+    """면접 장소 검색어. 주소가 '대구 동구'처럼 지역뿐이면 이름과 합쳐 쓴다 (주소만 쓰면 이름이 버려져 구청 근처로 잡힘, 2026-11-20)."""
+    addr, name = (iv.get("address") or "").strip(), (iv.get("location_name") or "").strip()
+    if addr and name and not STREET_RE.search(addr) and name not in addr:
+        return f"{addr} {name}"
+    return addr or name or None
+
+
 MISSING_BY_REF = {"interview.date": "interview_time", "interview.prev_date": "interview_time",
+                  "interview.window_from": "interview_time", "interview.window_to": "interview_time",
                   "interview.place": "interview_location", "interview.coords": "interview_location",
                   "origin.place": "origin", "origin.coords": "origin"}
 
@@ -63,7 +76,10 @@ def state_values(state: dict[str, Any]) -> dict[str, Any]:
         day = datetime.fromisoformat(iv["start_at"]).astimezone(TZ).date()
         out["interview.date"] = day.isoformat()
         out["interview.prev_date"] = (day - timedelta(days=1)).isoformat()
-    place = iv.get("address") or iv.get("location_name")
+        # 기존 일정을 볼 범위: 전날 0시(전날 이동) ~ 다음 날 06시(늦은 귀가). 한국 시간
+        out["interview.window_from"] = f"{(day - timedelta(days=1)).isoformat()}T00:00:00+09:00"
+        out["interview.window_to"] = f"{(day + timedelta(days=1)).isoformat()}T06:00:00+09:00"
+    place = place_query(iv)
     if place:
         out["interview.place"] = place
     if iv.get("lat") is not None and iv.get("lng") is not None:

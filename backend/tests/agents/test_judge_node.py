@@ -148,7 +148,7 @@ def test_routes_failed_or_same_city():
     _, ex, _ = collect_routes(results(routes=res_err("NO_RESULT")))
     assert "도시 간 후보를 확인하지 못함" in ex[0]["reason"]
     _, ex, info = collect_routes(results(routes=res_ok({"same_city": True, "candidates": [], "excluded": []})))
-    assert info["same_city"] and "같은 도시" in ex[0]["reason"]
+    assert info["same_city"] and ex == []        # 같은 도시는 제외 사유가 아니다 — judge 가 시내 경로로 안을 만든다
 
 
 def test_filter_mode():

@@ -16,6 +16,13 @@ if TYPE_CHECKING:
 LLMTask = Literal["extract", "chat", "plan"]
 
 
+def provider_headers(base_url: str, api_key: str) -> dict[str, str] | None:
+    """Claude(api.anthropic.com) 경로는 GMS 가 Authorization 이 아니라 x-api-key 에서 키를 찾는다 (401 "GMS key not found", 2026-11-20 확인)."""
+    if "anthropic" in (base_url or ""):
+        return {"x-api-key": api_key, "anthropic-version": "2023-06-01"}
+    return None
+
+
 @lru_cache(maxsize=None)
 def get_llm(task: LLMTask) -> "ChatOpenAI":
     from langchain_openai import ChatOpenAI
@@ -30,4 +37,5 @@ def get_llm(task: LLMTask) -> "ChatOpenAI":
         api_key=settings.llm_api_key,
         timeout=60,
         max_retries=1,
+        default_headers=provider_headers(settings.llm_base_url, settings.llm_api_key),
     )

@@ -29,12 +29,15 @@ Role = Literal[
     "egress",                   # 도착 터미널 → 면접장
     "back_access",              # 면접장 → 귀가 터미널
     "back_egress",              # 귀가 도착 터미널 → 집
+    "city_out",                 # 같은 도시: 집 → 면접장 시내 경로 (search_city_route)
+    "city_back",                # 같은 도시: 면접장 → 집
+    "schedule",                 # 면접 전후 기존 일정 (list_schedule) — 선택 정보: 실패해도 동선 안내는 계속
     "lodging_area",             # 면접장 근처 숙박 밀집 (search_lodging_area)
     "mails",                    # 면접 메일 검색 (search_interview_mails)
     "fact",                     # 사실 질문용 조회 (FACT_QUERY)
 ]
 
-RETURN_ROLES = frozenset({"inbound_timetable", "back_access", "back_egress"})   # 편도면 만들지 않는 귀가 작업
+RETURN_ROLES = frozenset({"inbound_timetable", "back_access", "back_egress", "city_back"})   # 편도면 만들지 않는 귀가 작업
 
 
 def is_one_way(constraints: dict[str, Any] | None) -> bool:
@@ -47,11 +50,14 @@ ROLE_TOOL: dict[str, str] = {
     "outbound_timetable": "get_timetable", "inbound_timetable": "get_timetable",
     "outbound_prev_timetable": "get_timetable", "access": "search_city_route", "egress": "search_city_route",
     "back_access": "search_city_route", "back_egress": "search_city_route",
-    "lodging_area": "search_lodging_area", "mails": "search_interview_mails",
+    "city_out": "search_city_route", "city_back": "search_city_route",
+    "lodging_area": "search_lodging_area", "mails": "search_interview_mails", "schedule": "list_schedule",
 }   # fact 는 어느 Tool 이든 가능
 
+OPTIONAL_ROLES = frozenset({"schedule"})   # 실패해도 blocking 오류로 올리지 않는 선택 정보 (동선 안내가 우선)
+
 STATE_REFS = ("interview.date", "interview.prev_date", "interview.place", "interview.coords",
-              "origin.place", "origin.coords")
+              "interview.window_from", "interview.window_to", "origin.place", "origin.coords")
 
 REF_RE = re.compile(r"^\{\{\s*([A-Za-z_][\w]*)((?:\.[\w]+)*)\s*\}\}$")
 

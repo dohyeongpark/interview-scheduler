@@ -11,7 +11,7 @@ from app.tools.registry import ToolRegistry, ToolSpec, build_default_registry, d
 from app.tools.kakao import GeocodeInput
 
 T_NAMES = ["search_intercity_routes", "get_timetable", "geocode_place", "search_city_route",
-           "search_lodging_area", "search_interview_mails"]
+           "search_lodging_area", "search_interview_mails", "list_schedule"]
 GANGNAM = {"lat": 37.4979, "lng": 127.0276}
 SEOUL_STN = {"lat": 37.5547, "lng": 126.9707}
 
@@ -24,10 +24,10 @@ def s():
 
 # ---- 등록 ----
 
-def test_default_registry_has_t1_to_t6_only():
+def test_default_registry_has_t1_to_t6_and_calendar_lookup():
     assert default_registry.names() == T_NAMES
-    assert "list_schedule" not in default_registry
-    assert "register_plan_to_calendar" not in default_registry  # Agent 연결은 2일차 저녁에 결정
+    assert "list_schedule" in default_registry                       # 기존 일정과의 충돌 알림용 [2026-11-20]
+    assert "register_plan_to_calendar" not in default_registry       # 계획 일정 등록은 Agent 가 아니라 화면 버튼·API 가 부른다
 
 
 def test_duplicate_name_rejected():

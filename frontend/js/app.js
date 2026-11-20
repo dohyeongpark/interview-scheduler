@@ -1,8 +1,9 @@
 // 진입점: 틀(왼쪽 메뉴 | 위쪽 탭 | 아래쪽 탭)과 해시 라우팅 (#/chat[/session], #/plans[/id], #/logs[/session], #/settings)
+import { api } from "./api.js";
 import { panelItems } from "./components/cards.js";
 import { Icon } from "./components/common.js";
 import { MapPanel } from "./components/panel.js";
-import { currentSession, openPanel, resetPanel, store, toggleSide } from "./store.js";
+import { currentSession, openPanel, removeSession, resetPanel, store, toast, toggleSide } from "./store.js";
 import { ChatView } from "./views/chat.js";
 import { LogsView } from "./views/logs.js";
 import { PlansView } from "./views/plans.js";
@@ -67,10 +68,18 @@ const App = {
     const reopen = computed(() => (store.wide && route.value.page === "chat" && !store.panel.open ? latestPlan() : null));
     function newChat() { store.currentId = null; location.hash = "#/chat"; }
     function openSession(id) { location.hash = `#/chat/${encodeURIComponent(id)}`; }
+    async function deleteSession(s) {   // 이 브라우저의 대화 + 서버에 남은 맥락·실행 기록 (저장한 면접·계획은 그대로)
+      if (!confirm(`'${s.title}' 대화를 삭제할까요?
+저장한 면접·계획은 지워지지 않습니다.`)) return;
+      const wasOpen = s.id === store.currentId;
+      try { await api.del(`/api/chat/${encodeURIComponent(s.id)}`); } catch (e) { toast("서버 기록은 지우지 못했습니다: " + e.message); }
+      removeSession(s.id);
+      if (wasOpen && route.value.page === "chat") location.hash = "#/chat";
+    }
 
     // 대화 탭으로 돌아오면 보던 대화를 그대로
     const navHref = (key) => (key === "chat" && store.currentId ? `#/chat/${encodeURIComponent(store.currentId)}` : `#/${key}`);
-    return { route, planId, logSession, title, NAV, store, newChat, openSession, navHref, toggleSide, reopen, openPanel };
+    return { route, planId, logSession, title, NAV, store, newChat, openSession, deleteSession, navHref, toggleSide, reopen, openPanel };
   },
   template: `
   <div class="shell">
@@ -86,8 +95,11 @@ const App = {
       </nav>
       <div class="side-label lbl">최근 대화</div>
       <div class="side-recent lbl">
-        <button v-for="s in store.sessions" :key="s.id" class="side-item" :class="{ on: s.id === store.currentId && route.page === 'chat' }"
-          :title="s.title" @click="openSession(s.id)">{{ s.title }}</button>
+        <div v-for="s in store.sessions" :key="s.id" class="side-row">
+          <button class="side-item" :class="{ on: s.id === store.currentId && route.page === 'chat' }"
+            :title="s.title" @click="openSession(s.id)">{{ s.title }}</button>
+          <button class="side-del" aria-label="대화 삭제" title="대화 삭제" @click="deleteSession(s)"><Icon name="trash" :size="15"/></button>
+        </div>
         <div v-if="!store.sessions.length" class="side-foot">아직 대화가 없습니다</div>
       </div>
       <div class="side-foot lbl">대화 내용은 이 브라우저에만 남습니다</div>
