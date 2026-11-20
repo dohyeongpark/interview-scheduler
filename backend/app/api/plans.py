@@ -150,7 +150,7 @@ def patch_plan(plan_id: int, body: PlanPatch, request: Request) -> PlanOut:
     except PlanEditError as e:
         raise ApiProblem(422, "INVALID_TIME", str(e))
     plan = plan_repo.update_plan(plan_id, fields, db)
-    return _out(plan, db)
+    return _out(plan, db, settings=request.app.state.agent.settings)
 
 
 @router.delete("/{plan_id}", status_code=204, summary="계획 삭제")

@@ -83,7 +83,7 @@ export const OptionCard = {
       <div class="leg">
         <template v-if="oneWay">
           <div class="k">귀가편</div><div class="v muted">편도 — 귀가편 없음</div>
-          <button class="btn sm ghost" style="padding-left:0;min-height:30px" @click="$emit('send', '왕복으로 봐줘')">왕복으로 보기</button>
+          <button class="btn sm ghost" style="padding-left:0" @click="$emit('send', '왕복으로 봐줘')">왕복으로 보기</button>
         </template>
         <template v-else-if="ret.service">
           <div class="k">귀가편 · {{ ret.service }}</div><div class="v t">집 {{ ret.home_arrive }} 도착</div>
@@ -244,7 +244,7 @@ export const AnswerBlock = {
   },
   template: `
   <div class="stack">
-    <Md :text="msg.answer"/>
+    <Md v-if="msg.kind !== 'ask'" :text="msg.answer"/>
 
     <template v-if="msg.kind === 'plan'">
       <div class="options" :class="{ many: cards.length > 1 && !store.wide }">
@@ -261,12 +261,14 @@ export const AnswerBlock = {
     <article v-else-if="msg.kind === 'ask'" class="card stack">
       <div v-for="(q, i) in r.questions" :key="i">{{ q }}</div>
       <div v-if="r.candidates && r.candidates.length" class="stack">
-        <div class="small muted">어느 곳인가요?</div>
+        <div class="small muted">{{ r.role === 'venue_geocode' ? '면접 장소' : '장소' }}로 찾은 곳이 여러 곳입니다. 어느 곳인가요?</div>
         <button v-for="(c, i) in r.candidates" :key="i" class="chip" @click="$emit('send', c.address || c.name)">
           <strong>{{ c.name }}</strong> <span class="muted small">{{ c.address }}</span></button>
       </div>
       <div v-if="r.interviews && r.interviews.length" class="stack">
-        <div v-for="iv in r.interviews" :key="iv.id" class="small">· {{ iv.company || '면접' }} {{ mdhm(iv.start_at) }} {{ iv.address }}</div>
+        <button v-for="iv in r.interviews" :key="iv.id" class="chip"
+          @click="$emit('send', (iv.company || '면접') + ' ' + mdhm(iv.start_at))">
+          <strong>{{ iv.company || '면접' }}</strong> <span class="muted small">{{ mdhm(iv.start_at) }} · {{ iv.address }}</span></button>
       </div>
     </article>
 

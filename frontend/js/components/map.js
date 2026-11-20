@@ -8,15 +8,18 @@ import { Icon } from "./common.js";
 const { ref, onMounted, onBeforeUnmount } = Vue;
 const NEAR_DEG = 0.25;   // 이 안에 모인 점은 라벨을 좌우로 갈라 놓는다 (예: 집과 동대구역)
 
-/** 가까운 점끼리 묶어 서쪽은 왼쪽, 동쪽은 오른쪽에 라벨을 둔다. 혼자인 점은 오른쪽 */
+/** 가까운 점끼리 묶어 좌우(경도) + 상하(위도)로 라벨을 갈라 놓는다 (예: 수서와 면접장). 혼자인 점은 오른쪽 */
 export function labelSides(points) {
   const side = new Array(points.length).fill(null);
   points.forEach((p, i) => {
     if (side[i]) return;
-    const group = points.map((q, j) => ({ j, lng: q.lng })).filter(({ j }) =>
+    const group = points.map((q, j) => ({ j, lat: q.lat, lng: q.lng })).filter(({ j }) =>
       !side[j] && Math.abs(points[j].lat - p.lat) < NEAR_DEG && Math.abs(points[j].lng - p.lng) < NEAR_DEG);
     if (group.length === 1) { side[i] = "right"; return; }
-    group.sort((a, b) => a.lng - b.lng).forEach(({ j }, k) => { side[j] = k % 2 === 0 ? "left" : "right"; });
+    const byLng = [...group].sort((a, b) => a.lng - b.lng);
+    const byLat = [...group].sort((a, b) => b.lat - a.lat);   // 북쪽(위도 큼)이 위, 남쪽이 아래
+    const vPos = new Map(byLat.map(({ j }, k) => [j, k % 2 === 0 ? "up" : "down"]));
+    byLng.forEach(({ j }, k) => { side[j] = `${k % 2 === 0 ? "left" : "right"} ${vPos.get(j)}`; });
   });
   return side;
 }
@@ -59,7 +62,7 @@ export const RouteMap = {
       zoomTarget = null;
       zooming = false;
       kmap.relayout();
-      kmap.setBounds(bounds, 70, 70, 50, 70);
+      kmap.setBounds(bounds, 84, 96, 84, 96);
       if (el.value) el.value.dataset.level = String(kmap.getLevel());
     };
 

@@ -75,6 +75,7 @@ button { cursor: pointer; }
   background: var(--accent); color: var(--accent-ink); font-size: 14px;
 }
 .topbar .spacer { flex: 1; }
+.topbar .brand-full { display: none; }
 .top-tabs { display: none; }
 .main { flex: 1; display: flex; flex-direction: column; min-width: 0; padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
 .bottom-tabs {
@@ -91,9 +92,11 @@ button { cursor: pointer; }
 @media (min-width: 600px) {
   .bottom-tabs { display: none; }
   .main { padding-bottom: 0; }
+  .topbar .brand-full { display: inline; }
+  .topbar .brand-page { display: none; }
   .top-tabs { display: flex; gap: 4px; margin-left: 12px; }
   .top-tabs a {
-    padding: 6px 12px; border-radius: 999px; color: var(--muted); text-decoration: none; min-height: 36px;
+    padding: 6px 14px; border-radius: 999px; color: var(--muted); text-decoration: none; min-height: var(--tap);
     display: inline-flex; align-items: center;
   }
   .top-tabs a.on { background: var(--surface-2); color: var(--text); font-weight: 600; }
@@ -212,6 +215,9 @@ details > summary::-webkit-details-marker { display: none; }
 }
 .msg-ai .body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
 .md { word-break: break-word; }
+.md h3 { font-size: 16px; font-weight: 700; margin: 12px 0 6px; letter-spacing: -.01em; }
+.md h4 { font-size: 15px; font-weight: 700; margin: 10px 0 4px; }
+.md h3:first-child, .md h4:first-child { margin-top: 0; }
 .md p { margin: 0 0 8px; }
 .md ul { margin: 0 0 8px; padding-left: 20px; }
 .md li { margin: 2px 0; }
@@ -363,6 +369,8 @@ pre.payload {
   border-radius: 10px; padding: 4px 8px; box-shadow: 0 2px 8px rgba(0, 0, 0, .18); }
 .mk.right .card { left: 12px; }
 .mk.left .card { right: 12px; }
+.mk.up .card { top: -54px; }
+.mk.down .card { top: 6px; }
 .mk .nm { font-weight: 700; }
 .mk .tm { color: #555; font-variant-numeric: tabular-nums; }
 
@@ -407,3 +415,33 @@ body.resizing .route-map { pointer-events: none; }
 .map-zoom button + button { border-top: 1px solid #e6e3da; }
 .map-zoom button:hover { background: #f1efe9; }
 @media (pointer: coarse) { .map-zoom button { width: 44px; height: 44px; } }
+
+/* ---- 모바일·태블릿 최근 대화 서랍 & 터치 영역 (SPEC §6.5) ---- */
+.drawer-backdrop {
+  position: fixed; inset: 0; z-index: 40; background: rgba(0, 0, 0, .35);
+  display: flex; justify-content: flex-end;
+}
+.drawer {
+  width: min(320px, 86vw); height: 100%; background: var(--surface); border-left: 1px solid var(--line);
+  display: flex; flex-direction: column; box-shadow: var(--shadow);
+  padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom);
+}
+.drawer-head {
+  display: flex; align-items: center; justify-content: space-between; padding: 10px 8px 10px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.drawer-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; padding: 14px 12px; }
+.drawer-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+.drawer-row { display: flex; align-items: center; gap: 4px; }
+.drawer-item {
+  flex: 1; min-width: 0; min-height: var(--tap); padding: 8px 12px; border: 0; border-radius: 10px;
+  background: transparent; text-align: left; font-size: 14px; color: var(--muted);
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+.drawer-item:hover { background: var(--surface-2); color: var(--text); }
+.drawer-item.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+@media (max-width: 1023px) {
+  .btn.sm, .chip, .steps > summary { min-height: var(--tap); }
+  .send { width: var(--tap); height: var(--tap); }
+}

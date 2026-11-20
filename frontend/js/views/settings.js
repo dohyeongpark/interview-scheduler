@@ -35,7 +35,10 @@ export const SettingsView = {
       busy.value = true; candidates.value = []; warnings.value = [];
       const body = { arrival_buffer_min: Number(form.arrival_buffer_min), transfer_buffer_min: Number(form.transfer_buffer_min),
         budget_krw: form.budget_krw === "" ? null : Number(form.budget_krw) };
-      if (form.home_address.trim() && form.home_address.trim() !== (saved.value && saved.value.home_address)) body.home_address = form.home_address.trim();
+      const addr = form.home_address.trim();
+      const prevAddr = (saved.value && saved.value.home_address) || "";
+      if (addr && (addr !== prevAddr || !(saved.value && saved.value.home_lat))) body.home_address = addr;
+      else if (!addr && prevAddr) body.home_address = null;
       Object.assign(body, extra);
       try {
         const out = await api.put("/api/settings", body);

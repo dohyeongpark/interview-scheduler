@@ -46,7 +46,7 @@ KEY_HINT = {
 }
 SOURCES = {"geocode_place": "카카오 로컬", "search_lodging_area": "카카오 로컬(숙박)",
            "search_intercity_routes": "ODsay 경로", "get_timetable": "ODsay 시간표", "search_city_route": "ODsay 시내 경로",
-           "search_interview_mails": "Gmail"}
+           "search_interview_mails": "Gmail", "list_schedule": "캘린더 일정"}
 NOTICE_TEXT = {
     "RESCHEDULE_REQUEST": "면접 일정 조율을 요청하는 메일입니다. 가능한 일정 회신은 직접 보내 주세요.",
     "RESULT_OR_OTHER": "면접 결과·기타 안내로 보여 동선 계획은 만들지 않았습니다.",

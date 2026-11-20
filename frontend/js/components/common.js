@@ -40,6 +40,7 @@ const NODE_LABEL = {
 const TOOL_LABEL = {
   geocode_place: "장소 좌표", search_intercity_routes: "도시 간 경로", get_timetable: "시간표",
   search_city_route: "시내 이동", search_lodging_area: "숙박 지역", search_interview_mails: "면접 메일",
+  list_schedule: "기존 일정",
 };
 
 /** 진행 과정 요약 (SPEC §6.5). 실시간 이벤트(수십~수백 건)를 단계별 개수로 줄인다 — 자세한 내용은 로그 화면.

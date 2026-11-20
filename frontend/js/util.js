@@ -65,7 +65,7 @@ function inline(s) {
   return out;
 }
 
-/** 아주 작은 마크다운: 문단, "- " 목록(들여쓰기 이어짐), **굵게**, [글](url) */
+/** 아주 작은 마크다운: 제목(#~###), 문단, "- " 목록(들여쓰기 이어짐), **굵게**, [글](url) */
 export function renderMarkdown(text) {
   const lines = String(text || "").split(/\r?\n/);
   const html = [];
@@ -75,6 +75,13 @@ export function renderMarkdown(text) {
   const flushList = () => { if (list) { html.push(`<ul>${list.map((li) => `<li>${li}</li>`).join("")}</ul>`); list = null; } };
   for (const raw of lines) {
     const line = raw.replace(/\s+$/, "");
+    const h = line.match(/^\s*(#{1,6})\s+(.*)$/);
+    if (h) {
+      flushPara(); flushList();
+      const tag = h[1].length <= 2 ? "h3" : "h4";
+      html.push(`<${tag}>${inline(h[2])}</${tag}>`);
+      continue;
+    }
     const m = line.match(/^\s*[-*•]\s+(.*)$/);
     if (m) { flushPara(); (list ||= []).push(inline(m[1])); continue; }
     if (!line.trim()) { flushPara(); flushList(); continue; }
@@ -104,6 +111,7 @@ const P = {
   check: '<path d="m5 12 5 5 9-10"/>',
   fit: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
   sidebar: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>',
+  history: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/>',
   map: '<path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
 };
 export const icon = (name, size = 20) =>

@@ -35,6 +35,9 @@ def test_get_and_put_settings_with_geocode():
         assert s["budget_krw"] == 120000 and s["arrival_buffer_min"] == 50
         r = c.put("/api/settings", json={"budget_krw": None})
         assert r.json()["settings"]["budget_krw"] is None and r.json()["settings"]["home_lat"] == s["home_lat"]
+        r = c.put("/api/settings", json={"home_address": None})
+        assert r.status_code == 200
+        assert r.json()["settings"]["home_address"] is None and r.json()["settings"]["home_lat"] is None and r.json()["settings"]["home_lng"] is None
 
 
 def test_home_origin_used_by_agent():

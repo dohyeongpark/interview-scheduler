@@ -46,16 +46,26 @@ export const api = {
   del: (p) => request("DELETE", p),
 };
 
-/** 한 턴 실행. 첨부가 있으면 multipart POST, 없으면 SSE(진행 단계 표시) — SSE 가 안 되면 POST 로 다시 보낸다. */
+/** 한 턴 실행. 첨부가 있으면 multipart POST, 긴 글은 POST (4,000자 초과는 notice_text 로 분리),
+ *  그 밖은 SSE(진행 단계 표시) — SSE 가 안 되면 POST 로 다시 보낸다. */
 export function sendChat({ sessionId, message, files = [] }, onStep, onSession) {
   if (files.length) {
     const fd = new FormData();
-    fd.append("message", message);
+    fd.append("message", message.slice(0, 4000));
     if (sessionId) fd.append("session_id", sessionId);
     files.forEach((f) => fd.append("files", f, f.name));
     return api.post("/api/chat", fd);
   }
-  if (typeof EventSource === "undefined") return api.post("/api/chat", { session_id: sessionId, message });
+  if (message.length > 4000) {
+    return api.post("/api/chat", {
+      session_id: sessionId,
+      message: "붙여넣은 면접 안내를 확인해 줘",
+      notice_text: message.slice(0, 20000),
+    });
+  }
+  if (typeof EventSource === "undefined" || message.length > 1500) {
+    return api.post("/api/chat", { session_id: sessionId, message });
+  }
 
   return new Promise((resolve, reject) => {
     const q = new URLSearchParams({ message });

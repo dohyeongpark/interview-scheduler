@@ -188,3 +188,10 @@ def test_small_slack_note():
          "outbound_alternatives": [{"service": "KTX 0 09:30발", "home_depart_at": None, "venue_arrive_at": None, "ok": True}],
          "return": {}, "notes": []}
     assert "도착 여유가 8분뿐입니다. 놓치면 늦으니 앞 편(KTX 0 09:30발)도 고려하세요" in option_card(o)["notes"]
+
+
+def test_evidence_labels_list_schedule():
+    from app.agents.nodes.respond import evidence
+    ev = evidence(st(tool_results={"t_sch": {"tool": "list_schedule", "role": "schedule",
+                                             "items": [{"index": None, "result": {"ok": True, "meta": {}}}]}}))
+    assert ev == [{"tool": "list_schedule", "source": "캘린더 일정", "ok": 1, "failed": 0, "basis": []}]

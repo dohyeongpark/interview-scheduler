@@ -82,7 +82,9 @@ def put_settings(body: SettingsIn, request: Request) -> SettingsOut:
     agent = _agent(request)
     fields = body.model_dump(exclude_unset=True)
     warnings: list[str] = []
-    if "home_address" in fields and "home_lat" not in fields:
+    if "home_address" in fields and fields["home_address"] is None:
+        fields.update(home_lat=None, home_lng=None)
+    elif "home_address" in fields and "home_lat" not in fields:
         res = agent.registry.invoke("geocode_place", {"query": fields["home_address"]}, agent.settings)
         if res.ok:
             place = res.data["places"][0]

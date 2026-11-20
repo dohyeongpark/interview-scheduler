@@ -88,6 +88,20 @@ def test_patch_booking_and_time_warnings():
         assert c.get(f"/api/plans/{pid}").json()["plan"]["outbound_arrive_at"].startswith("2026-11-24T13:40")
 
 
+def test_patch_recomputes_schedule_conflicts():
+    from app.tools.schedule import LocalScheduleStore
+    c, agent = setup(S1())
+    with c:
+        LocalScheduleStore(agent.settings).add_user_event("치과", "2026-11-24T08:00:00+09:00", "2026-11-24T09:00:00+09:00")
+        _, r = chat_and_save(c)
+        pid = r.json()["plan"]["id"]
+        assert r.json()["schedule_conflicts"] == []
+        # 출발을 08:30으로 당기면 치과 일정과 겹친다 → PATCH 응답에 바로 반영
+        r = c.patch(f"/api/plans/{pid}", json={"outbound_depart_at": "2026-11-24T08:30:00+09:00"})
+        assert r.status_code == 200
+        assert [x["title"] for x in r.json()["schedule_conflicts"]] == ["치과"]
+
+
 def test_patch_rejects_unknown_or_empty():
     c, _ = setup(S1())
     with c:

@@ -72,7 +72,8 @@ export const PlansView = {
       busy.value = true;
       try {
         const out = await api.patch(`/api/plans/${detail.value.plan.id}`, body);
-        detail.value = { ...detail.value, plan: out.plan, warnings: out.warnings };
+        detail.value = { ...detail.value, plan: out.plan, warnings: out.warnings, overlaps: out.overlaps,
+          schedule_conflicts: out.schedule_conflicts };
         fill(); toast(okText || "저장했습니다."); load();
       } catch (e) { toast(e.message); } finally { busy.value = false; }
     }
