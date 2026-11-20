@@ -60,8 +60,8 @@ def test_saved_plan_feeds_calendar_sync(db, s1_options):
     iid = iv_repo.create_interview("s_1", S1_IV, db_path=db)
     p = plan_repo.get_plan(plan_repo.create_plan_from_option(iid, s1_options["SAME_DAY"], db), db)
     events, _ = desired_events(p, datetime.fromisoformat("2026-11-10T09:00:00+09:00"))
-    assert [e.kind for e in events] == ["booking_reminder_outbound", "booking_reminder_return"]
-    assert "TRAIN KTX 392 동대구 수서" in events[0].description
+    assert [e.kind for e in events] == ["interview", "booking_reminder_outbound", "booking_reminder_return"]
+    assert "TRAIN KTX 392 동대구 수서" in events[1].description
 
 
 def test_overnight_plan(db, s2_overnight):

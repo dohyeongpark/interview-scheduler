@@ -46,7 +46,7 @@ class TravelPlan(BaseModel):
     lodging_name: str | None = None
     check_in_date: date | None = None
     lodging_address: str | None = None
-    calendar_event_ids: list[str] | None = None
+    calendar_event_ids: dict[str, str] | list[str] | None = None
     created_at: datetime
     updated_at: datetime
 

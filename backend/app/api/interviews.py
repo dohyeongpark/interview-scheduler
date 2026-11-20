@@ -20,6 +20,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.agents.timeutil import iso
 from app.api.errors import ApiProblem
+from app.api.plans import sync_plan_calendar
 from app.repositories import interviews as iv_repo
 
 router = APIRouter(prefix="/api/interviews", tags=["interviews"])
@@ -83,6 +84,13 @@ def get_interview(interview_id: int, request: Request) -> dict[str, Any]:
     return iv
 
 
+def _sync_linked_calendars(interview_id: int, settings: Any, db: Any) -> None:
+    """면접 일시·장소·회사명이 바뀌면 캘린더에 동기화된 연결 계획의 일정도 새 값으로 맞춘다 (SPEC §2.6)."""
+    for p in iv_repo.plans_for_interview(interview_id, db):
+        if p.get("calendar_event_ids"):
+            sync_plan_calendar(p["id"], settings)
+
+
 @router.patch("/{interview_id}", response_model=InterviewOut, summary="면접 수정·확인, 변경 안내 반영")
 def patch_interview(interview_id: int, body: InterviewPatch, request: Request) -> InterviewOut:
     agent = request.app.state.agent
@@ -100,6 +108,7 @@ def patch_interview(interview_id: int, body: InterviewPatch, request: Request) -
         out = iv_repo.apply_interview_change(interview_id, proposal["changes"], "CHANGE_NOTICE", db)
         if body.confirm:
             out = {**out, "interview": iv_repo.update_interview(interview_id, {}, confirm=True, db_path=db)["interview"]}
+        _sync_linked_calendars(interview_id, agent.settings, db)
         _sync_context(agent, body.session_id, out["interview"], change_proposal=None)
         return InterviewOut(**out, replan_suggested=bool(out["affected_plans"]))
 
@@ -116,5 +125,7 @@ def patch_interview(interview_id: int, body: InterviewPatch, request: Request) -
         out = iv_repo.update_interview(interview_id, fields, confirm=body.confirm, db_path=db)
     except ValueError as e:
         raise ApiProblem(422, "INVALID_INPUT", str(e))
+    if fields:
+        _sync_linked_calendars(interview_id, agent.settings, db)
     _sync_context(agent, body.session_id, out["interview"])
     return InterviewOut(**out, replan_suggested=bool(out["affected_plans"]))

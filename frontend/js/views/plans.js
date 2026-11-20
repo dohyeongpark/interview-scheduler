@@ -2,12 +2,20 @@
 import { api } from "../api.js";
 import { KIND_TITLE } from "../components/cards.js";
 import { Icon } from "../components/common.js";
-import { toast } from "../store.js";
+import { ConflictCalendar, calendarFromPlan } from "../components/conflict_calendar.js";
+import { openPanel, resetPanel, store, toast } from "../store.js";
 import { dateOnly, daysUntil, fromLocalInput, hm, mdhm, toLocalInput, won } from "../util.js";
 
-const { ref, reactive, computed, watch, onMounted } = Vue;
+const { ref, reactive, computed, watch, onMounted, onBeforeUnmount } = Vue;
 
 const MODE = { TRAIN: "열차", EXPRESS_BUS: "고속버스", INTERCITY_BUS: "시외버스", CITY: "시내" };
+const CAL_KIND = {
+  interview: "면접 일정",
+  booking_reminder_outbound: "가는 편 예매 알림",
+  booking_reminder_return: "귀가편 예매 알림",
+  outbound: "가는 편 이동",
+  return: "귀가편 이동",
+};
 
 function badges(item) {
   const p = item.plan;
@@ -16,6 +24,7 @@ function badges(item) {
   if (item.overlaps && item.overlaps.length) out.push(["warn", "일정 겹침"]);
   if (p.over_budget) out.push(["bad", "예산 초과"]);
   if (!p.return_legs) out.push(["info", "편도"]);
+  if (p.calendar_event_ids && Object.keys(p.calendar_event_ids).length) out.push(["ok", "캘린더 동기화"]);
   if (item.warnings && item.warnings.length && !p.needs_review) out.push(["warn", `경고 ${item.warnings.length}`]);
   return out;
 }
@@ -35,7 +44,7 @@ const LegList = {
 };
 
 export const PlansView = {
-  components: { Icon, LegList },
+  components: { Icon, LegList, ConflictCalendar },
   props: { planId: Number },
   setup(props) {
     const list = ref(null);
@@ -73,8 +82,8 @@ export const PlansView = {
       try {
         const out = await api.patch(`/api/plans/${detail.value.plan.id}`, body);
         detail.value = { ...detail.value, plan: out.plan, warnings: out.warnings, overlaps: out.overlaps,
-          schedule_conflicts: out.schedule_conflicts };
-        fill(); toast(okText || "저장했습니다."); load();
+          schedule_conflicts: out.schedule_conflicts, day_events: out.day_events };
+        fill(); syncConflictPanel(true); toast(okText || "저장했습니다."); load();
       } catch (e) { toast(e.message); } finally { busy.value = false; }
     }
     const toggle = (leg) => {
@@ -112,12 +121,70 @@ export const PlansView = {
       } catch (e) { toast(e.message); }
     }
 
-    onMounted(() => { load(); open(props.planId); });
-    watch(() => props.planId, (id) => open(id));
+    const planCalendar = computed(() => calendarFromPlan(detail.value));
+    const conflictCount = computed(() => ((detail.value?.schedule_conflicts || []).length + (detail.value?.overlaps || []).length));
+
+    function openConflictPanel({ auto = false } = {}) {
+      if (!store.wide || !detail.value || !planCalendar.value) return;
+      const p = detail.value.plan;
+      openPanel(`plan:${p.id}`, [{
+        id: `plan_${p.id}`,
+        title: p.interview.company || "면접 계획",
+        subtitle: KIND_TITLE[p.kind] || p.kind,
+        map: null,
+        calendar: planCalendar.value,
+        conflictsCount: conflictCount.value,
+      }], 0, { auto, tab: "conflict" });
+    }
+    function syncConflictPanel(forceUpdate = false) {
+      if (!store.wide) return;
+      if (!detail.value || !planCalendar.value) {
+        if (store.panel.owner && store.panel.owner.startsWith("plan:")) resetPanel();
+        return;
+      }
+      if (conflictCount.value > 0) openConflictPanel({ auto: !forceUpdate });
+      else if (store.panel.owner === `plan:${detail.value.plan.id}`) openConflictPanel({ auto: false });
+      else if (store.panel.owner && store.panel.owner.startsWith("plan:")) resetPanel();
+    }
+
+    const calBackend = ref("local");
+    const calBusy = ref(false);
+    const calKeys = computed(() => Object.keys((detail.value && detail.value.plan && detail.value.plan.calendar_event_ids) || {}));
+
+    async function syncCalendar() {
+      if (!detail.value) return;
+      calBusy.value = true;
+      try {
+        const out = await api.post(`/api/plans/${detail.value.plan.id}/calendar`, {});
+        detail.value = out;
+        fill(); syncConflictPanel(true); load();
+        const s = out.calendar_sync || {};
+        toast(`${s.backend || '캘린더'}에 동기화했습니다 (등록 ${s.created || 0} · 갱신 ${s.updated || 0} · 유지 ${s.kept || 0}).`);
+      } catch (e) { toast(e.message); } finally { calBusy.value = false; }
+    }
+    async function unsyncCalendar() {
+      if (!detail.value || !confirm("에이전트가 캘린더에 등록한 이 계획의 일정을 모두 제거할까요?")) return;
+      calBusy.value = true;
+      try {
+        const out = await api.del(`/api/plans/${detail.value.plan.id}/calendar`);
+        detail.value = out;
+        load();
+        toast("캘린더에서 일정을 제거했습니다.");
+      } catch (e) { toast(e.message); } finally { calBusy.value = false; }
+    }
+
+    onMounted(() => {
+      load(); open(props.planId);
+      api.get("/api/config").then((c) => { if (c && c.schedule_backend) calBackend.value = c.schedule_backend; }).catch(() => {});
+    });
+    watch(() => props.planId, (id) => { if (!id && store.panel.owner?.startsWith("plan:")) resetPanel(); open(id); });
+    watch([detail, () => store.wide], () => syncConflictPanel(false));
+    onBeforeUnmount(() => { if (store.panel.owner && store.panel.owner.startsWith("plan:")) resetPanel(); });
 
     const dueDays = computed(() => detail.value ? daysUntil(detail.value.plan.booking_due_date) : null);
     return { list, detail, interview, error, busy, times, lodging, ivForm, badges, toggle, saveTimes, saveLodging, remove,
-      saveInterview, dueDays, KIND_TITLE, mdhm, hm, won, dateOnly, daysUntil };
+      saveInterview, dueDays, planCalendar, conflictCount, openConflictPanel, calBackend, calBusy, calKeys,
+      syncCalendar, unsyncCalendar, CAL_KIND, store, KIND_TITLE, mdhm, hm, won, dateOnly, daysUntil };
   },
   template: `
   <section class="page">
@@ -151,16 +218,41 @@ export const PlansView = {
               <div><div class="opt-title">{{ detail.plan.interview.company || '면접' }}</div>
                 <div class="small muted">{{ mdhm(detail.plan.interview.start_at) }}<template v-if="detail.plan.interview.end_at"> ~ {{ hm(detail.plan.interview.end_at) }}</template>
                   · {{ detail.plan.interview.address || detail.plan.interview.location_name }}</div></div>
-              <span class="badge accent">{{ KIND_TITLE[detail.plan.kind] }}</span>
+              <div class="row">
+                <button v-if="store.wide && planCalendar" class="btn sm" :class="conflictCount ? 'danger' : ''" @click="openConflictPanel()">
+                  <Icon name="calendar" :size="15"/> {{ conflictCount ? '충돌 비교 (' + conflictCount + ')' : '일정 타임라인' }}
+                </button>
+                <span class="badge accent">{{ KIND_TITLE[detail.plan.kind] }}</span>
+              </div>
             </div>
             <div class="row"><span v-for="b in badges(detail)" :key="b[1]" class="badge" :class="b[0]">{{ b[1] }}</span></div>
             <div v-for="(w, i) in detail.warnings" :key="'w' + i" class="notice warn small">{{ w }}</div>
             <div v-for="(o, i) in detail.overlaps" :key="'o' + i" class="notice warn small">{{ o.message }}</div>
             <div v-for="(o, i) in detail.schedule_conflicts || []" :key="'c' + i" class="notice warn small">
               {{ o.while_moving ? '조정 필요 — ' : '확인 필요 — ' }}{{ o.message }}</div>
+            <details v-if="!store.wide && planCalendar && conflictCount" open>
+              <summary class="small row" style="color:var(--bad);font-weight:600">일정 충돌 타임라인 <Icon class="chev" name="chev" :size="14"/></summary>
+              <div style="margin-top:10px"><ConflictCalendar :calendar="planCalendar" compact/></div>
+            </details>
             <div class="notice" :class="dueDays < 0 ? 'bad' : dueDays <= 3 ? 'warn' : ''">
               <div>예매 권장 기한 <strong>{{ dateOnly(detail.plan.booking_due_date) }}</strong> (면접 7일 전) ·
                 {{ dueDays < 0 ? '기한이 지났으니 바로 예매하세요' : dueDays === 0 ? '오늘까지' : dueDays + '일 남음' }}</div>
+            </div>
+            <div class="notice between" :class="calKeys.length ? 'ok' : ''">
+              <div class="small">
+                <strong>{{ calBackend === 'google' ? 'Google 캘린더' : '로컬 캘린더' }}</strong> ·
+                <template v-if="calKeys.length">
+                  동기화됨 ({{ calKeys.map((k) => CAL_KIND[k] || k).join(' · ') }})
+                </template>
+                <template v-else>아직 캘린더에 등록되지 않았습니다</template>
+              </div>
+              <div class="row">
+                <button class="btn sm" :class="calKeys.length ? '' : 'primary'" :disabled="calBusy" @click="syncCalendar">
+                  <span v-if="calBusy" class="spin"></span><Icon v-else name="calendar" :size="15"/>
+                  {{ calKeys.length ? '다시 동기화' : '캘린더에 등록' }}
+                </button>
+                <button v-if="calKeys.length" class="btn sm ghost danger" :disabled="calBusy" @click="unsyncCalendar">제거</button>
+              </div>
             </div>
           </article>
 

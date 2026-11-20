@@ -195,3 +195,19 @@ def test_evidence_labels_list_schedule():
     ev = evidence(st(tool_results={"t_sch": {"tool": "list_schedule", "role": "schedule",
                                              "items": [{"index": None, "result": {"ok": True, "meta": {}}}]}}))
     assert ev == [{"tool": "list_schedule", "source": "캘린더 일정", "ok": 1, "failed": 0, "basis": []}]
+
+
+def test_day_events_in_response_but_hidden_from_llm(s1_state):
+    from app.agents.nodes.respond import llm_view
+    sch = {"t_schedule": {"tool": "list_schedule", "role": "schedule", "items": [{"index": None, "result": {
+        "ok": True, "data": {"events": [
+            {"title": "팀 미팅", "start_at": "2026-11-24T11:00:00+09:00", "end_at": "2026-11-24T12:00:00+09:00",
+             "all_day": False, "created_by_agent": False},
+            {"title": "휴가", "start_at": "2026-11-24T00:00:00+09:00", "end_at": "2026-11-25T00:00:00+09:00",
+             "all_day": True, "created_by_agent": False},
+        ]}}}]}}
+    r = build_response({**s1_state, "tool_results": {**s1_state["tool_results"], **sch}}, TODAY)
+    assert [e["title"] for e in r["day_events"]] == ["팀 미팅"]
+    assert r["recommended"]["schedule"]["outbound_depart_at"].startswith("2026-11-24T09:56")
+    lv = llm_view(r)
+    assert "day_events" not in lv and "schedule" not in lv["recommended"]

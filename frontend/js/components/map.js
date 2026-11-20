@@ -100,8 +100,8 @@ export const RouteMap = {
         ll.forEach((x) => bounds.extend(x));
         for (const ln of lines) {
           const line = new kakao.maps.Polyline({
-            path: [ll[ln.a], ll[ln.b]], strokeWeight: ln.style === "intercity" ? 5 : 3, strokeColor: "#2f6f68",
-            strokeOpacity: ln.style === "intercity" ? 0.9 : 0.8, strokeStyle: ln.style === "intercity" ? "solid" : "shortdash",
+            path: [ll[ln.a], ll[ln.b]], strokeWeight: ln.style === "intercity" ? 5 : 3, strokeColor: "#0071e3",
+            strokeOpacity: ln.style === "intercity" ? 0.9 : 0.78, strokeStyle: ln.style === "intercity" ? "solid" : "shortdash",
           });
           line.setMap(kmap);
           shapes.push(line);

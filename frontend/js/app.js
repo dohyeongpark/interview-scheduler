@@ -61,9 +61,14 @@ const App = {
       return null;
     }
     function syncPanel() {
-      if (!store.wide || route.value.page !== "chat") return;
-      const lp = latestPlan();
-      if (lp && store.panel.owner !== lp.owner) openPanel(lp.owner, lp.items, 0, { auto: true });
+      if (!store.wide) return;
+      if (route.value.page === "chat") {
+        if (store.panel.owner && !store.panel.owner.startsWith(`${store.currentId}:`)) resetPanel();
+        const lp = latestPlan();
+        if (lp && store.panel.owner !== lp.owner) openPanel(lp.owner, lp.items, 0, { auto: true });
+      } else if (route.value.page !== "plans") {
+        resetPanel();
+      }
     }
     watch(() => store.currentId, () => { resetPanel(); syncPanel(); });   // 다른 대화로 옮기면 이전 지도는 닫고 그 대화의 지도를 연다
     watch(() => [store.wide, route.value.page], syncPanel);
@@ -146,8 +151,11 @@ const App = {
       <SettingsView v-else :query="route.query"/>
     </main>
 
-    <MapPanel v-if="store.wide && route.page === 'chat' && store.panel.open"/>
-    <button v-if="reopen" class="btn map-reopen" @click="openPanel(reopen.owner, reopen.items, 0)"><Icon name="map" :size="16"/> 지도 열기</button>
+    <MapPanel v-if="store.wide && (route.page === 'chat' || route.page === 'plans') && store.panel.open"/>
+    <button v-if="reopen" class="btn map-reopen" @click="openPanel(reopen.owner, reopen.items, 0)">
+      <Icon :name="reopen.items[0] && reopen.items[0].conflictsCount ? 'calendar' : 'map'" :size="16"/>
+      {{ reopen.items[0] && reopen.items[0].conflictsCount ? '일정·지도 열기' : '지도 열기' }}
+    </button>
 
     <nav class="bottom-tabs" aria-label="화면">
       <a v-for="n in NAV" :key="n.key" :href="navHref(n.key)" :class="{ on: route.page === n.key }"><Icon :name="n.icon"/>{{ n.label }}</a>

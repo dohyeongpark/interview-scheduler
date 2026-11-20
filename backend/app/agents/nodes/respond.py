@@ -120,13 +120,14 @@ def conflict_notice(r: dict[str, Any]) -> list[tuple[str, str]]:
 
 def llm_view(r: dict[str, Any]) -> dict[str, Any]:
     """답변 LLM 에 보낼 사실. 뺀 메일 제목, 일정 제목·시각은 보내지 않는다 (개수·구간만) — 제목은 화면 카드가 보여 준다."""
-    out = {k: v for k, v in r.items() if k not in ("evidence", "dropped")}
+    out = {k: v for k, v in r.items() if k not in ("evidence", "dropped", "day_events")}
     if "dropped" in r:
         out["dropped_count"] = len(r["dropped"])
     if r.get("kind") == "plan":
         def strip(c: dict[str, Any]) -> dict[str, Any]:
-            return {**c, "overlapping_events": [{"phase": e.get("phase"), "while_moving": e.get("while_moving")}
-                                                for e in c.get("overlapping_events") or []]}
+            return {**{k: v for k, v in c.items() if k != "schedule"},
+                    "overlapping_events": [{"phase": e.get("phase"), "while_moving": e.get("while_moving")}
+                                           for e in c.get("overlapping_events") or []]}
         out["recommended"] = strip(r["recommended"])
         out["others"] = [strip(c) for c in r.get("others") or []]
         out["conflict_notice"] = [t for _, t in conflict_notice(r)]
@@ -168,7 +169,28 @@ def option_card(o: dict[str, Any]) -> dict[str, Any]:
         "overlapping_events": o.get("overlapping_events") or [], "notes": notes, "links": links,
         "timeline_outbound": o.get("timeline_outbound"), "timeline_return": o.get("timeline_return"),
         "map": o.get("map"),
+        "schedule": {"outbound_depart_at": ob.get("home_depart_at"), "outbound_arrive_at": ob.get("venue_arrive_at"),
+                     "return_depart_at": ret.get("depart_at"), "return_arrive_at": r.get("home_arrive_at")},
     }
+
+
+def day_events(state: AgentState) -> list[dict[str, Any]]:
+    """화면 캘린더 타임라인용 기존 일정 목록 (종일·에이전트 일정 제외). LLM 에는 보내지 않는다."""
+    out: list[dict[str, Any]] = []
+    for e in (state.get("tool_results") or {}).values():
+        if e.get("role") != "schedule":
+            continue
+        for it in e.get("items") or []:
+            res = it.get("result") or {}
+            if not res.get("ok"):
+                continue
+            for ev in (res.get("data") or {}).get("events") or []:
+                if ev.get("all_day") or ev.get("created_by_agent"):
+                    continue
+                if ev.get("start_at") and ev.get("end_at"):
+                    out.append({"title": ev.get("title") or "(제목 없음)",
+                                "start_at": ev["start_at"], "end_at": ev["end_at"]})
+    return sorted(out, key=lambda x: x["start_at"])
 
 
 def evidence(state: AgentState) -> list[dict[str, Any]]:
@@ -261,7 +283,8 @@ def build_response(state: AgentState, today: date) -> dict[str, Any]:
                                                                              "location_name")}}
     if cards:
         return {"kind": "plan", "recommended": cards[0], "others": cards[1:], "booking": booking(state, today),
-                "conflicts": conflict_summary(cards[0]), "schedule_check": basis.get("schedule_check"), **common}
+                "conflicts": conflict_summary(cards[0]), "schedule_check": basis.get("schedule_check"),
+                "day_events": day_events(state), **common}
     return {"kind": "unsatisfied", "relax": state.get("relax") or [], "strategy": state.get("plan_strategy"), **common}
 
 

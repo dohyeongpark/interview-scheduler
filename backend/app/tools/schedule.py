@@ -29,7 +29,7 @@ from app.tools.base import ApiError, safe_tool
 
 AGENT_KEY, AGENT_VALUE = "agent", "interview-scheduler"
 MAX_RANGE_DAYS = 62
-EventKind = Literal["booking_reminder_outbound", "booking_reminder_return", "outbound", "return"]
+EventKind = Literal["interview", "booking_reminder_outbound", "booking_reminder_return", "outbound", "return"]
 
 
 # ---- 모델 ----
@@ -72,7 +72,7 @@ class ScheduleStore(Protocol):
     def list_events(self, from_at: datetime, to_at: datetime) -> list[ScheduleEvent]: ...
     def list_agent_events(self, plan_id: int) -> list[ScheduleEvent]: ...
     def create_event(self, event: NewAgentEvent) -> ScheduleEvent: ...
-    def update_event_time(self, event_id: str, start_at: datetime, end_at: datetime) -> ScheduleEvent: ...
+    def update_event_time(self, event_id: str, start_at: datetime, end_at: datetime, title: str | None = None) -> ScheduleEvent: ...
     def delete_event(self, event_id: str) -> None: ...
 
 
@@ -149,16 +149,17 @@ class LocalScheduleStore:
             end = to_kst(end_at) if end_at else start + timedelta(hours=1)
         return self._insert(title=title, start_at=start, end_at=end, all_day=all_day, by_agent=False)
 
-    def update_event_time(self, event_id: str, start_at: datetime, end_at: datetime) -> ScheduleEvent:
+    def update_event_time(self, event_id: str, start_at: datetime, end_at: datetime, title: str | None = None) -> ScheduleEvent:
         ev = self._get_agent(event_id)
+        new_title = title or ev.title
         conn = connect(self.db_path)
         try:
-            conn.execute("UPDATE schedule_events SET start_at = ?, end_at = ?, updated_at = ? WHERE id = ?",
-                         (iso(start_at), iso(end_at), now_iso(), event_id))
+            conn.execute("UPDATE schedule_events SET title = ?, start_at = ?, end_at = ?, updated_at = ? WHERE id = ?",
+                         (new_title, iso(start_at), iso(end_at), now_iso(), event_id))
             conn.commit()
         finally:
             conn.close()
-        return ev.model_copy(update={"start_at": to_kst(start_at), "end_at": to_kst(end_at)})
+        return ev.model_copy(update={"title": new_title, "start_at": to_kst(start_at), "end_at": to_kst(end_at)})
 
     def delete_event(self, event_id: str) -> None:
         self._get_agent(event_id)
@@ -250,10 +251,12 @@ class GoogleCalendarStore:
         res = execute(self._events.insert(calendarId=self.CALENDAR, body=to_google(event)), self.SERVICE)
         return from_google(res)
 
-    def update_event_time(self, event_id: str, start_at: datetime, end_at: datetime) -> ScheduleEvent:
+    def update_event_time(self, event_id: str, start_at: datetime, end_at: datetime, title: str | None = None) -> ScheduleEvent:
         self._get_agent(event_id)
-        body = {"start": {"dateTime": iso(start_at), "timeZone": "Asia/Seoul"},
-                "end": {"dateTime": iso(end_at), "timeZone": "Asia/Seoul"}}
+        body: dict[str, Any] = {"start": {"dateTime": iso(start_at), "timeZone": "Asia/Seoul"},
+                                "end": {"dateTime": iso(end_at), "timeZone": "Asia/Seoul"}}
+        if title:
+            body["summary"] = title
         res = execute(self._events.patch(calendarId=self.CALENDAR, eventId=event_id, body=body), self.SERVICE)
         return from_google(res)
 
@@ -332,11 +335,12 @@ def _legs_text(legs: list | None) -> str:
 
 
 def desired_events(plan: Any, now: datetime) -> tuple[list[DesiredEvent], list[str]]:
-    """계획 → 있어야 할 에이전트 일정 목록과 경고. 순수 함수 (저장소·네트워크 없음)."""
+    """계획 → 있어야 할 에이전트 일정 목록(면접 본 일정 + 예매 알림/교통편)과 경고. 순수 함수."""
     iv = plan.interview
     if iv.start_at is None:
         raise ApiError(ErrorCode.INVALID_INPUT, "면접 시작 시각이 없어 캘린더 일정을 만들 수 없습니다.")
     interview_at = to_kst(iv.start_at)
+    interview_end = to_kst(iv.end_at) if iv.end_at else interview_at + timedelta(hours=1)
     company = iv.company or "면접"
     place = iv.location_name or iv.address or "장소 미정"
     about = f"면접: {company} {interview_at:%Y-%m-%d %H:%M} / {place}"
@@ -345,12 +349,26 @@ def desired_events(plan: Any, now: datetime) -> tuple[list[DesiredEvent], list[s
     past_due = due <= now
     reminder_start = _next_hour(now) if past_due else due
 
-    legs = {
-        "outbound": (plan.outbound_status, plan.outbound_depart_at, plan.outbound_arrive_at, plan.outbound_legs),
-        "return": (plan.return_status, plan.return_depart_at, plan.return_arrive_at, plan.return_legs),
-    }
-    out: list[DesiredEvent] = []
+    out: list[DesiredEvent] = [
+        DesiredEvent(
+            kind="interview", plan_id=plan.id,
+            title=f"[면접] {company}",
+            start_at=interview_at, end_at=interview_end,
+            reminder_minutes=60,
+            description=(f"장소: {place}" + ("" if iv.end_at else "\n(면접 종료 시각 미확인 — 1시간으로 임시 표시)")),
+        )
+    ]
     warnings: list[str] = []
+
+    legs: dict[str, tuple[Any, Any, Any, Any]] = {
+        "outbound": (plan.outbound_status, plan.outbound_depart_at, plan.outbound_arrive_at, plan.outbound_legs),
+    }
+    # 편도(귀가 구간·시각·요금 모두 없음)가 아닐 때만 귀가편 일정·알림 생성
+    has_return = (plan.return_legs is not None or plan.return_depart_at is not None
+                  or getattr(plan, "return_cost_krw", None) is not None)
+    if has_return:
+        legs["return"] = (plan.return_status, plan.return_depart_at, plan.return_arrive_at, plan.return_legs)
+
     for leg, (status, dep, arr, detail) in legs.items():
         label = LEG_LABEL[leg]
         when = f"{to_kst(dep):%m/%d %H:%M} 출발" if dep else "시각 미정(면접 종료 미확인)"
@@ -387,8 +405,8 @@ class RegisterPlanInput(BaseModel):
 @safe_tool
 def register_plan_to_calendar(plan_id: int, settings: Settings | None = None, store: ScheduleStore | None = None,
                               now: datetime | None = None) -> ToolResult:
-    """L2. 이동 계획 → 예매 알림·교통편 일정 동기화. 에이전트가 만든 그 계획의 일정만 건드린다."""
-    from app.repositories.plans import get_plan
+    """L2. 이동 계획 → 면접 일정·예매 알림·교통편 일정 동기화. 에이전트가 만든 그 계획의 일정만 건드린다."""
+    from app.repositories.plans import get_plan, update_plan
 
     s = settings or get_settings()
     args = RegisterPlanInput(plan_id=plan_id)
@@ -413,15 +431,38 @@ def register_plan_to_calendar(plan_id: int, settings: Settings | None = None, st
             result["created"].append(_brief(created))
             continue
         cur = have[0]
-        same = to_kst(cur.start_at) == d.start_at and to_kst(cur.end_at) == d.end_at
-        if same or (d.past_due and d.kind.startswith("booking_reminder")):
+        same = to_kst(cur.start_at) == d.start_at and to_kst(cur.end_at) == d.end_at and cur.title == d.title
+        if same or (d.past_due and d.kind.startswith("booking_reminder") and cur.title == d.title):
             result["kept"].append(_brief(cur))  # 기한 지난 알림은 매번 다음 정시로 밀지 않는다
         else:
-            result["updated"].append(_brief(st.update_event_time(cur.id, d.start_at, d.end_at)))
+            result["updated"].append(_brief(st.update_event_time(cur.id, d.start_at, d.end_at, title=d.title)))
     for leftovers in existing.values():  # 더 이상 필요 없는 일정 (예: 예매 완료된 편의 알림)
         for ev in leftovers:
             st.delete_event(ev.id)
             result["deleted"].append(_brief(ev))
 
+    event_ids = {ev["kind"]: ev["event_id"] for ev in (*result["created"], *result["updated"], *result["kept"])
+                 if ev.get("kind") and ev.get("event_id")}
+    update_plan(plan.id, {"calendar_event_ids": event_ids or None}, s.db_path)
+
     backend = "Google Calendar" if isinstance(st, GoogleCalendarStore) else "로컬 일정"
-    return ToolResult.success({"plan_id": plan.id, **result, "warnings": warnings}, basis=backend)
+    return ToolResult.success({"plan_id": plan.id, "event_ids": event_ids, **result, "warnings": warnings}, basis=backend)
+
+
+@safe_tool
+def remove_plan_from_calendar(plan_id: int, settings: Settings | None = None,
+                              store: ScheduleStore | None = None) -> ToolResult:
+    """L2 해제. 에이전트가 만든 그 계획의 캘린더 일정을 모두 지우고 calendar_event_ids 를 비운다."""
+    from app.repositories.plans import get_plan, update_plan
+
+    s = settings or get_settings()
+    args = RegisterPlanInput(plan_id=plan_id)
+    st = store or get_store(s)
+    deleted = []
+    for ev in st.list_agent_events(args.plan_id):
+        st.delete_event(ev.id)
+        deleted.append(_brief(ev))
+    if get_plan(args.plan_id, s.db_path) is not None:
+        update_plan(args.plan_id, {"calendar_event_ids": None}, s.db_path)
+    backend = "Google Calendar" if isinstance(st, GoogleCalendarStore) else "로컬 일정"
+    return ToolResult.success({"plan_id": args.plan_id, "deleted": deleted}, basis=backend)

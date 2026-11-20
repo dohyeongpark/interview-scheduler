@@ -96,10 +96,49 @@ def test_patch_recomputes_schedule_conflicts():
         _, r = chat_and_save(c)
         pid = r.json()["plan"]["id"]
         assert r.json()["schedule_conflicts"] == []
-        # 출발을 08:30으로 당기면 치과 일정과 겹친다 → PATCH 응답에 바로 반영
+        # 출발을 08:30으로 당기면 치과 일정과 겹친다 → PATCH 응답에 바로 반영 + 당일 전체 일정 포함
         r = c.patch(f"/api/plans/{pid}", json={"outbound_depart_at": "2026-11-24T08:30:00+09:00"})
         assert r.status_code == 200
         assert [x["title"] for x in r.json()["schedule_conflicts"]] == ["치과"]
+        assert [x["title"] for x in r.json()["day_events"]] == ["치과"]
+
+
+def test_calendar_sync_lifecycle_and_endpoints():
+    from app.tools.schedule import LocalScheduleStore
+    c, agent = setup(S1())
+    store = LocalScheduleStore(agent.settings)
+    with c:
+        _, r = chat_and_save(c)
+        out = r.json()
+        pid = out["plan"]["id"]
+        # 1) 저장 시 자동 동기화: 면접 + 가는 편·귀가편 예매 알림 3건
+        assert out["calendar_sync"]["synced"] is True and out["calendar_sync"]["created"] == 3
+        assert set(out["plan"]["calendar_event_ids"]) == {"interview", "booking_reminder_outbound", "booking_reminder_return"}
+        assert {e.kind for e in store.list_agent_events(pid)} == {"interview", "booking_reminder_outbound", "booking_reminder_return"}
+
+        # 2) 예매 완료 PATCH → 알림 삭제, 교통편 일정 등록 자동 반영
+        r = c.patch(f"/api/plans/{pid}", json={"outbound_status": "BOOKED"})
+        assert r.status_code == 200 and r.json()["calendar_sync"]["synced"] is True
+        assert {e.kind for e in store.list_agent_events(pid)} == {"interview", "outbound", "booking_reminder_return"}
+
+        # 3) 면접 시각 PATCH → 캘린더의 [면접] 일정도 새 시각으로 자동 이동
+        iid = out["plan"]["interview"]["id"]
+        r = c.patch(f"/api/interviews/{iid}", json={"start_at": "2026-11-24T16:00:00+09:00", "end_at": "2026-11-24T17:00:00+09:00"})
+        assert r.status_code == 200
+        iv_ev = next(e for e in store.list_agent_events(pid) if e.kind == "interview")
+        assert iv_ev.start_at.isoformat() == "2026-11-24T16:00:00+09:00"
+
+        # 4) 수동 해제 DELETE /api/plans/{id}/calendar & 수동 재등록 POST /api/plans/{id}/calendar
+        r = c.delete(f"/api/plans/{pid}/calendar")
+        assert r.status_code == 200 and r.json()["plan"]["calendar_event_ids"] is None
+        assert store.list_agent_events(pid) == []
+        r = c.post(f"/api/plans/{pid}/calendar")
+        assert r.status_code == 200 and r.json()["calendar_sync"]["synced"] is True
+        assert len(store.list_agent_events(pid)) == 3
+
+        # 5) 계획 삭제 → 캘린더 에이전트 일정도 함께 정리
+        assert c.delete(f"/api/plans/{pid}").status_code == 204
+        assert store.list_agent_events(pid) == []
 
 
 def test_patch_rejects_unknown_or_empty():

@@ -29,7 +29,7 @@ def settings(tmp_path):
 
 
 def add_plan(settings, *, start_at=t("2026-11-24T14:00:00"), company="ABC전자", with_return=True,
-             outbound_status="NOT_BOOKED", return_status="NOT_BOOKED") -> int:
+             return_cost_krw=None, outbound_status="NOT_BOOKED", return_status="NOT_BOOKED") -> int:
     with connect(settings.db_path) as conn:
         iid = conn.execute(
             "INSERT INTO interviews (session_id, source, company, start_at, end_at, location_name, address, "
@@ -40,13 +40,13 @@ def add_plan(settings, *, start_at=t("2026-11-24T14:00:00"), company="ABC전자"
         legs = json.dumps([{"mode": "KTX", "service_no": "302", "from": "동대구", "to": "수서"}], ensure_ascii=False)
         pid = conn.execute(
             "INSERT INTO travel_plans (interview_id, plan_date, kind, outbound_legs, outbound_depart_at, "
-            "outbound_arrive_at, return_legs, return_depart_at, return_arrive_at, outbound_status, return_status, "
-            "booking_due_date, created_at, updated_at) VALUES (?, '2026-11-24', 'SAME_DAY', ?, ?, ?, ?, ?, ?, ?, ?, "
+            "outbound_arrive_at, return_legs, return_depart_at, return_arrive_at, return_cost_krw, outbound_status, return_status, "
+            "booking_due_date, created_at, updated_at) VALUES (?, '2026-11-24', 'SAME_DAY', ?, ?, ?, ?, ?, ?, ?, ?, ?, "
             "'2026-11-17', ?, ?)",
             (iid, legs, t("2026-11-24T10:20:00"), t("2026-11-24T12:07:00"),
              "[]" if with_return else None,
              t("2026-11-24T16:34:00") if with_return else None, t("2026-11-24T18:21:00") if with_return else None,
-             outbound_status, return_status, now_iso(), now_iso()),
+             return_cost_krw, outbound_status, return_status, now_iso(), now_iso()),
         ).lastrowid
     return pid
 
@@ -88,13 +88,23 @@ def test_not_booked_creates_reminders_seven_days_before(settings):
     pid = add_plan(settings)
     r = run(settings, pid)
     assert r.ok, r.error
-    assert sorted(x["kind"] for x in r.data["created"]) == ["booking_reminder_outbound", "booking_reminder_return"]
+    assert sorted(x["kind"] for x in r.data["created"]) == [
+        "booking_reminder_outbound", "booking_reminder_return", "interview"
+    ]
     assert r.data["warnings"] == []
     evs = agent_events(settings, pid)
+    iv_ev = evs["interview"]
+    assert iv_ev.title == "[면접] ABC전자"
+    assert (iv_ev.start_at.isoformat(), iv_ev.end_at.isoformat()) == (
+        "2026-11-24T14:00:00+09:00", "2026-11-24T15:00:00+09:00"
+    )
     rem = evs["booking_reminder_outbound"]
     assert rem.start_at.isoformat() == "2026-11-17T09:00:00+09:00"
     assert rem.end_at.isoformat() == "2026-11-17T09:30:00+09:00"
     assert rem.title == "[교통편 예매] ABC전자 가는 편"
+    assert set(get_plan(pid, settings.db_path).calendar_event_ids) == {
+        "interview", "booking_reminder_outbound", "booking_reminder_return"
+    }
 
 
 def test_idempotent(settings):
@@ -102,8 +112,8 @@ def test_idempotent(settings):
     run(settings, pid)
     r = run(settings, pid)
     assert r.data["created"] == [] and r.data["updated"] == [] and r.data["deleted"] == []
-    assert len(r.data["kept"]) == 2
-    assert len(agent_events(settings, pid)) == 2
+    assert len(r.data["kept"]) == 3
+    assert len(agent_events(settings, pid)) == 3
 
 
 def test_past_due_uses_next_hour_and_is_not_moved_again(settings):
@@ -113,7 +123,7 @@ def test_past_due_uses_next_hour_and_is_not_moved_again(settings):
     assert any("권장 예매 시점(11/17)이 지났습니다" in w for w in r.data["warnings"])
 
     r = run(settings, pid, now=datetime.fromisoformat("2026-11-20T15:40:00+09:00"))
-    assert r.data["updated"] == [] and len(r.data["kept"]) == 2  # 다음 정시로 계속 밀지 않음
+    assert r.data["updated"] == [] and len(r.data["kept"]) == 3  # 다음 정시로 계속 밀지 않음
 
 
 # ---- 예매 후 ----
@@ -127,7 +137,7 @@ def test_booked_leg_gets_transport_event_and_reminder_removed(settings):
     assert [x["kind"] for x in r.data["created"]] == ["outbound"]
     assert [x["kind"] for x in r.data["deleted"]] == ["booking_reminder_outbound"]
     evs = agent_events(settings, pid)
-    assert set(evs) == {"outbound", "booking_reminder_return"}
+    assert set(evs) == {"interview", "outbound", "booking_reminder_return"}
     assert (evs["outbound"].start_at.isoformat(), evs["outbound"].end_at.isoformat()) == (
         "2026-11-24T10:20:00+09:00", "2026-11-24T12:07:00+09:00")
     assert evs["outbound"].title == "[면접 이동] ABC전자 가는 편"
@@ -143,7 +153,7 @@ def test_booked_back_to_not_booked_restores_reminder(settings):
 
 
 def test_return_without_times(settings):
-    pid = add_plan(settings, with_return=False)  # 면접 종료 미확인 → 귀가편 시각 없음
+    pid = add_plan(settings, with_return=False, return_cost_krw=37500)  # 면접 종료 미확인 → 귀가편 시각 없음, 요금만 있음
     r = run(settings, pid)
     rem = agent_events(settings, pid)["booking_reminder_return"]
     assert rem is not None
@@ -153,18 +163,31 @@ def test_return_without_times(settings):
     assert any("시각이 없어" in w for w in r.data["warnings"])
 
 
+def test_one_way_skips_return_reminder_and_remove_clears_all(settings):
+    pid = add_plan(settings, with_return=False, return_cost_krw=None)  # 편도
+    r = run(settings, pid)
+    assert set(agent_events(settings, pid)) == {"interview", "booking_reminder_outbound"}
+    rem = schedule.remove_plan_from_calendar(pid, settings=settings)
+    assert rem.ok and len(rem.data["deleted"]) == 2
+    assert agent_events(settings, pid) == {}
+    assert get_plan(pid, settings.db_path).calendar_event_ids is None
+
+
 # ---- 면접 변경 (SPEC §2.6) ----
 
 def test_interview_change_moves_events(settings):
     pid = add_plan(settings, outbound_status="BOOKED")
     run(settings, pid)
-    set_interview_start(settings, pid, t("2026-11-26T16:00:00"))
+    with connect(settings.db_path) as conn:
+        conn.execute("UPDATE interviews SET start_at = ?, end_at = ? WHERE id = (SELECT interview_id FROM travel_plans WHERE id = ?)",
+                     (t("2026-11-26T16:00:00"), t("2026-11-26T17:00:00"), pid))
     set_plan(settings, pid, outbound_depart_at=t("2026-11-26T12:20:00"), outbound_arrive_at=t("2026-11-26T14:07:00"))
     r = run(settings, pid)
 
-    assert sorted(x["kind"] for x in r.data["updated"]) == ["booking_reminder_return", "outbound"]
+    assert sorted(x["kind"] for x in r.data["updated"]) == ["booking_reminder_return", "interview", "outbound"]
     assert r.data["created"] == [] and r.data["deleted"] == []
     evs = agent_events(settings, pid)
+    assert evs["interview"].start_at.isoformat() == "2026-11-26T16:00:00+09:00"
     assert evs["booking_reminder_return"].start_at.isoformat() == "2026-11-19T09:00:00+09:00"
     assert evs["outbound"].start_at.isoformat() == "2026-11-26T12:20:00+09:00"
 
@@ -183,7 +206,7 @@ def test_user_events_and_other_plans_untouched(settings):
     titles = [e.title for e in store.list_events(datetime.fromisoformat(t("2026-11-01T00:00:00")),
                                                  datetime.fromisoformat(t("2026-12-01T00:00:00")))]
     assert "팀 회의" in titles
-    assert set(agent_events(settings, p2)) == {"booking_reminder_outbound", "booking_reminder_return"}
+    assert set(agent_events(settings, p2)) == {"interview", "booking_reminder_outbound", "booking_reminder_return"}
 
 
 # ---- 실패 ----
@@ -209,14 +232,15 @@ def test_google_store_tags_events_with_plan(settings):
     r = run(settings, pid, store=GoogleCalendarStore(settings, service=svc))
     assert r.ok and r.meta.basis == "Google Calendar"
     bodies = [kw["body"] for name, kw in svc.ev.calls if name == "insert"]
-    assert len(bodies) == 2
+    assert len(bodies) == 3
     for body in bodies:
         priv = body["extendedProperties"]["private"]
         assert priv[AGENT_KEY] == AGENT_VALUE and priv["plan_id"] == str(pid)
-        assert body["reminders"]["overrides"] == [{"method": "popup", "minutes": 0}]
+    rem_bodies = [b for b in bodies if b["extendedProperties"]["private"]["kind"].startswith("booking_reminder")]
+    assert len(rem_bodies) == 2 and all(b["reminders"]["overrides"] == [{"method": "popup", "minutes": 0}] for b in rem_bodies)
 
     r = run(settings, pid, store=GoogleCalendarStore(settings, service=svc))
-    assert len(r.data["kept"]) == 2 and r.data["created"] == []
+    assert len(r.data["kept"]) == 3 and r.data["created"] == []
 
 
 # ---- 순수 함수 ----
@@ -224,7 +248,7 @@ def test_google_store_tags_events_with_plan(settings):
 def test_desired_events_without_store(settings):
     plan = get_plan(add_plan(settings, outbound_status="BOOKED"), settings.db_path)
     want, warnings = schedule.desired_events(plan, BEFORE)
-    assert [d.kind for d in want] == ["outbound", "booking_reminder_return"]
-    assert "KTX 302 동대구 수서" in want[0].description
-    assert "면접: ABC전자 2026-11-24 14:00 / 멀티캠퍼스 역삼" in want[1].description
+    assert [d.kind for d in want] == ["interview", "outbound", "booking_reminder_return"]
+    assert "KTX 302 동대구 수서" in want[1].description
+    assert "면접: ABC전자 2026-11-24 14:00 / 멀티캠퍼스 역삼" in want[2].description
     assert warnings == []

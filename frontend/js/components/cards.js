@@ -3,6 +3,7 @@ import { api } from "../api.js";
 import { openPanel, store, toast } from "../store.js";
 import { daysUntil, hm, mdhm, parseDate, won } from "../util.js";
 import { BookingLink, Icon, Md } from "./common.js";
+import { ConflictCalendar, calendarFromOption } from "./conflict_calendar.js";
 import { RouteMap } from "./map.js";
 
 const { ref, computed } = Vue;
@@ -17,10 +18,17 @@ export const routeText = (r) => {
   return `${MODE[mode] || mode} ${rest.join(" ")}`.trim();
 };
 
-/** 오른쪽 지도 패널에 올릴 항목 (지도가 있는 카드만) */
+/** 오른쪽 분할 패널에 올릴 항목 (지도·일정 충돌 비교) */
 export const panelItems = (response) => [response.recommended, ...(response.others || [])]
-  .filter((c) => c && c.map)
-  .map((c) => ({ id: c.option_id, title: cardTitle(c), subtitle: routeText(c.route), map: c.map }));
+  .filter((c) => c && (c.map || (response.interview && response.interview.start_at)))
+  .map((c) => {
+    const calendar = calendarFromOption(c, response);
+    return {
+      id: c.option_id, title: cardTitle(c), subtitle: routeText(c.route),
+      map: c.map || null, calendar,
+      conflictsCount: (c.overlapping_events || []).length,
+    };
+  });
 const FIELD = { company: "회사", start_at: "시작", end_at: "종료", location_name: "장소", address: "주소",
   dress_code: "복장", items_to_bring: "준비물", notes: "메모" };
 const show = (v) => {
@@ -34,9 +42,9 @@ const show = (v) => {
  *  당일 이동·추천·예산·편도·겹침 배지, 집 출발 → 면접장 도착, 귀가 집 도착, 왕복(편도) 비용, 조회 링크, 앞뒤 대안, 저장.
  *  도착 기준·예산 설명·메모·예매 기한은 답변 문장과 계획 화면에 있다. 이동 동선은 지도(작업 ④)에서 본다. */
 export const OptionCard = {
-  components: { BookingLink, Icon, RouteMap },
-  props: { card: Object, rec: Boolean, selected: Boolean, inlineMap: Boolean, sessionId: String, interviewId: Number },
-  emits: ["send", "select"],
+  components: { BookingLink, Icon, RouteMap, ConflictCalendar },
+  props: { card: Object, calendar: Object, rec: Boolean, selected: Boolean, inlineMap: Boolean, sessionId: String, interviewId: Number },
+  emits: ["send", "select", "conflict"],
   setup(p) {
     const mapOpen = ref(false);   // 지도는 펼칠 때 만든다 (접힌 곳에서는 크기가 0이라 지도가 깨짐)
     const onToggle = (e) => { if (e.target.open) mapOpen.value = true; };
@@ -117,11 +125,17 @@ export const OptionCard = {
         <span class="badge" :class="a.ok ? 'ok' : 'bad'">{{ a.ok ? '기준 충족' : '기준 넘음' }}</span>
       </div>
     </details>
-    <div v-if="movingOverlaps.length" class="notice warn small">
-      기존 일정과 이동 시간이 겹칩니다. 일정을 옮기거나 다른 동선을 골라 주세요.</div>
+    <div v-if="movingOverlaps.length" class="notice warn small between">
+      <span>기존 일정과 이동 시간이 겹칩니다. 일정을 옮기거나 다른 동선을 골라 주세요.</span>
+      <button v-if="store.wide && calendar" class="btn sm" @click.stop="$emit('conflict')">
+        <Icon name="calendar" :size="15"/> 충돌 비교 보기</button>
+    </div>
     <details v-if="overlaps.length" :open="movingOverlaps.length > 0">
       <summary class="small row" style="color:var(--warn)">겹치는 일정 보기 <Icon class="chev" name="chev" :size="14"/></summary>
       <div v-for="(e, i) in overlaps" :key="i" class="small muted" style="margin-top:4px">{{ e.message || e.title }}</div>
+      <div v-if="!store.wide && calendar" style="margin-top:10px"><ConflictCalendar :calendar="calendar" compact/></div>
+      <button v-else-if="store.wide && calendar && !movingOverlaps.length" class="btn sm" style="margin-top:8px" @click.stop="$emit('conflict')">
+        <Icon name="calendar" :size="15"/> 오른쪽에서 일정 비교</button>
     </details>
 
     <div class="row">
@@ -129,6 +143,7 @@ export const OptionCard = {
         <span v-if="saving" class="spin"></span>이 안으로 계획 저장</button>
       <template v-else>
         <span class="badge ok">저장됨</span>
+        <span v-if="saved.calendar_sync && saved.calendar_sync.synced" class="badge accent">캘린더 동기화됨</span>
         <a class="btn sm" :href="'#/plans/' + saved.plan.id">계획 보기</a>
       </template>
     </div>
@@ -235,12 +250,15 @@ export const AnswerBlock = {
     const items = computed(() => panelItems(r.value));
     const isSelected = (c) => store.wide && store.panel.open && store.panel.owner === owner.value
       && (items.value[store.panel.active] || {}).id === c.option_id;
-    function select(c) {
-      if (!store.wide || !c.map) return;
-      openPanel(owner.value, items.value, items.value.findIndex((x) => x.id === c.option_id));
+    function select(c, tab = null) {
+      if (!store.wide || (!c.map && !items.value.length)) return;
+      const idx = items.value.findIndex((x) => x.id === c.option_id);
+      if (idx < 0) return;
+      openPanel(owner.value, items.value, idx, { tab });
     }
+    const calendarOf = (c) => (items.value.find((x) => x.id === c.option_id) || {}).calendar || null;
     const sources = computed(() => (r.value.evidence || []).filter((e) => e.ok).map((e) => e.source));
-    return { r, cards, sources, mdhm, store, isSelected, select };
+    return { r, cards, sources, mdhm, store, isSelected, select, calendarOf };
   },
   template: `
   <div class="stack">
@@ -248,9 +266,10 @@ export const AnswerBlock = {
 
     <template v-if="msg.kind === 'plan'">
       <div class="options" :class="{ many: cards.length > 1 && !store.wide }">
-        <OptionCard v-for="(c, i) in cards" :key="c.option_id" :card="c" :rec="i === 0"
+        <OptionCard v-for="(c, i) in cards" :key="c.option_id" :card="c" :calendar="calendarOf(c)" :rec="i === 0"
           :selected="isSelected(c)" :inline-map="!store.wide"
-          :session-id="sessionId" :interview-id="msg.interview_id" @select="select(c)" @send="$emit('send', $event)"/>
+          :session-id="sessionId" :interview-id="msg.interview_id"
+          @select="select(c, 'map')" @conflict="select(c, 'conflict')" @send="$emit('send', $event)"/>
       </div>
     </template>
 

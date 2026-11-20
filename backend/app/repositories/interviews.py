@@ -92,7 +92,7 @@ def find_upcoming_by_company(company: str, now: datetime | None = None, db_path:
 def plans_for_interview(interview_id: int, db_path: Path | None = None) -> list[dict[str, Any]]:
     conn = connect(_path(db_path))
     try:
-        rows = conn.execute("SELECT id, kind, plan_date, outbound_status, return_status, needs_review "
+        rows = conn.execute("SELECT id, kind, plan_date, outbound_status, return_status, needs_review, calendar_event_ids "
                             "FROM travel_plans WHERE interview_id = ? ORDER BY id", (interview_id,)).fetchall()
     finally:
         conn.close()

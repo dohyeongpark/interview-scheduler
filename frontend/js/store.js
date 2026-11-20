@@ -21,8 +21,8 @@ export const store = reactive({
     sideCollapsed: !!savedUi.sideCollapsed,
     panelW: Number(savedUi.panelW) || null,   // null = 직접 조절하기 전 (화면 폭에 맞는 기본값)
   },
-  // 오른쪽 지도 패널: items=[{id, title, subtitle, map}], owner=어느 답변의 카드인지(세션:run)
-  panel: { open: false, owner: null, items: [], active: 0, userClosed: false },
+  // 오른쪽 분할 패널: items=[{id, title, subtitle, map?, calendar?, conflictsCount?}], tab="map"|"conflict"
+  panel: { open: false, owner: null, items: [], active: 0, tab: "map", userClosed: false },
 });
 wideQuery.addEventListener("change", (e) => { store.wide = e.matches; });
 
@@ -42,17 +42,26 @@ export function setPanelWidth(w) {
 }
 
 /** 카드를 눌렀을 때(직접)는 늘 열고, 새 답이 왔을 때(auto)는 사용자가 접어 둔 뒤라면 열지 않는다 */
-export function openPanel(owner, items, active = 0, { auto = false } = {}) {
-  Object.assign(store.panel, { owner, items, active: Math.max(0, active) });
+export function openPanel(owner, items, active = 0, { auto = false, tab = null } = {}) {
+  const idx = Math.max(0, Math.min(active, Math.max(0, items.length - 1)));
+  const item = items[idx] || {};
+  const nextTab = tab || (item.conflictsCount > 0 ? "conflict" : (item.map ? "map" : "conflict"));
+  Object.assign(store.panel, { owner, items, active: idx, tab: nextTab });
   if (auto && store.panel.userClosed) return;
   store.panel.open = true;
   if (!auto) store.panel.userClosed = false;
 }
 
 export function closePanel() { store.panel.open = false; store.panel.userClosed = true; }
-export function setActive(i) { store.panel.active = i; }
+export function setActive(i) {
+  store.panel.active = i;
+  const item = store.panel.items[i] || {};
+  if (store.panel.tab === "map" && !item.map && item.calendar) store.panel.tab = "conflict";
+  if (store.panel.tab === "conflict" && !item.calendar && item.map) store.panel.tab = "map";
+}
+export function setPanelTab(tab) { store.panel.tab = tab; }
 /** 다른 대화로 옮기면 이전 대화의 지도는 닫는다 (접어 둔 선택은 기억) */
-export function resetPanel() { Object.assign(store.panel, { open: false, owner: null, items: [], active: 0 }); }
+export function resetPanel() { Object.assign(store.panel, { open: false, owner: null, items: [], active: 0, tab: "map" }); }
 
 export function currentSession() {
   return store.sessions.find((s) => s.id === store.currentId) || null;
