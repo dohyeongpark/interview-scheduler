@@ -1,0 +1,1943 @@
+[
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 1,
+    "ts": "2026-11-20T16:16:47+09:00",
+    "type": "node_start",
+    "node": "analyze",
+    "payload": {}
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 2,
+    "ts": "2026-11-20T16:16:51+09:00",
+    "type": "llm_decision",
+    "node": "analyze",
+    "payload": {
+      "decision": "의도",
+      "reason": "면접 날짜·시간·장소와 출발지, 출발 시각, 예산을 주며 이동 동선을 요청하는 발화입니다.",
+      "intent": "PLAN_ROUTE"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 3,
+    "ts": "2026-11-20T16:16:51+09:00",
+    "type": "node_end",
+    "node": "analyze",
+    "payload": {
+      "duration_ms": 4004,
+      "intent": "PLAN_ROUTE",
+      "notice_type": null,
+      "reason": "면접 날짜·시간·장소와 출발지, 출발 시각, 예산을 주며 이동 동선을 요청하는 발화입니다.",
+      "missing": []
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 4,
+    "ts": "2026-11-20T16:16:51+09:00",
+    "type": "node_start",
+    "node": "analyze_post",
+    "payload": {}
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 5,
+    "ts": "2026-11-20T16:16:51+09:00",
+    "type": "node_end",
+    "node": "analyze_post",
+    "payload": {
+      "duration_ms": 0,
+      "interview_id": null,
+      "matched_by": null,
+      "fields": [],
+      "missing": null
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 6,
+    "ts": "2026-11-20T16:16:51+09:00",
+    "type": "node_start",
+    "node": "plan",
+    "payload": {}
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 7,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "llm_decision",
+    "node": "plan",
+    "payload": {
+      "decision": "계획",
+      "reason": "대구 반월당역에서 서울 강남 면접장까지 당일 왕복(ROUND) 동선을 처음 계획하므로 표준 첫 계획 작업 목록(좌표·도시 간 후보·당일 가는편/귀가편 시간표·도시 내 접근/이탈 4방향·일정 확인)을 만든다. 전날 이동·숙박은 첫 계획이므로 제외.",
+      "source": "llm",
+      "new_tasks": [
+        "t_venue",
+        "t_home",
+        "t_routes",
+        "t_out",
+        "t_in",
+        "t_access",
+        "t_egress",
+        "t_back_access",
+        "t_back_egress",
+        "t_schedule"
+      ]
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 8,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "node_end",
+    "node": "plan",
+    "payload": {
+      "duration_ms": 15519,
+      "task_list": [
+        {
+          "task_id": "t_venue",
+          "tool": "geocode_place",
+          "role": "venue_geocode",
+          "args": {
+            "query": "서울 강남구 테헤란로 212"
+          },
+          "fixed_args": {
+            "query": "서울 강남구 테헤란로 212"
+          },
+          "for_each": null,
+          "depends_on": [],
+          "purpose": "면접장 좌표"
+        },
+        {
+          "task_id": "t_home",
+          "tool": "geocode_place",
+          "role": "origin_geocode",
+          "args": {
+            "query": "반월당역"
+          },
+          "fixed_args": {
+            "query": "반월당역"
+          },
+          "for_each": null,
+          "depends_on": [],
+          "purpose": "출발지(반월당역) 좌표"
+        },
+        {
+          "task_id": "t_routes",
+          "tool": "search_intercity_routes",
+          "role": "routes",
+          "args": {
+            "origin": "{{t_home.places.0}}",
+            "destination": "{{t_venue.places.0}}"
+          },
+          "fixed_args": {},
+          "for_each": null,
+          "depends_on": [
+            "t_home",
+            "t_venue"
+          ],
+          "purpose": "대구→서울 도시 간 수단 후보"
+        },
+        {
+          "task_id": "t_out",
+          "tool": "get_timetable",
+          "role": "outbound_timetable",
+          "args": {
+            "mode": "{{item.mode}}",
+            "from_terminal_id": "{{item.from_terminal.id}}",
+            "to_terminal_id": "{{item.to_terminal.id}}",
+            "date": "2026-11-24"
+          },
+          "fixed_args": {
+            "date": "2026-11-24"
+          },
+          "for_each": "{{t_routes.candidates}}",
+          "depends_on": [
+            "t_routes"
+          ],
+          "purpose": "면접 당일 가는 편 (07:30 이후 출발, 09:00 도착 가능 여부)"
+        },
+        {
+          "task_id": "t_in",
+          "tool": "get_timetable",
+          "role": "inbound_timetable",
+          "args": {
+            "mode": "{{item.mode}}",
+            "from_terminal_id": "{{item.to_terminal.id}}",
+            "to_terminal_id": "{{item.from_terminal.id}}",
+            "date": "2026-11-24"
+          },
+          "fixed_args": {
+            "date": "2026-11-24"
+          },
+          "for_each": "{{t_routes.candidates}}",
+          "depends_on": [
+            "t_routes"
+          ],
+          "purpose": "면접 당일 귀가편 (터미널 뒤집기)"
+        },
+        {
+          "task_id": "t_access",
+          "tool": "search_city_route",
+          "role": "access",
+          "args": {
+            "from": "{{t_home.places.0}}",
+            "to": "{{item.from_terminal}}"
+          },
+          "fixed_args": {},
+          "for_each": "{{t_routes.candidates}}",
+          "depends_on": [
+            "t_home",
+            "t_routes"
+          ],
+          "purpose": "반월당역 → 출발 터미널"
+        },
+        {
+          "task_id": "t_egress",
+          "tool": "search_city_route",
+          "role": "egress",
+          "args": {
+            "from": "{{item.to_terminal}}",
+            "to": "{{t_venue.places.0}}"
+          },
+          "fixed_args": {},
+          "for_each": "{{t_routes.candidates}}",
+          "depends_on": [
+            "t_routes",
+            "t_venue"
+          ],
+          "purpose": "도착 터미널 → 면접장"
+        },
+        {
+          "task_id": "t_back_access",
+          "tool": "search_city_route",
+          "role": "back_access",
+          "args": {
+            "from": "{{t_venue.places.0}}",
+            "to": "{{item.to_terminal}}"
+          },
+          "fixed_args": {},
+          "for_each": "{{t_routes.candidates}}",
+          "depends_on": [
+            "t_routes",
+            "t_venue"
+          ],
+          "purpose": "면접장 → 귀가 터미널"
+        },
+        {
+          "task_id": "t_back_egress",
+          "tool": "search_city_route",
+          "role": "back_egress",
+          "args": {
+            "from": "{{item.from_terminal}}",
+            "to": "{{t_home.places.0}}"
+          },
+          "fixed_args": {},
+          "for_each": "{{t_routes.candidates}}",
+          "depends_on": [
+            "t_home",
+            "t_routes"
+          ],
+          "purpose": "귀가 도착 터미널 → 반월당역"
+        },
+        {
+          "task_id": "t_schedule",
+          "tool": "list_schedule",
+          "role": "schedule",
+          "args": {
+            "from_at": "2026-11-23T00:00:00+09:00",
+            "to_at": "2026-11-25T06:00:00+09:00"
+          },
+          "fixed_args": {
+            "from_at": "2026-11-23T00:00:00+09:00",
+            "to_at": "2026-11-25T06:00:00+09:00"
+          },
+          "for_each": null,
+          "depends_on": [],
+          "purpose": "면접 전후 기존 일정 확인"
+        }
+      ],
+      "plan_reason": "대구 반월당역에서 서울 강남 면접장까지 당일 왕복(ROUND) 동선을 처음 계획하므로 표준 첫 계획 작업 목록(좌표·도시 간 후보·당일 가는편/귀가편 시간표·도시 내 접근/이탈 4방향·일정 확인)을 만든다. 전날 이동·숙박은 첫 계획이므로 제외."
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 9,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "node_start",
+    "node": "execute",
+    "payload": {}
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 10,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "tool_call",
+    "node": "execute",
+    "payload": {
+      "tool": "geocode_place",
+      "args": {
+        "query": "서울 강남구 테헤란로 212"
+      },
+      "task_id": "t_venue"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 11,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "tool_result",
+    "node": "execute",
+    "payload": {
+      "tool": "geocode_place",
+      "ok": true,
+      "error_code": null,
+      "duration_ms": 0,
+      "cached": true,
+      "task_id": "t_venue"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 12,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "tool_call",
+    "node": "execute",
+    "payload": {
+      "tool": "geocode_place",
+      "args": {
+        "query": "반월당역"
+      },
+      "task_id": "t_home"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 13,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "tool_result",
+    "node": "execute",
+    "payload": {
+      "tool": "geocode_place",
+      "ok": true,
+      "error_code": null,
+      "duration_ms": 1,
+      "cached": true,
+      "task_id": "t_home"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 14,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "tool_call",
+    "node": "execute",
+    "payload": {
+      "tool": "search_intercity_routes",
+      "args": {
+        "origin": {
+          "name": "반월당역 대구1호선",
+          "address": "대구 중구 달구벌대로 지하 2100",
+          "lat": 35.86449822913336,
+          "lng": 128.59333739255734,
+          "place_url": "http://place.map.kakao.com/21160914"
+        },
+        "destination": {
+          "name": "서울 강남구 테헤란로 212",
+          "address": "서울 강남구 테헤란로 212",
+          "lat": 37.5012767241426,
+          "lng": 127.039600248343,
+          "place_url": null
+        }
+      },
+      "task_id": "t_routes"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 15,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "tool_result",
+    "node": "execute",
+    "payload": {
+      "tool": "search_intercity_routes",
+      "ok": true,
+      "error_code": null,
+      "duration_ms": 1,
+      "cached": true,
+      "task_id": "t_routes"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 16,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "tool_call",
+    "node": "execute",
+    "payload": {
+      "tool": "get_timetable",
+      "args": {
+        "mode": "TRAIN",
+        "from_terminal_id": 3300074,
+        "to_terminal_id": 3300333,
+        "date": "2026-11-24"
+      },
+      "task_id": "t_out[0]"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 17,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "tool_result",
+    "node": "execute",
+    "payload": {
+      "tool": "get_timetable",
+      "ok": true,
+      "error_code": null,
+      "duration_ms": 1,
+      "cached": true,
+      "task_id": "t_out[0]"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 18,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "tool_call",
+    "node": "execute",
+    "payload": {
+      "tool": "get_timetable",
+      "args": {
+        "mode": "TRAIN",
+        "from_terminal_id": 3300371,
+        "to_terminal_id": 3300333,
+        "date": "2026-11-24"
+      },
+      "task_id": "t_out[1]"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 19,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "tool_result",
+    "node": "execute",
+    "payload": {
+      "tool": "get_timetable",
+      "ok": true,
+      "error_code": null,
+      "duration_ms": 0,
+      "cached": true,
+      "task_id": "t_out[1]"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 20,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "tool_call",
+    "node": "execute",
+    "payload": {
+      "tool": "get_timetable",
+      "args": {
+        "mode": "EXPRESS_BUS",
+        "from_terminal_id": 3400053,
+        "to_terminal_id": 4000057,
+        "date": "2026-11-24"
+      },
+      "task_id": "t_out[2]"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 21,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "tool_result",
+    "node": "execute",
+    "payload": {
+      "tool": "get_timetable",
+      "ok": true,
+      "error_code": null,
+      "duration_ms": 1,
+      "cached": true,
+      "task_id": "t_out[2]"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 22,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "tool_call",
+    "node": "execute",
+    "payload": {
+      "tool": "get_timetable",
+      "args": {
+        "mode": "EXPRESS_BUS",
+        "from_terminal_id": 4000298,
+        "to_terminal_id": 4000057,
+        "date": "2026-11-24"
+      },
+      "task_id": "t_out[3]"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 23,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "tool_result",
+    "node": "execute",
+    "payload": {
+      "tool": "get_timetable",
+      "ok": true,
+      "error_code": null,
+      "duration_ms": 0,
+      "cached": true,
+      "task_id": "t_out[3]"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 24,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "tool_call",
+    "node": "execute",
+    "payload": {
+      "tool": "get_timetable",
+      "args": {
+        "mode": "TRAIN",
+        "from_terminal_id": 3300333,
+        "to_terminal_id": 3300074,
+        "date": "2026-11-24"
+      },
+      "task_id": "t_in[0]"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 25,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "tool_result",
+    "node": "execute",
+    "payload": {
+      "tool": "get_timetable",
+      "ok": true,
+      "error_code": null,
+      "duration_ms": 1,
+      "cached": true,
+      "task_id": "t_in[0]"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 26,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "tool_call",
+    "node": "execute",
+    "payload": {
+      "tool": "get_timetable",
+      "args": {
+        "mode": "TRAIN",
+        "from_terminal_id": 3300333,
+        "to_terminal_id": 3300371,
+        "date": "2026-11-24"
+      },
+      "task_id": "t_in[1]"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 27,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "tool_result",
+    "node": "execute",
+    "payload": {
+      "tool": "get_timetable",
+      "ok": true,
+      "error_code": null,
+      "duration_ms": 0,
+      "cached": true,
+      "task_id": "t_in[1]"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 28,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "tool_call",
+    "node": "execute",
+    "payload": {
+      "tool": "get_timetable",
+      "args": {
+        "mode": "EXPRESS_BUS",
+        "from_terminal_id": 4000057,
+        "to_terminal_id": 3400053,
+        "date": "2026-11-24"
+      },
+      "task_id": "t_in[2]"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 29,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "tool_result",
+    "node": "execute",
+    "payload": {
+      "tool": "get_timetable",
+      "ok": true,
+      "error_code": null,
+      "duration_ms": 1,
+      "cached": true,
+      "task_id": "t_in[2]"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 30,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "tool_call",
+    "node": "execute",
+    "payload": {
+      "tool": "get_timetable",
+      "args": {
+        "mode": "EXPRESS_BUS",
+        "from_terminal_id": 4000057,
+        "to_terminal_id": 4000298,
+        "date": "2026-11-24"
+      },
+      "task_id": "t_in[3]"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 31,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "tool_result",
+    "node": "execute",
+    "payload": {
+      "tool": "get_timetable",
+      "ok": true,
+      "error_code": null,
+      "duration_ms": 1,
+      "cached": true,
+      "task_id": "t_in[3]"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 32,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "tool_call",
+    "node": "execute",
+    "payload": {
+      "tool": "search_city_route",
+      "args": {
+        "from": {
+          "name": "반월당역 대구1호선",
+          "address": "대구 중구 달구벌대로 지하 2100",
+          "lat": 35.86449822913336,
+          "lng": 128.59333739255734,
+          "place_url": "http://place.map.kakao.com/21160914"
+        },
+        "to": {
+          "id": 3300074,
+          "name": "동대구",
+          "lat": 35.879655,
+          "lng": 128.628464
+        }
+      },
+      "task_id": "t_access[0]"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 33,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "tool_result",
+    "node": "execute",
+    "payload": {
+      "tool": "search_city_route",
+      "ok": true,
+      "error_code": null,
+      "duration_ms": 1,
+      "cached": true,
+      "task_id": "t_access[0]"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 34,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "tool_call",
+    "node": "execute",
+    "payload": {
+      "tool": "search_city_route",
+      "args": {
+        "from": {
+          "name": "반월당역 대구1호선",
+          "address": "대구 중구 달구벌대로 지하 2100",
+          "lat": 35.86449822913336,
+          "lng": 128.59333739255734,
+          "place_url": "http://place.map.kakao.com/21160914"
+        },
+        "to": {
+          "id": 3300371,
+          "name": "서대구",
+          "lat": 35.881484,
+          "lng": 128.539954
+        }
+      },
+      "task_id": "t_access[1]"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 35,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "tool_result",
+    "node": "execute",
+    "payload": {
+      "tool": "search_city_route",
+      "ok": true,
+      "error_code": null,
+      "duration_ms": 1,
+      "cached": true,
+      "task_id": "t_access[1]"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 36,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "tool_call",
+    "node": "execute",
+    "payload": {
+      "tool": "search_city_route",
+      "args": {
+        "from": {
+          "name": "반월당역 대구1호선",
+          "address": "대구 중구 달구벌대로 지하 2100",
+          "lat": 35.86449822913336,
+          "lng": 128.59333739255734,
+          "place_url": "http://place.map.kakao.com/21160914"
+        },
+        "to": {
+          "id": 3400053,
+          "name": "서대구고속버스터미널",
+          "lat": 35.890236,
+          "lng": 128.561413
+        }
+      },
+      "task_id": "t_access[2]"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 37,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "tool_result",
+    "node": "execute",
+    "payload": {
+      "tool": "search_city_route",
+      "ok": true,
+      "error_code": null,
+      "duration_ms": 1,
+      "cached": true,
+      "task_id": "t_access[2]"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 38,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "tool_call",
+    "node": "execute",
+    "payload": {
+      "tool": "search_city_route",
+      "args": {
+        "from": {
+          "name": "반월당역 대구1호선",
+          "address": "대구 중구 달구벌대로 지하 2100",
+          "lat": 35.86449822913336,
+          "lng": 128.59333739255734,
+          "place_url": "http://place.map.kakao.com/21160914"
+        },
+        "to": {
+          "id": 4000298,
+          "name": "동대구터미널",
+          "lat": 35.878258,
+          "lng": 128.630225
+        }
+      },
+      "task_id": "t_access[3]"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 39,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "tool_result",
+    "node": "execute",
+    "payload": {
+      "tool": "search_city_route",
+      "ok": true,
+      "error_code": null,
+      "duration_ms": 1,
+      "cached": true,
+      "task_id": "t_access[3]"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 40,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "tool_call",
+    "node": "execute",
+    "payload": {
+      "tool": "search_city_route",
+      "args": {
+        "from": {
+          "id": 3300333,
+          "name": "수서",
+          "lat": 37.485544,
+          "lng": 127.104375
+        },
+        "to": {
+          "name": "서울 강남구 테헤란로 212",
+          "address": "서울 강남구 테헤란로 212",
+          "lat": 37.5012767241426,
+          "lng": 127.039600248343,
+          "place_url": null
+        }
+      },
+      "task_id": "t_egress[0]"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 41,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "tool_result",
+    "node": "execute",
+    "payload": {
+      "tool": "search_city_route",
+      "ok": true,
+      "error_code": null,
+      "duration_ms": 1,
+      "cached": true,
+      "task_id": "t_egress[0]"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 42,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "tool_call",
+    "node": "execute",
+    "payload": {
+      "tool": "search_city_route",
+      "args": {
+        "from": {
+          "id": 3300333,
+          "name": "수서",
+          "lat": 37.485544,
+          "lng": 127.104375
+        },
+        "to": {
+          "name": "서울 강남구 테헤란로 212",
+          "address": "서울 강남구 테헤란로 212",
+          "lat": 37.5012767241426,
+          "lng": 127.039600248343,
+          "place_url": null
+        }
+      },
+      "task_id": "t_egress[1]"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 43,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "tool_result",
+    "node": "execute",
+    "payload": {
+      "tool": "search_city_route",
+      "ok": true,
+      "error_code": null,
+      "duration_ms": 0,
+      "cached": true,
+      "task_id": "t_egress[1]"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 44,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "tool_call",
+    "node": "execute",
+    "payload": {
+      "tool": "search_city_route",
+      "args": {
+        "from": {
+          "id": 4000057,
+          "name": "서울고속버스터미널",
+          "lat": 37.50568,
+          "lng": 127.005847
+        },
+        "to": {
+          "name": "서울 강남구 테헤란로 212",
+          "address": "서울 강남구 테헤란로 212",
+          "lat": 37.5012767241426,
+          "lng": 127.039600248343,
+          "place_url": null
+        }
+      },
+      "task_id": "t_egress[2]"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 45,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "tool_result",
+    "node": "execute",
+    "payload": {
+      "tool": "search_city_route",
+      "ok": true,
+      "error_code": null,
+      "duration_ms": 1,
+      "cached": true,
+      "task_id": "t_egress[2]"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 46,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "tool_call",
+    "node": "execute",
+    "payload": {
+      "tool": "search_city_route",
+      "args": {
+        "from": {
+          "id": 4000057,
+          "name": "서울고속버스터미널",
+          "lat": 37.50568,
+          "lng": 127.005847
+        },
+        "to": {
+          "name": "서울 강남구 테헤란로 212",
+          "address": "서울 강남구 테헤란로 212",
+          "lat": 37.5012767241426,
+          "lng": 127.039600248343,
+          "place_url": null
+        }
+      },
+      "task_id": "t_egress[3]"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 47,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "tool_result",
+    "node": "execute",
+    "payload": {
+      "tool": "search_city_route",
+      "ok": true,
+      "error_code": null,
+      "duration_ms": 0,
+      "cached": true,
+      "task_id": "t_egress[3]"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 48,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "tool_call",
+    "node": "execute",
+    "payload": {
+      "tool": "search_city_route",
+      "args": {
+        "from": {
+          "name": "서울 강남구 테헤란로 212",
+          "address": "서울 강남구 테헤란로 212",
+          "lat": 37.5012767241426,
+          "lng": 127.039600248343,
+          "place_url": null
+        },
+        "to": {
+          "id": 3300333,
+          "name": "수서",
+          "lat": 37.485544,
+          "lng": 127.104375
+        }
+      },
+      "task_id": "t_back_access[0]"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 49,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "tool_result",
+    "node": "execute",
+    "payload": {
+      "tool": "search_city_route",
+      "ok": true,
+      "error_code": null,
+      "duration_ms": 1,
+      "cached": true,
+      "task_id": "t_back_access[0]"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 50,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "tool_call",
+    "node": "execute",
+    "payload": {
+      "tool": "search_city_route",
+      "args": {
+        "from": {
+          "name": "서울 강남구 테헤란로 212",
+          "address": "서울 강남구 테헤란로 212",
+          "lat": 37.5012767241426,
+          "lng": 127.039600248343,
+          "place_url": null
+        },
+        "to": {
+          "id": 3300333,
+          "name": "수서",
+          "lat": 37.485544,
+          "lng": 127.104375
+        }
+      },
+      "task_id": "t_back_access[1]"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 51,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "tool_result",
+    "node": "execute",
+    "payload": {
+      "tool": "search_city_route",
+      "ok": true,
+      "error_code": null,
+      "duration_ms": 0,
+      "cached": true,
+      "task_id": "t_back_access[1]"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 52,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "tool_call",
+    "node": "execute",
+    "payload": {
+      "tool": "search_city_route",
+      "args": {
+        "from": {
+          "name": "서울 강남구 테헤란로 212",
+          "address": "서울 강남구 테헤란로 212",
+          "lat": 37.5012767241426,
+          "lng": 127.039600248343,
+          "place_url": null
+        },
+        "to": {
+          "id": 4000057,
+          "name": "서울고속버스터미널",
+          "lat": 37.50568,
+          "lng": 127.005847
+        }
+      },
+      "task_id": "t_back_access[2]"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 53,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "tool_result",
+    "node": "execute",
+    "payload": {
+      "tool": "search_city_route",
+      "ok": true,
+      "error_code": null,
+      "duration_ms": 1,
+      "cached": true,
+      "task_id": "t_back_access[2]"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 54,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "tool_call",
+    "node": "execute",
+    "payload": {
+      "tool": "search_city_route",
+      "args": {
+        "from": {
+          "name": "서울 강남구 테헤란로 212",
+          "address": "서울 강남구 테헤란로 212",
+          "lat": 37.5012767241426,
+          "lng": 127.039600248343,
+          "place_url": null
+        },
+        "to": {
+          "id": 4000057,
+          "name": "서울고속버스터미널",
+          "lat": 37.50568,
+          "lng": 127.005847
+        }
+      },
+      "task_id": "t_back_access[3]"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 55,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "tool_result",
+    "node": "execute",
+    "payload": {
+      "tool": "search_city_route",
+      "ok": true,
+      "error_code": null,
+      "duration_ms": 0,
+      "cached": true,
+      "task_id": "t_back_access[3]"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 56,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "tool_call",
+    "node": "execute",
+    "payload": {
+      "tool": "search_city_route",
+      "args": {
+        "from": {
+          "id": 3300074,
+          "name": "동대구",
+          "lat": 35.879655,
+          "lng": 128.628464
+        },
+        "to": {
+          "name": "반월당역 대구1호선",
+          "address": "대구 중구 달구벌대로 지하 2100",
+          "lat": 35.86449822913336,
+          "lng": 128.59333739255734,
+          "place_url": "http://place.map.kakao.com/21160914"
+        }
+      },
+      "task_id": "t_back_egress[0]"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 57,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "tool_result",
+    "node": "execute",
+    "payload": {
+      "tool": "search_city_route",
+      "ok": true,
+      "error_code": null,
+      "duration_ms": 1,
+      "cached": true,
+      "task_id": "t_back_egress[0]"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 58,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "tool_call",
+    "node": "execute",
+    "payload": {
+      "tool": "search_city_route",
+      "args": {
+        "from": {
+          "id": 3300371,
+          "name": "서대구",
+          "lat": 35.881484,
+          "lng": 128.539954
+        },
+        "to": {
+          "name": "반월당역 대구1호선",
+          "address": "대구 중구 달구벌대로 지하 2100",
+          "lat": 35.86449822913336,
+          "lng": 128.59333739255734,
+          "place_url": "http://place.map.kakao.com/21160914"
+        }
+      },
+      "task_id": "t_back_egress[1]"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 59,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "tool_result",
+    "node": "execute",
+    "payload": {
+      "tool": "search_city_route",
+      "ok": true,
+      "error_code": null,
+      "duration_ms": 1,
+      "cached": true,
+      "task_id": "t_back_egress[1]"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 60,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "tool_call",
+    "node": "execute",
+    "payload": {
+      "tool": "search_city_route",
+      "args": {
+        "from": {
+          "id": 3400053,
+          "name": "서대구고속버스터미널",
+          "lat": 35.890236,
+          "lng": 128.561413
+        },
+        "to": {
+          "name": "반월당역 대구1호선",
+          "address": "대구 중구 달구벌대로 지하 2100",
+          "lat": 35.86449822913336,
+          "lng": 128.59333739255734,
+          "place_url": "http://place.map.kakao.com/21160914"
+        }
+      },
+      "task_id": "t_back_egress[2]"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 61,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "tool_result",
+    "node": "execute",
+    "payload": {
+      "tool": "search_city_route",
+      "ok": true,
+      "error_code": null,
+      "duration_ms": 1,
+      "cached": true,
+      "task_id": "t_back_egress[2]"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 62,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "tool_call",
+    "node": "execute",
+    "payload": {
+      "tool": "search_city_route",
+      "args": {
+        "from": {
+          "id": 4000298,
+          "name": "동대구터미널",
+          "lat": 35.878258,
+          "lng": 128.630225
+        },
+        "to": {
+          "name": "반월당역 대구1호선",
+          "address": "대구 중구 달구벌대로 지하 2100",
+          "lat": 35.86449822913336,
+          "lng": 128.59333739255734,
+          "place_url": "http://place.map.kakao.com/21160914"
+        }
+      },
+      "task_id": "t_back_egress[3]"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 63,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "tool_result",
+    "node": "execute",
+    "payload": {
+      "tool": "search_city_route",
+      "ok": true,
+      "error_code": null,
+      "duration_ms": 1,
+      "cached": true,
+      "task_id": "t_back_egress[3]"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 64,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "tool_call",
+    "node": "execute",
+    "payload": {
+      "tool": "list_schedule",
+      "args": {
+        "from_at": "2026-11-23T00:00:00+09:00",
+        "to_at": "2026-11-25T06:00:00+09:00"
+      },
+      "task_id": "t_schedule"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 65,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "tool_result",
+    "node": "execute",
+    "payload": {
+      "tool": "list_schedule",
+      "ok": true,
+      "error_code": null,
+      "duration_ms": 0,
+      "cached": false,
+      "task_id": "t_schedule"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 66,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "node_end",
+    "node": "execute",
+    "payload": {
+      "duration_ms": 247,
+      "tasks": 10,
+      "failed": [
+        "t_access",
+        "t_back_access",
+        "t_back_egress",
+        "t_egress",
+        "t_home",
+        "t_in",
+        "t_out",
+        "t_routes",
+        "t_schedule",
+        "t_venue"
+      ],
+      "blocking_error": null
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 67,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "node_start",
+    "node": "judge",
+    "payload": {}
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 68,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "node_end",
+    "node": "judge",
+    "payload": {
+      "duration_ms": 3,
+      "satisfied": false,
+      "options": 0,
+      "excluded": 8,
+      "replan_count": 1,
+      "replan_requested": true
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 69,
+    "ts": "2026-11-20T16:17:07+09:00",
+    "type": "node_start",
+    "node": "plan",
+    "payload": {}
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 70,
+    "ts": "2026-11-20T16:17:20+09:00",
+    "type": "replan",
+    "node": "plan",
+    "payload": {
+      "count": 1,
+      "trigger": [
+        "당일 이동 불가 — 면접장 도착 10:40 가 도착 기준 08:15 보다 145분 늦음",
+        "당일 이동 불가 — 면접장 도착 10:40 가 도착 기준 08:15 보다 145분 늦음",
+        "당일 이동 불가 — 면접장 도착 12:06 가 도착 기준 08:15 보다 231분 늦음",
+        "당일 이동 불가 — 면접장 도착 11:56 가 도착 기준 08:15 보다 221분 늦음"
+      ],
+      "strategy": "3. 전날 이동 안 추가 (outbound_prev_timetable + lodging_area)"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 71,
+    "ts": "2026-11-20T16:17:20+09:00",
+    "type": "llm_decision",
+    "node": "plan",
+    "payload": {
+      "decision": "계획",
+      "reason": "직전 판단에서 모든 후보(4건)가 희망 출발 07:30 이후 당일 이동으로는 면접장 도착 기준 08:15를 맞추지 못했습니다. 권장 순서 1(같은 수단 다른 편)은 이미 받은 시간표로 판단이 끝났고, 2(다른 수단)는 routes 후보 전부 시간표를 이미 받아 새로 부를 것이 없습니다. allow_overnight 가 false 로 지정되지 않았으므로 3번 전날 이동 안을 추가합니다: 전날(2026-11-23) 가는 편 시간표를 후보마다 받고, 면접장 근처 숙소 밀집 여부를 확인합니다. 귀가편·도시 내 이동·일정은 기존 결과를 재사용합니다.",
+      "source": "llm",
+      "new_tasks": [
+        "t_out_prev",
+        "t_lodging"
+      ]
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 72,
+    "ts": "2026-11-20T16:17:20+09:00",
+    "type": "node_end",
+    "node": "plan",
+    "payload": {
+      "duration_ms": 12506,
+      "task_list": [
+        {
+          "task_id": "t_venue",
+          "tool": "geocode_place",
+          "role": "venue_geocode",
+          "args": {
+            "query": "서울 강남구 테헤란로 212"
+          },
+          "fixed_args": {
+            "query": "서울 강남구 테헤란로 212"
+          },
+          "for_each": null,
+          "depends_on": [],
+          "purpose": "면접장 좌표"
+        },
+        {
+          "task_id": "t_home",
+          "tool": "geocode_place",
+          "role": "origin_geocode",
+          "args": {
+            "query": "반월당역"
+          },
+          "fixed_args": {
+            "query": "반월당역"
+          },
+          "for_each": null,
+          "depends_on": [],
+          "purpose": "출발지(반월당역) 좌표"
+        },
+        {
+          "task_id": "t_routes",
+          "tool": "search_intercity_routes",
+          "role": "routes",
+          "args": {
+            "origin": "{{t_home.places.0}}",
+            "destination": "{{t_venue.places.0}}"
+          },
+          "fixed_args": {},
+          "for_each": null,
+          "depends_on": [
+            "t_home",
+            "t_venue"
+          ],
+          "purpose": "대구→서울 도시 간 수단 후보"
+        },
+        {
+          "task_id": "t_out",
+          "tool": "get_timetable",
+          "role": "outbound_timetable",
+          "args": {
+            "mode": "{{item.mode}}",
+            "from_terminal_id": "{{item.from_terminal.id}}",
+            "to_terminal_id": "{{item.to_terminal.id}}",
+            "date": "2026-11-24"
+          },
+          "fixed_args": {
+            "date": "2026-11-24"
+          },
+          "for_each": "{{t_routes.candidates}}",
+          "depends_on": [
+            "t_routes"
+          ],
+          "purpose": "면접 당일 가는 편 (07:30 이후 출발, 09:00 도착 가능 여부)"
+        },
+        {
+          "task_id": "t_in",
+          "tool": "get_timetable",
+          "role": "inbound_timetable",
+          "args": {
+            "mode": "{{item.mode}}",
+            "from_terminal_id": "{{item.to_terminal.id}}",
+            "to_terminal_id": "{{item.from_terminal.id}}",
+            "date": "2026-11-24"
+          },
+          "fixed_args": {
+            "date": "2026-11-24"
+          },
+          "for_each": "{{t_routes.candidates}}",
+          "depends_on": [
+            "t_routes"
+          ],
+          "purpose": "면접 당일 귀가편 (터미널 뒤집기)"
+        },
+        {
+          "task_id": "t_access",
+          "tool": "search_city_route",
+          "role": "access",
+          "args": {
+            "from": "{{t_home.places.0}}",
+            "to": "{{item.from_terminal}}"
+          },
+          "fixed_args": {},
+          "for_each": "{{t_routes.candidates}}",
+          "depends_on": [
+            "t_home",
+            "t_routes"
+          ],
+          "purpose": "반월당역 → 출발 터미널"
+        },
+        {
+          "task_id": "t_egress",
+          "tool": "search_city_route",
+          "role": "egress",
+          "args": {
+            "from": "{{item.to_terminal}}",
+            "to": "{{t_venue.places.0}}"
+          },
+          "fixed_args": {},
+          "for_each": "{{t_routes.candidates}}",
+          "depends_on": [
+            "t_routes",
+            "t_venue"
+          ],
+          "purpose": "도착 터미널 → 면접장"
+        },
+        {
+          "task_id": "t_back_access",
+          "tool": "search_city_route",
+          "role": "back_access",
+          "args": {
+            "from": "{{t_venue.places.0}}",
+            "to": "{{item.to_terminal}}"
+          },
+          "fixed_args": {},
+          "for_each": "{{t_routes.candidates}}",
+          "depends_on": [
+            "t_routes",
+            "t_venue"
+          ],
+          "purpose": "면접장 → 귀가 터미널"
+        },
+        {
+          "task_id": "t_back_egress",
+          "tool": "search_city_route",
+          "role": "back_egress",
+          "args": {
+            "from": "{{item.from_terminal}}",
+            "to": "{{t_home.places.0}}"
+          },
+          "fixed_args": {},
+          "for_each": "{{t_routes.candidates}}",
+          "depends_on": [
+            "t_home",
+            "t_routes"
+          ],
+          "purpose": "귀가 도착 터미널 → 반월당역"
+        },
+        {
+          "task_id": "t_schedule",
+          "tool": "list_schedule",
+          "role": "schedule",
+          "args": {
+            "from_at": "2026-11-23T00:00:00+09:00",
+            "to_at": "2026-11-25T06:00:00+09:00"
+          },
+          "fixed_args": {
+            "from_at": "2026-11-23T00:00:00+09:00",
+            "to_at": "2026-11-25T06:00:00+09:00"
+          },
+          "for_each": null,
+          "depends_on": [],
+          "purpose": "면접 전후 기존 일정 확인"
+        },
+        {
+          "task_id": "t_out_prev",
+          "tool": "get_timetable",
+          "role": "outbound_prev_timetable",
+          "args": {
+            "mode": "{{item.mode}}",
+            "from_terminal_id": "{{item.from_terminal.id}}",
+            "to_terminal_id": "{{item.to_terminal.id}}",
+            "date": "2026-11-23"
+          },
+          "fixed_args": {
+            "date": "2026-11-23"
+          },
+          "for_each": "{{t_routes.candidates}}",
+          "depends_on": [
+            "t_routes"
+          ],
+          "purpose": "면접 전날(11/23) 가는 편 시간표 — 전날 이동 + 숙박 안"
+        },
+        {
+          "task_id": "t_lodging",
+          "tool": "search_lodging_area",
+          "role": "lodging_area",
+          "args": {
+            "center": {
+              "lat": 37.5012767241426,
+              "lng": 127.039600248343
+            },
+            "radius_m": 1500
+          },
+          "fixed_args": {
+            "center": {
+              "lat": 37.5012767241426,
+              "lng": 127.039600248343
+            }
+          },
+          "for_each": null,
+          "depends_on": [],
+          "purpose": "면접장(테헤란로 212) 근처 숙소 밀집 여부 확인"
+        }
+      ],
+      "plan_reason": "직전 판단에서 모든 후보(4건)가 희망 출발 07:30 이후 당일 이동으로는 면접장 도착 기준 08:15를 맞추지 못했습니다. 권장 순서 1(같은 수단 다른 편)은 이미 받은 시간표로 판단이 끝났고, 2(다른 수단)는 routes 후보 전부 시간표를 이미 받아 새로 부를 것이 없습니다. allow_overnight 가 false 로 지정되지 않았으므로 3번 전날 이동 안을 추가합니다: 전날(2026-11-23) 가는 편 시간표를 후보마다 받고, 면접장 근처 숙소 밀집 여부를 확인합니다. 귀가편·도시 내 이동·일정은 기존 결과를 재사용합니다."
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 73,
+    "ts": "2026-11-20T16:17:20+09:00",
+    "type": "node_start",
+    "node": "execute",
+    "payload": {}
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 74,
+    "ts": "2026-11-20T16:17:20+09:00",
+    "type": "tool_call",
+    "node": "execute",
+    "payload": {
+      "tool": "get_timetable",
+      "args": {
+        "mode": "TRAIN",
+        "from_terminal_id": 3300074,
+        "to_terminal_id": 3300333,
+        "date": "2026-11-23"
+      },
+      "task_id": "t_out_prev[0]"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 75,
+    "ts": "2026-11-20T16:17:20+09:00",
+    "type": "tool_result",
+    "node": "execute",
+    "payload": {
+      "tool": "get_timetable",
+      "ok": true,
+      "error_code": null,
+      "duration_ms": 1,
+      "cached": true,
+      "task_id": "t_out_prev[0]"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 76,
+    "ts": "2026-11-20T16:17:20+09:00",
+    "type": "tool_call",
+    "node": "execute",
+    "payload": {
+      "tool": "get_timetable",
+      "args": {
+        "mode": "TRAIN",
+        "from_terminal_id": 3300371,
+        "to_terminal_id": 3300333,
+        "date": "2026-11-23"
+      },
+      "task_id": "t_out_prev[1]"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 77,
+    "ts": "2026-11-20T16:17:20+09:00",
+    "type": "tool_result",
+    "node": "execute",
+    "payload": {
+      "tool": "get_timetable",
+      "ok": true,
+      "error_code": null,
+      "duration_ms": 0,
+      "cached": true,
+      "task_id": "t_out_prev[1]"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 78,
+    "ts": "2026-11-20T16:17:20+09:00",
+    "type": "tool_call",
+    "node": "execute",
+    "payload": {
+      "tool": "get_timetable",
+      "args": {
+        "mode": "EXPRESS_BUS",
+        "from_terminal_id": 3400053,
+        "to_terminal_id": 4000057,
+        "date": "2026-11-23"
+      },
+      "task_id": "t_out_prev[2]"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 79,
+    "ts": "2026-11-20T16:17:20+09:00",
+    "type": "tool_result",
+    "node": "execute",
+    "payload": {
+      "tool": "get_timetable",
+      "ok": true,
+      "error_code": null,
+      "duration_ms": 0,
+      "cached": true,
+      "task_id": "t_out_prev[2]"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 80,
+    "ts": "2026-11-20T16:17:20+09:00",
+    "type": "tool_call",
+    "node": "execute",
+    "payload": {
+      "tool": "get_timetable",
+      "args": {
+        "mode": "EXPRESS_BUS",
+        "from_terminal_id": 4000298,
+        "to_terminal_id": 4000057,
+        "date": "2026-11-23"
+      },
+      "task_id": "t_out_prev[3]"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 81,
+    "ts": "2026-11-20T16:17:20+09:00",
+    "type": "tool_result",
+    "node": "execute",
+    "payload": {
+      "tool": "get_timetable",
+      "ok": true,
+      "error_code": null,
+      "duration_ms": 1,
+      "cached": true,
+      "task_id": "t_out_prev[3]"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 82,
+    "ts": "2026-11-20T16:17:20+09:00",
+    "type": "tool_call",
+    "node": "execute",
+    "payload": {
+      "tool": "search_lodging_area",
+      "args": {
+        "center": {
+          "lat": 37.5012767241426,
+          "lng": 127.039600248343
+        },
+        "radius_m": 1500
+      },
+      "task_id": "t_lodging"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 83,
+    "ts": "2026-11-20T16:17:20+09:00",
+    "type": "tool_result",
+    "node": "execute",
+    "payload": {
+      "tool": "search_lodging_area",
+      "ok": true,
+      "error_code": null,
+      "duration_ms": 215,
+      "cached": false,
+      "task_id": "t_lodging"
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 84,
+    "ts": "2026-11-20T16:17:20+09:00",
+    "type": "node_end",
+    "node": "execute",
+    "payload": {
+      "duration_ms": 258,
+      "tasks": 12,
+      "failed": [
+        "t_access",
+        "t_back_access",
+        "t_back_egress",
+        "t_egress",
+        "t_home",
+        "t_in",
+        "t_lodging",
+        "t_out",
+        "t_out_prev",
+        "t_routes",
+        "t_schedule",
+        "t_venue"
+      ],
+      "blocking_error": null
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 85,
+    "ts": "2026-11-20T16:17:20+09:00",
+    "type": "node_start",
+    "node": "judge",
+    "payload": {}
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 86,
+    "ts": "2026-11-20T16:17:20+09:00",
+    "type": "node_end",
+    "node": "judge",
+    "payload": {
+      "duration_ms": 4,
+      "satisfied": true,
+      "options": 1,
+      "excluded": 8,
+      "replan_count": 1,
+      "replan_requested": false
+    }
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 87,
+    "ts": "2026-11-20T16:17:20+09:00",
+    "type": "node_start",
+    "node": "respond",
+    "payload": {}
+  },
+  {
+    "session_id": "s_6532424b6188",
+    "run_id": "r_62cc2e4da22f",
+    "seq": 88,
+    "ts": "2026-11-20T16:17:36+09:00",
+    "type": "node_end",
+    "node": "respond",
+    "payload": {
+      "duration_ms": 16001,
+      "answer_chars": 898
+    }
+  }
+]
