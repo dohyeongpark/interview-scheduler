@@ -28,6 +28,9 @@ from app.schemas.tool import ErrorCode, ToolResult
 from app.tools.base import ApiError, safe_tool
 
 AGENT_KEY, AGENT_VALUE = "agent", "interview-scheduler"
+INTERVIEW_CATEGORY = "면접"
+AGENT_AUTHOR = "면접 일정 에이전트"
+INTERVIEW_COLOR_ID = "9"  # Google Calendar Blueberry (Apple Blue 톤)
 MAX_RANGE_DAYS = 62
 EventKind = Literal["interview", "booking_reminder_outbound", "booking_reminder_return", "outbound", "return"]
 
@@ -59,6 +62,8 @@ class NewAgentEvent(BaseModel):
     plan_id: int
     description: str | None = None
     reminder_minutes: int | None = Field(default=None, ge=0, le=40320)  # 팝업 알림 (일정 시작 N분 전)
+    category: str = INTERVIEW_CATEGORY
+    author: str = AGENT_AUTHOR
 
     @model_validator(mode="after")
     def _order(self) -> "NewAgentEvent":
@@ -74,6 +79,7 @@ class ScheduleStore(Protocol):
     def create_event(self, event: NewAgentEvent) -> ScheduleEvent: ...
     def update_event_time(self, event_id: str, start_at: datetime, end_at: datetime, title: str | None = None) -> ScheduleEvent: ...
     def delete_event(self, event_id: str) -> None: ...
+    def delete_user_event(self, event_id: str) -> None: ...
 
 
 def _not_agent(event_id: str) -> ApiError:
@@ -170,6 +176,18 @@ class LocalScheduleStore:
         finally:
             conn.close()
 
+    def delete_user_event(self, event_id: str) -> None:
+        """사용자가 명시적으로 요청한 경우에만 기존 개인 일정을 삭제한다."""
+        rows = self._query("SELECT * FROM schedule_events WHERE id = ? AND created_by_agent = 0", (event_id,))
+        if not rows:
+            raise ApiError(ErrorCode.NOT_FOUND, f"삭제할 기존 일정({event_id})이 없습니다.")
+        conn = connect(self.db_path)
+        try:
+            conn.execute("DELETE FROM schedule_events WHERE id = ? AND created_by_agent = 0", (event_id,))
+            conn.commit()
+        finally:
+            conn.close()
+
 
 # ---- Google Calendar ----
 
@@ -191,14 +209,20 @@ def from_google(ev: dict) -> ScheduleEvent:
 
 
 def to_google(event: NewAgentEvent) -> dict:
+    meta_line = f"카테고리: {event.category} · 작성자: {event.author}"
+    desc = f"{event.description}\n\n{meta_line}".strip() if event.description else meta_line
     body: dict[str, Any] = {
         "summary": event.title,
+        "description": desc,
+        "colorId": INTERVIEW_COLOR_ID,
+        "source": {"title": event.author, "url": f"http://localhost:8000/#/plans/{event.plan_id}"},
         "start": {"dateTime": iso(event.start_at), "timeZone": "Asia/Seoul"},
         "end": {"dateTime": iso(event.end_at), "timeZone": "Asia/Seoul"},
-        "extendedProperties": {"private": {AGENT_KEY: AGENT_VALUE, "kind": event.kind, "plan_id": str(event.plan_id)}},
+        "extendedProperties": {"private": {
+            AGENT_KEY: AGENT_VALUE, "kind": event.kind, "plan_id": str(event.plan_id),
+            "category": event.category, "author": event.author,
+        }},
     }
-    if event.description:
-        body["description"] = event.description
     if event.reminder_minutes is not None:
         body["reminders"] = {"useDefault": False,
                              "overrides": [{"method": "popup", "minutes": event.reminder_minutes}]}
@@ -214,54 +238,130 @@ class GoogleCalendarStore:
             from googleapiclient.discovery import build
 
             service = build("calendar", "v3", credentials=load_credentials(settings), cache_discovery=False)
+        self._service = service
         self._events = service.events()
+        self._target_cal_id: str | None = None
+        self._dedicated_calendar: bool = False
 
-    def _list(self, **params: Any) -> list[ScheduleEvent]:
+    def _ensure_category_calendar(self) -> str:
+        """'면접' 전용 보조 캘린더를 찾거나 생성한다. 권한이 부족(구 calendar.events 토큰)하면 primary 로 폴백."""
+        if self._target_cal_id is not None:
+            return self._target_cal_id
+        cal_list_fn = getattr(self._service, "calendarList", None)
+        cals_fn = getattr(self._service, "calendars", None)
+        if not callable(cal_list_fn) or not callable(cals_fn):
+            self._target_cal_id, self._dedicated_calendar = self.CALENDAR, False
+            return self._target_cal_id
+        try:
+            token = None
+            while True:
+                res = execute(cal_list_fn().list(pageToken=token, maxResults=250), self.SERVICE)
+                for item in res.get("items", []):
+                    if item.get("summary") == INTERVIEW_CATEGORY and not item.get("deleted"):
+                        self._target_cal_id, self._dedicated_calendar = item["id"], True
+                        return self._target_cal_id
+                token = res.get("nextPageToken")
+                if not token:
+                    break
+            created = execute(cals_fn().insert(body={
+                "summary": INTERVIEW_CATEGORY,
+                "timeZone": "Asia/Seoul",
+                "description": f"{AGENT_AUTHOR}가 관리하는 면접·이동 일정",
+            }), self.SERVICE)
+            self._target_cal_id, self._dedicated_calendar = created["id"], True
+            try:
+                execute(cal_list_fn().patch(calendarId=self._target_cal_id,
+                                            body={"colorId": INTERVIEW_COLOR_ID}), self.SERVICE)
+            except ApiError:
+                pass
+            return self._target_cal_id
+        except ApiError as e:
+            if e.code is ErrorCode.AUTH_FAILED:
+                self._target_cal_id, self._dedicated_calendar = self.CALENDAR, False
+                return self._target_cal_id
+            raise
+
+    @property
+    def target_calendar_label(self) -> str:
+        cal_id = self._ensure_category_calendar()
+        if self._dedicated_calendar and cal_id != self.CALENDAR:
+            return f"Google Calendar ({INTERVIEW_CATEGORY})"
+        return f"Google Calendar (기본 · 카테고리: {INTERVIEW_CATEGORY})"
+
+    def _list(self, calendar_id: str | None = None, **params: Any) -> list[ScheduleEvent]:
+        cid = calendar_id or self.CALENDAR
         out: list[ScheduleEvent] = []
         token = None
         while True:
-            res = execute(self._events.list(calendarId=self.CALENDAR, singleEvents=True, orderBy="startTime",
+            res = execute(self._events.list(calendarId=cid, singleEvents=True, orderBy="startTime",
                                             maxResults=250, pageToken=token, **params), self.SERVICE)
             out.extend(from_google(e) for e in res.get("items", []) if e.get("status") != "cancelled")
             token = res.get("nextPageToken")
             if not token:
                 return out
 
+    def _find_agent_cal(self, event_id: str) -> tuple[str, ScheduleEvent]:
+        cals = [self._ensure_category_calendar()]
+        if self.CALENDAR not in cals:
+            cals.append(self.CALENDAR)
+        for cid in cals:
+            try:
+                raw = execute(self._events.get(calendarId=cid, eventId=event_id), self.SERVICE)
+            except ApiError as e:
+                if e.code is ErrorCode.NOT_FOUND:
+                    continue
+                raise
+            if raw.get("status") == "cancelled":
+                continue
+            ev = from_google(raw)
+            if not ev.created_by_agent:
+                raise _not_agent(event_id)
+            return cid, ev
+        raise _not_agent(event_id)
+
     def _get_agent(self, event_id: str) -> ScheduleEvent:
-        try:
-            raw = execute(self._events.get(calendarId=self.CALENDAR, eventId=event_id), self.SERVICE)
-        except ApiError as e:
-            if e.code is ErrorCode.NOT_FOUND:
-                raise _not_agent(event_id) from e
-            raise
-        if raw.get("status") == "cancelled":  # 삭제된 일정도 get 으로 조회될 수 있음
-            raise _not_agent(event_id)
-        ev = from_google(raw)
-        if not ev.created_by_agent:
-            raise _not_agent(event_id)
-        return ev
+        return self._find_agent_cal(event_id)[1]
 
     def list_events(self, from_at: datetime, to_at: datetime) -> list[ScheduleEvent]:
-        return self._list(timeMin=iso(from_at), timeMax=iso(to_at))
+        return self._list(self.CALENDAR, timeMin=iso(from_at), timeMax=iso(to_at))
 
     def list_agent_events(self, plan_id: int) -> list[ScheduleEvent]:
-        return self._list(privateExtendedProperty=[f"{AGENT_KEY}={AGENT_VALUE}", f"plan_id={plan_id}"])
+        cid = self._ensure_category_calendar()
+        prop = [f"{AGENT_KEY}={AGENT_VALUE}", f"plan_id={plan_id}"]
+        evs = self._list(cid, privateExtendedProperty=prop)
+        if cid != self.CALENDAR:
+            seen = {e.id for e in evs}
+            for old in self._list(self.CALENDAR, privateExtendedProperty=prop):
+                if old.id not in seen:
+                    evs.append(old)
+        return evs
 
     def create_event(self, event: NewAgentEvent) -> ScheduleEvent:
-        res = execute(self._events.insert(calendarId=self.CALENDAR, body=to_google(event)), self.SERVICE)
+        cid = self._ensure_category_calendar()
+        res = execute(self._events.insert(calendarId=cid, body=to_google(event)), self.SERVICE)
         return from_google(res)
 
     def update_event_time(self, event_id: str, start_at: datetime, end_at: datetime, title: str | None = None) -> ScheduleEvent:
-        self._get_agent(event_id)
+        cid, _ = self._find_agent_cal(event_id)
         body: dict[str, Any] = {"start": {"dateTime": iso(start_at), "timeZone": "Asia/Seoul"},
                                 "end": {"dateTime": iso(end_at), "timeZone": "Asia/Seoul"}}
         if title:
             body["summary"] = title
-        res = execute(self._events.patch(calendarId=self.CALENDAR, eventId=event_id, body=body), self.SERVICE)
+        res = execute(self._events.patch(calendarId=cid, eventId=event_id, body=body), self.SERVICE)
         return from_google(res)
 
     def delete_event(self, event_id: str) -> None:
-        self._get_agent(event_id)
+        cid, _ = self._find_agent_cal(event_id)
+        execute(self._events.delete(calendarId=cid, eventId=event_id), self.SERVICE)
+
+    def delete_user_event(self, event_id: str) -> None:
+        """사용자가 명시적으로 요청한 경우에만 기본 캘린더의 기존 개인 일정을 삭제한다."""
+        raw = execute(self._events.get(calendarId=self.CALENDAR, eventId=event_id), self.SERVICE)
+        if raw.get("status") == "cancelled":
+            raise ApiError(ErrorCode.NOT_FOUND, f"삭제할 기존 일정({event_id})이 없습니다.")
+        ev = from_google(raw)
+        if ev.created_by_agent:
+            raise ApiError(ErrorCode.NOT_FOUND, f"기존 개인 일정이 아닙니다: {event_id}")
         execute(self._events.delete(calendarId=self.CALENDAR, eventId=event_id), self.SERVICE)
 
 
@@ -445,8 +545,49 @@ def register_plan_to_calendar(plan_id: int, settings: Settings | None = None, st
                  if ev.get("kind") and ev.get("event_id")}
     update_plan(plan.id, {"calendar_event_ids": event_ids or None}, s.db_path)
 
+    if isinstance(st, GoogleCalendarStore):
+        backend = st.target_calendar_label
+        dedicated = st._dedicated_calendar
+    else:
+        backend, dedicated = f"로컬 일정 ({INTERVIEW_CATEGORY})", True
+    return ToolResult.success({
+        "plan_id": plan.id, "event_ids": event_ids, "category": INTERVIEW_CATEGORY, "author": AGENT_AUTHOR,
+        "dedicated_calendar": dedicated, **result, "warnings": warnings,
+    }, basis=backend)
+
+
+@safe_tool
+def delete_conflicting_events(plan_id: int, settings: Settings | None = None,
+                              store: ScheduleStore | None = None) -> ToolResult:
+    """사용자가 명시적으로 요청한 경우, 계획의 이동·면접 구간과 겹치는 기존 개인 일정을 캘린더에서 삭제한다 (종일 일정 제외)."""
+    from app.agents.judge_overlap import window_of_plan
+    from app.agents.timeutil import overlaps
+    from app.repositories.plans import get_plan
+
+    s = settings or get_settings()
+    args = RegisterPlanInput(plan_id=plan_id)
+    plan = get_plan(args.plan_id, s.db_path)
+    if plan is None:
+        raise ApiError(ErrorCode.NOT_FOUND, f"이동 계획 {args.plan_id} 이 없습니다.")
+    w = window_of_plan(plan)
+    if w is None:
+        return ToolResult.success({"plan_id": plan.id, "deleted": []})
+
+    st = store or get_store(s)
+    events = st.list_events(w.start_at, max(w.end_at, w.start_at + timedelta(minutes=1)))
+    phases = w.phases()
+    deleted: list[dict[str, Any]] = []
+    for ev in events:
+        if ev.all_day or ev.created_by_agent:
+            continue
+        matched = next((p for p, ps, pe in phases if overlaps(ev.start_at, ev.end_at, ps, pe)), None)
+        if matched is None:
+            continue
+        st.delete_user_event(ev.id)
+        deleted.append({"event_id": ev.id, "title": ev.title, "start_at": iso(ev.start_at),
+                        "end_at": iso(ev.end_at), "phase": matched.value})
     backend = "Google Calendar" if isinstance(st, GoogleCalendarStore) else "로컬 일정"
-    return ToolResult.success({"plan_id": plan.id, "event_ids": event_ids, **result, "warnings": warnings}, basis=backend)
+    return ToolResult.success({"plan_id": plan.id, "deleted": deleted}, basis=backend)
 
 
 @safe_tool

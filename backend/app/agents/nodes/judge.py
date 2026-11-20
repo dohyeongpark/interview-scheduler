@@ -204,7 +204,7 @@ def _same_city_turn(state: AgentState, upd: dict[str, Any], results: dict[str, A
         earliest=inp.constraints.earliest_departure, max_transfers=inp.constraints.max_transfers, budget_krw=inp.budget_krw,
         one_way=inp.one_way, out=out, back=back, home=cur.get("origin") or {}, venue=cur.get("interview") or {},
         events=inp.schedule_events)
-    res = {"route_options": [option], "excluded": [], "satisfied": True, "relax": [], "judge_basis": basis}
+    res = {"route_options": [option], "last_options": [option], "excluded": [], "satisfied": True, "relax": [], "judge_basis": basis}
     res.update(request_replan({**cur, **res}, True, []))
     return res
 
@@ -260,6 +260,7 @@ def judge(state: AgentState, runtime: Runtime[AgentContext]) -> dict[str, Any]:
     trigger = [e["reason"] for e in excluded
                if e.get("stage") != "candidates" and e.get("kind") in (None, "SAME_DAY", "OVERNIGHT")][:6]
     upd.update(route_options=options, excluded=excluded, satisfied=res.satisfied, relax=res.relax,
-               judge_basis=_basis(inp, len(routes), notes, schedule_check=schedule_check))
+               judge_basis=_basis(inp, len(routes), notes, schedule_check=schedule_check),
+               **({"last_options": options} if options else {}))
     upd.update(request_replan({**state, **upd}, res.satisfied, trigger))
     return upd

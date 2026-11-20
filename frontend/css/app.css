@@ -250,7 +250,7 @@ button { cursor: pointer; }
   }
   .side-label { margin: 16px 12px 4px; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--faint); }
   .side-recent { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; }
-  .side-item { font-size: 14px; color: var(--muted); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; display: block; }
+  .side-recent .side-item { font-size: 14px; color: var(--muted); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; display: block; }
   .side-row { position: relative; }
   .side-row .side-item { padding-right: 34px; }
   .side-del { position: absolute; right: 5px; top: 50%; transform: translateY(-50%); width: 28px; height: 28px; border: 0; background: none;

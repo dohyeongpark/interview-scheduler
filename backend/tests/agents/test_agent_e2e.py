@@ -141,3 +141,59 @@ def test_followup_turn_reuses_context():
     assert res.state["constraints"]["allow_overnight"] is False and res.state["constraints"]["budget_krw"] == 120000
     calls = [e.payload["tool"] for e in events if e.type is EventType.TOOL_CALL]
     assert "geocode_place" not in calls                                        # 좌표는 맥락에서 재사용
+
+
+def test_save_plan_via_chat_syncs_calendar():
+    """대화로 '겹치는 일정은 지우고 추천안으로 저장해줘' / '저렴한 안으로 저장해줘' → 충돌 일정 삭제 + 계획 저장 + 캘린더 동기화."""
+    from datetime import datetime
+    from app.repositories import plans as plan_repo
+    from app.tools.schedule import LocalScheduleStore
+
+    q1 = S1()
+    q1[IntentOutput].extend([intent("SAVE_PLAN"), intent("SAVE_PLAN"), intent("SAVE_PLAN")])
+    a, events = agent_for(q1)
+    store = LocalScheduleStore(a.settings)
+    store.add_user_event("SSAFY", "2026-11-24T09:00:00", "2026-11-24T18:00:00")
+    store.add_user_event("종일 휴가", "2026-11-24T00:00:00", all_day=True)
+
+    # 1) 동선 추천
+    a.turn("s_save", "S1")
+    events.clear()
+
+    # 2) 충돌 일정 삭제 + 추천안으로 저장 + 캘린더 자동 동기화
+    r1 = a.turn("s_save", "겹치는 일정은 지우고 추천안으로 일정 저장해줄래? 캘린더도 수정해줘.")
+    resp1 = r1.state["response"]
+    assert nodes(events) == ["analyze", "analyze_post", "respond"]
+    assert resp1["kind"] == "saved" and resp1["ok"] is True and resp1["already_saved"] is False
+    assert resp1["option_title"] == "당일 이동"
+    assert resp1["delete_requested"] is True
+    assert [d["title"] for d in resp1["deleted_conflicts"]] == ["SSAFY"]
+    assert resp1["calendar_sync"]["synced"] is True and resp1["calendar_sync"]["created"] == 3
+    assert resp1["calendar_sync"]["category"] == "면접"
+    assert resp1["calendar_sync"]["author"] == "면접 일정 에이전트"
+    assert "SSAFY" in r1.answer and "면접" in r1.answer and "면접 일정 에이전트" in r1.answer
+    pid1 = resp1["plan_id"]
+    assert {e.kind for e in store.list_agent_events(pid1)} == {"interview", "booking_reminder_outbound", "booking_reminder_return"}
+    remaining_user = [e.title for e in store.list_events(
+        datetime.fromisoformat("2026-11-24T00:00:00+09:00"),
+        datetime.fromisoformat("2026-11-25T00:00:00+09:00"),
+    ) if not e.created_by_agent]
+    assert remaining_user == ["종일 휴가"]
+
+    # 3) 같은 추천안 재요청 → 중복 행 없이 재동기화만
+    r2 = a.turn("s_save", "추천안으로 저장해줘")
+    assert r2.state["response"]["already_saved"] is True and r2.state["response"]["plan_id"] == pid1
+    assert len(plan_repo.list_plans(a.settings.db_path)) == 1
+
+    # 4) 저렴한 안 지정 저장 → BUDGET 안 선택·저장·동기화
+    r3 = a.turn("s_save", "저렴한 안으로 저장해줘")
+    resp3 = r3.state["response"]
+    assert resp3["ok"] is True and resp3["option_title"] == "저렴한 안" and resp3["plan_id"] != pid1
+    assert len(plan_repo.list_plans(a.settings.db_path)) == 2
+    assert len(store.list_agent_events(resp3["plan_id"])) == 3
+
+    # 5) 직전 추천안이 없는 새 세션 → 안내 후 저장 안 함
+    b, _ = agent_for({IntentOutput: [intent("SAVE_PLAN")]})
+    r0 = b.turn("s_empty", "추천안으로 저장해줘")
+    assert r0.state["response"]["kind"] == "saved" and r0.state["response"]["ok"] is False
+    assert "저장할 추천 동선 안이 없습니다" in r0.answer

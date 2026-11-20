@@ -61,6 +61,7 @@ class GoogleStatus(BaseModel):
     issued_at: str | None = None
     expires_at: str | None = Field(default=None, description="Testing 모드 refresh token 만료 추정")
     expires_soon: bool = False
+    calendar_category_ready: bool = False
     reason: str | None = None
 
 
@@ -114,7 +115,7 @@ def _issued_at(path: Any, settings_row: dict[str, Any] | None) -> datetime | Non
 
 
 def google_status(settings: Any, now: datetime | None = None) -> GoogleStatus:
-    from app.integrations.google_auth import SCOPES
+    from app.integrations.google_auth import has_calendar_manage_scope, has_required_scopes
 
     path = settings.google_token_file
     if not path.exists():
@@ -126,7 +127,7 @@ def google_status(settings: Any, now: datetime | None = None) -> GoogleStatus:
     scopes = data.get("scopes") or []
     if isinstance(scopes, str):
         scopes = scopes.split()
-    if not set(SCOPES) <= set(scopes):
+    if not has_required_scopes(scopes):
         return GoogleStatus(status="DISCONNECTED", reason="Gmail·Calendar 권한이 부족합니다. 다시 연결하세요.")
     if not data.get("refresh_token"):
         return GoogleStatus(status="DISCONNECTED", reason="갱신 토큰이 없습니다. 다시 연결하세요.")
@@ -139,7 +140,8 @@ def google_status(settings: Any, now: datetime | None = None) -> GoogleStatus:
                             reason="연결한 지 7일이 지나 만료되었을 수 있습니다. 다시 연결하세요.")
     return GoogleStatus(status="CONNECTED", issued_at=issued.isoformat(timespec="seconds") if issued else None,
                         expires_at=expires.isoformat(timespec="seconds") if expires else None,
-                        expires_soon=bool(expires and expires - now <= timedelta(days=EXPIRES_SOON_DAYS)))
+                        expires_soon=bool(expires and expires - now <= timedelta(days=EXPIRES_SOON_DAYS)),
+                        calendar_category_ready=has_calendar_manage_scope(scopes))
 
 
 @router.get("/api/auth/google/status", response_model=GoogleStatus, tags=["auth"], summary="Google 연결 상태")

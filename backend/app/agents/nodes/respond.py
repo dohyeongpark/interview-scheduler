@@ -54,6 +54,10 @@ NOTICE_TEXT = {
 }
 USAGE = ("면접 안내 메일을 붙여넣거나 \"11월 24일 오후 2시 강남 면접, 대구 출발, 왕복 예산 12만 원\"처럼 말하면 "
          "도착 기준 시각에 맞는 가는 편·귀가편과 왕복 비용, 예약 링크를 찾아 드립니다.")
+CAPABILITIES = {
+    "save_plan": "대화로 '추천안으로 저장해줘'라고 말하거나 카드의 '이 안으로 계획 저장' 버튼을 누르면 이동 계획이 저장되고 '면접' 카테고리 캘린더(작성자: 면접 일정 에이전트)에 자동 동기화됩니다.",
+    "existing_calendar": "'겹치는 일정 지우고 추천안으로 저장해줘'처럼 명시적으로 요청하거나 계획 화면의 '충돌 일정 삭제 후 동기화' 버튼을 누르면 겹치는 기존 일정을 삭제한 뒤 새 면접 일정을 저장할 수 있습니다.",
+}
 
 
 # ---- 공통 ----
@@ -216,6 +220,37 @@ def _question(m: str, state: AgentState) -> str:
     return QUESTIONS.get(m, m)
 
 
+def _session_context(state: AgentState) -> dict[str, Any]:
+    """현재 세션에 유지 중인 맥락 요약 (SMALL_TALK 후속 질문에서도 앞 대화를 기억하도록)."""
+    ctx: dict[str, Any] = {}
+    iv = state.get("interview") or {}
+    iv_brief = {k: iv.get(k) for k in ("company", "start_at", "end_at", "location_name", "address") if iv.get(k)}
+    if iv_brief:
+        ctx["interview"] = iv_brief
+    org = state.get("origin") or {}
+    if org.get("resolved_name") or org.get("query"):
+        ctx["origin"] = org.get("resolved_name") or org.get("query")
+    cons = {k: v for k, v in (state.get("constraints") or {}).items() if v is not None}
+    if cons:
+        ctx["constraints"] = cons
+    if state.get("last_recommendation"):
+        ctx["last_recommendation"] = state["last_recommendation"]
+    if state.get("selected_option_id"):
+        ctx["selected_option_id"] = state["selected_option_id"]
+    if state.get("conversation_summary"):
+        ctx["recent_turns"] = state["conversation_summary"]
+    return ctx
+
+
+def _append_summary(prev: str | None, user_input: str, answer: str) -> str:
+    """최근 4턴만 짧게 보관 (SPEC §5.5 conversation_summary)."""
+    u = " ".join((user_input or "").split())[:120]
+    a = " ".join((answer or "").split())[:160]
+    lines = [ln for ln in (prev or "").splitlines() if ln.strip()]
+    lines.append(f"사용자: {u} → 응답: {a}")
+    return "\n".join(lines[-4:])
+
+
 def build_response(state: AgentState, today: date) -> dict[str, Any]:
     """상황별 화면 구조. kind: error | ask | blocked | small_talk | notice | mails | plan | unsatisfied | fact."""
     err, blocking = state.get("error"), state.get("blocking_error")
@@ -226,6 +261,10 @@ def build_response(state: AgentState, today: date) -> dict[str, Any]:
                 "interviews": state.get("change_candidates") or []}
     if state.get("change_proposal"):
         return {"kind": "change", **state["change_proposal"]}
+    if state.get("saved_plan"):
+        sp = state["saved_plan"]
+        return {**sp, "plan_kind": sp.get("kind"), "kind": "saved",
+                "existing_calendar_policy": CAPABILITIES["existing_calendar"]}
     if blocking:
         if blocking.get("code") == "AMBIGUOUS":
             cands = (blocking.get("details") or {}).get("candidates") or []
@@ -235,7 +274,7 @@ def build_response(state: AgentState, today: date) -> dict[str, Any]:
                 "hint": KEY_HINT.get(blocking.get("tool") or "", "API 설정")}
     intent = state.get("intent")
     if intent == "SMALL_TALK" or intent is None:
-        return {"kind": "small_talk", "usage": USAGE}
+        return {"kind": "small_talk", "usage": USAGE, "context": _session_context(state), "capabilities": CAPABILITIES}
     if intent == "PARSE_NOTICE":
         n = state.get("notice") or {}
         draft = n.get("draft") or state.get("interview") or {}
@@ -335,6 +374,32 @@ def render_text(r: dict[str, Any]) -> str:
         return f"{r['hint']}{what}.{tail}"
     if k == "small_talk":
         return f"안녕하세요. 면접 이동 플래너입니다. {r['usage']}"
+    if k == "saved":
+        if not r.get("ok"):
+            return "아직 저장할 추천 동선 안이 없습니다. 먼저 면접 일시·장소·출발지를 알려 주시면 동선을 찾아 드릴게요."
+        head = "이미 저장된 계획입니다. 캘린더를 최신 상태로 다시 동기화했습니다." if r.get("already_saved") else "선택한 동선을 이동 계획으로 저장했습니다."
+        lines = [head, f"- 동선: {r.get('option_title') or ''} · {r.get('route') or ''} · {r.get('outbound_service') or ''}".strip()]
+        if r.get("round_trip_cost_krw") is not None:
+            lines.append(f"- 비용: {_won(r.get('round_trip_cost_krw'))}")
+        dels = r.get("deleted_conflicts") or []
+        if dels:
+            names = ", ".join(f"{d.get('title')}({_hm(d.get('start_at'))}~{_hm(d.get('end_at'))})" for d in dels)
+            lines.append(f"- 겹치던 기존 일정 {len(dels)}건 삭제: {names}")
+        elif r.get("delete_error"):
+            lines.append(f"- 기존 충돌 일정 삭제 실패: {r['delete_error']}")
+        elif r.get("delete_requested"):
+            lines.append("- 삭제할 기존 충돌 일정이 없었습니다.")
+        cs = r.get("calendar_sync") or {}
+        if cs.get("synced"):
+            lines.append(
+                f"- 캘린더 동기화 완료 ({cs.get('backend') or '캘린더'} · 카테고리: {cs.get('category', '면접')} · "
+                f"작성자: {cs.get('author', '면접 일정 에이전트')} / 등록 {cs.get('created', 0)} · 갱신 {cs.get('updated', 0)} · 유지 {cs.get('kept', 0)})"
+            )
+            if not cs.get("dedicated_calendar") and "Google" in str(cs.get("backend") or ""):
+                lines.append("- 참고: 별도 '면접' 캘린더로 분리하려면 설정에서 'Google 다시 연결'을 한 번 진행해 주세요.")
+        elif cs.get("error_message"):
+            lines.append(f"- 캘린더 동기화 실패: {cs['error_message']}")
+        return "\n".join(lines)
     if k == "notice":
         if r.get("text"):
             return r["text"]
@@ -409,7 +474,8 @@ SYSTEM = """당신은 면접 이동 플래너입니다. 아래 사실(JSON)만�
 - 동선 안이면 추천 안(가는 편, 귀가편, 왕복 비용과 예산), 판단 기준(도착 기준 시각), 주의 메모, 예약 링크와 예매 기한,
   다른 안·제외 사유를 짧게 정리합니다. 잔여석은 예약 화면에서 확인하라고 덧붙입니다.
 - 조건을 만족하는 안이 없으면 어떤 제약 때문인지와 완화 제안을 알려 줍니다.
-- 잡담이면 사용법(usage)을 안내합니다.
+- 잡담·일반 요청(kind=small_talk)일 때: context 에 현재 면접(interview)이나 직전 추천 안(last_recommendation)이 있으면 그 맥락을 정확히 인지해 이어서 답합니다. 추천 안이 이미 있는데 '추천안이 없다'고 말하거나 일반 사용법(usage)을 길게 되풀이하지 않습니다. 계획 저장이나 기존 캘린더 수정·삭제 요청이면 capabilities 대로 안내합니다. 진행 중인 면접·추천이 없고 인사·사용법 질문일 때만 usage 를 안내합니다.
+- 계획 저장 결과(kind=saved)일 때: ok=true 면 저장된 동선(option_title·route·outbound_service·round_trip_cost_krw)과 캘린더 동기화 결과(calendar_sync: 카테고리·작성자·등록/갱신 건수)를 명확히 알려 줍니다. deleted_conflicts 가 있으면 어떤 겹치는 기존 일정을 삭제했는지 함께 알립니다. dedicated_calendar 가 false 인 Google 캘린더 응답이면 설정에서 'Google 다시 연결' 시 별도 '면접' 캘린더로 분리된다는 안내를 한 줄 덧붙입니다.
 - 마크다운 목록은 써도 되지만 표는 쓰지 않습니다. 10줄 안팎으로 답합니다."""
 
 TIME_RE = re.compile(r"(?<!\d)([01]?\d|2[0-3]):[0-5]\d(?!\d)")
@@ -428,7 +494,7 @@ def unknown_numbers(text: str, facts: str) -> list[str]:
     return bad
 
 
-LLM_KINDS = {"small_talk", "notice", "mails", "plan", "unsatisfied", "fact"}   # change 는 정해진 문장 (확인 질문)
+LLM_KINDS = {"small_talk", "notice", "mails", "plan", "unsatisfied", "fact", "saved"}   # change 는 정해진 문장 (확인 질문)
 
 
 def respond(state: AgentState, runtime: Runtime[AgentContext]) -> dict[str, Any]:
@@ -461,7 +527,11 @@ def respond(state: AgentState, runtime: Runtime[AgentContext]) -> dict[str, Any]
         if missing:
             answer += "\n\n" + "\n".join(f"⚠ {t}" for t in missing)
 
-    upd: dict[str, Any] = {"answer": answer, "response": {**r, "answer_source": source}}
+    upd: dict[str, Any] = {
+        "answer": answer,
+        "response": {**r, "answer_source": source},
+        "conversation_summary": _append_summary(state.get("conversation_summary"), state.get("user_input") or "", answer),
+    }
     if r["kind"] == "plan":
         c = r["recommended"]
         upd["last_recommendation"] = {"option_id": c["option_id"], "kind": c["kind"], "route": c["route"],

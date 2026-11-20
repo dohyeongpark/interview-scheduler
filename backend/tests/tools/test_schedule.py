@@ -200,15 +200,110 @@ def test_missing_event_is_not_found(store):
     assert e.value.code is ErrorCode.NOT_FOUND
 
 
+def test_delete_user_event_only_deletes_user_events(store):
+    user_event = store.list_events(t("2026-11-24T00:00:00"), t("2026-11-25T00:00:00"))[0]
+    agent_event = store.create_event(reminder())
+
+    with pytest.raises(ApiError) as e:
+        store.delete_user_event(agent_event.id)
+    assert e.value.code is ErrorCode.NOT_FOUND
+
+    store.delete_user_event(user_event.id)
+    assert store.list_events(t("2026-11-24T00:00:00"), t("2026-11-25T00:00:00")) == []
+    assert [e.id for e in store.list_agent_events(7)] == [agent_event.id]
+
+    with pytest.raises(ApiError) as e:
+        store.delete_user_event("nosuchevent")
+    assert e.value.code is ErrorCode.NOT_FOUND
+
+
 # ---- Google 전용 ----
 
 def test_google_body_has_agent_tag_and_popup(settings):
     st, ev = seed_google(settings)
     st.create_event(reminder())
     body = next(kw["body"] for name, kw in ev.calls if name == "insert")
-    assert body["extendedProperties"]["private"] == {AGENT_KEY: AGENT_VALUE, "kind": "booking_reminder_outbound", "plan_id": "7"}
+    assert body["extendedProperties"]["private"] == {
+        AGENT_KEY: AGENT_VALUE,
+        "kind": "booking_reminder_outbound",
+        "plan_id": "7",
+        "category": schedule.INTERVIEW_CATEGORY,
+        "author": schedule.AGENT_AUTHOR,
+    }
+    assert body["colorId"] == schedule.INTERVIEW_COLOR_ID
+    assert body["source"]["title"] == schedule.AGENT_AUTHOR
+    assert f"카테고리: {schedule.INTERVIEW_CATEGORY}" in body["description"]
+    assert f"작성자: {schedule.AGENT_AUTHOR}" in body["description"]
     assert body["reminders"] == {"useDefault": False, "overrides": [{"method": "popup", "minutes": 0}]}
     assert body["start"] == {"dateTime": "2026-11-17T09:00:00+09:00", "timeZone": "Asia/Seoul"}
+
+
+def test_google_dedicated_interview_calendar(settings):
+    class FakeCalendarList:
+        def __init__(self, cals):
+            self.cals = cals
+            self.patched = []
+
+        def list(self, **kw):
+            return _Req(lambda: {"items": list(self.cals)})
+
+        def patch(self, calendarId, body):
+            def run():
+                self.patched.append((calendarId, body))
+                return {"id": calendarId, **body}
+            return _Req(run)
+
+    class FakeCalendars:
+        def __init__(self, cals):
+            self.cals = cals
+            self.created = []
+
+        def insert(self, body):
+            def run():
+                cal = {"id": f"cal_{len(self.cals) + 1}", "summary": body["summary"]}
+                self.cals.append(cal)
+                self.created.append(body)
+                return cal
+            return _Req(run)
+
+    class FullFakeService(FakeService):
+        def __init__(self, initial=None):
+            super().__init__()
+            self.cals = list(initial or [])
+            self._cal_list = FakeCalendarList(self.cals)
+            self._cals = FakeCalendars(self.cals)
+            self.insert_calendar_ids = []
+            orig_insert = self.ev.insert
+
+            def tracked_insert(calendarId, body):
+                self.insert_calendar_ids.append(calendarId)
+                return orig_insert(calendarId=calendarId, body=body)
+
+            self.ev.insert = tracked_insert
+
+        def calendarList(self):
+            return self._cal_list
+
+        def calendars(self):
+            return self._cals
+
+    # 1) "면접" 캘린더가 없으면 새로 만들고 그 캘린더에 저장
+    svc1 = FullFakeService()
+    st1 = GoogleCalendarStore(settings, service=svc1)
+    st1.create_event(reminder())
+    assert st1._dedicated_calendar is True
+    assert st1.target_calendar_label == f"Google Calendar ({schedule.INTERVIEW_CATEGORY})"
+    assert len(svc1._cals.created) == 1 and svc1._cals.created[0]["summary"] == schedule.INTERVIEW_CATEGORY
+    assert svc1._cal_list.patched == [("cal_1", {"colorId": schedule.INTERVIEW_COLOR_ID})]
+    assert svc1.insert_calendar_ids == ["cal_1"]
+
+    # 2) 이미 "면접" 캘린더가 있으면 새로 만들지 않고 재사용
+    svc2 = FullFakeService(initial=[{"id": "existing_iv_cal", "summary": schedule.INTERVIEW_CATEGORY}])
+    st2 = GoogleCalendarStore(settings, service=svc2)
+    st2.create_event(reminder())
+    assert st2._dedicated_calendar is True
+    assert svc2._cals.created == []
+    assert svc2.insert_calendar_ids == ["existing_iv_cal"]
 
 
 def test_google_pages_and_skips_cancelled(settings):

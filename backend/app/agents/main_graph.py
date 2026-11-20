@@ -34,7 +34,7 @@ from app.events import EventBus, RunEmitter
 
 MAX_REPLAN = 3
 
-Intent = Literal["PARSE_NOTICE", "FETCH_MAIL", "PLAN_ROUTE", "ADJUST", "FACT_QUERY", "SMALL_TALK"]
+Intent = Literal["PARSE_NOTICE", "FETCH_MAIL", "PLAN_ROUTE", "ADJUST", "FACT_QUERY", "SAVE_PLAN", "SMALL_TALK"]
 
 
 class AgentState(TypedDict, total=False):
@@ -49,6 +49,7 @@ class AgentState(TypedDict, total=False):
     origin: dict[str, Any] | None        # 출발지(= 귀가지)
     selected_option_id: str | None
     last_recommendation: dict[str, Any] | None   # 직전 추천 요약
+    last_options: list[dict[str, Any]]           # 직전 추천 동선 안 목록 (대화 저장 SAVE_PLAN 용)
     conversation_summary: str | None
 
     # ---- analyze ----
@@ -56,10 +57,11 @@ class AgentState(TypedDict, total=False):
     intent_reason: str | None
     notice_type: str | None              # CONFIRMED / CHANGE_NOTICE / ...
     missing: list[str]                   # 되묻기 사유 (비어 있으면 진행)
-    respond_only: bool                   # Tool 없이 답만 (일정 조율 요청·결과·광고 안내, LLM 출력 실패)
+    respond_only: bool                   # Tool 없이 답만 (일정 조율 요청·결과·광고 안내, LLM 출력 실패, SAVE_PLAN)
     notice: dict[str, Any] | None        # 이번 턴 안내 원문 분류·추출 결과 {notice_type, category, draft, changed_fields}
     change_proposal: dict[str, Any] | None   # 변경 안내: 찾은 면접 + 이전 값 → 새 값 (확인 전, DB 미반영)
     change_candidates: list[dict[str, Any]]  # 변경 대상 후보가 여러 개일 때
+    saved_plan: dict[str, Any] | None        # SAVE_PLAN 결과 {ok, plan, calendar_sync, ...}
 
     # ---- plan ----
     task_list: list[dict[str, Any]]      # 이번 턴 전체 작업 {task_id, tool, role, args, fixed_args, for_each, depends_on}
@@ -92,7 +94,7 @@ class AgentState(TypedDict, total=False):
 
 
 MEMORY_KEYS = ("interview", "constraints", "origin", "selected_option_id", "last_recommendation",
-               "conversation_summary")
+               "last_options", "conversation_summary")
 
 
 def turn_reset(user_input: str, notice_text: str | None = None, notice_meta: dict[str, Any] | None = None
@@ -101,7 +103,7 @@ def turn_reset(user_input: str, notice_text: str | None = None, notice_meta: dic
     return AgentState(
         user_input=user_input, notice_text=notice_text, notice_meta=notice_meta,
         intent=None, intent_reason=None, notice_type=None, missing=[], respond_only=False, notice=None,
-        change_proposal=None, change_candidates=[],
+        change_proposal=None, change_candidates=[], saved_plan=None,
         task_list=[], new_task_ids=[], plan_reason=None, plan_strategy=None, rejected_tasks=[],
         tool_results={}, blocking_error=None,
         route_options=[], excluded=[], satisfied=None, relax=[], judge_basis=None, mail_review=None,

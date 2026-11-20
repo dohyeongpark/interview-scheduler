@@ -211,3 +211,18 @@ def test_day_events_in_response_but_hidden_from_llm(s1_state):
     assert r["recommended"]["schedule"]["outbound_depart_at"].startswith("2026-11-24T09:56")
     lv = llm_view(r)
     assert "day_events" not in lv and "schedule" not in lv["recommended"]
+
+
+def test_small_talk_includes_session_context():
+    rec = {"option_id": "o1", "kind": "SAME_DAY", "route": "TRAIN 동대구→서울", "outbound": "KTX 206 10:39발",
+           "return": "KTX 61 17:58발", "round_trip_krw": 84300}
+    upd, log, _ = run(
+        st(intent="SMALL_TALK", user_input="추천안으로 저장해줘",
+           interview={"start_at": "2026-11-25T14:00:00+09:00", "address": "서울 멀티캠퍼스 역삼"},
+           last_recommendation=rec),
+        reply="방금 추천드린 KTX 206(10:39발) 안은 카드의 '이 안으로 계획 저장' 버튼으로 저장하실 수 있습니다.",
+    )
+    assert upd["response"]["kind"] == "small_talk" and upd["response"]["answer_source"] == "llm"
+    sent = log[0][1][1]
+    assert "KTX 206 10:39발" in sent and "서울 멀티캠퍼스 역삼" in sent and "이 안으로 계획 저장" in sent
+    assert "추천안으로 저장해줘" in upd["conversation_summary"]

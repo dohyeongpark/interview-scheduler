@@ -186,6 +186,35 @@ def test_needs_review_warning():
         assert "다시 확인이 필요한 계획" in c.get(f"/api/plans/{plan['id']}").json()["warnings"][-1]
 
 
+def test_replace_conflicts_deletes_overlapping_user_event_and_syncs():
+    from datetime import datetime
+    from app.tools.schedule import LocalScheduleStore
+
+    c, agent = setup(S1())
+    store = LocalScheduleStore(agent.settings)
+    store.add_user_event("SSAFY", "2026-11-24T09:00:00", "2026-11-24T18:00:00")
+    store.add_user_event("저녁 약속", "2026-11-24T22:00:00", "2026-11-24T23:00:00")
+    with c:
+        _, saved = chat_and_save(c)
+        pid = saved.json()["plan"]["id"]
+        assert any(x["title"] == "SSAFY" for x in saved.json()["schedule_conflicts"])
+
+        res = c.post(f"/api/plans/{pid}/replace-conflicts")
+        assert res.status_code == 200
+        out = res.json()
+        assert [d["title"] for d in out["calendar_sync"]["deleted_conflicts"]] == ["SSAFY"]
+        assert out["schedule_conflicts"] == []
+        assert out["calendar_sync"]["category"] == "면접"
+        assert out["calendar_sync"]["author"] == "면접 일정 에이전트"
+        assert len(out["plan"]["calendar_event_ids"]) == 3
+
+        rem_user = [e.title for e in store.list_events(
+            datetime.fromisoformat("2026-11-24T00:00:00+09:00"),
+            datetime.fromisoformat("2026-11-25T00:00:00+09:00"),
+        ) if not e.created_by_agent]
+        assert rem_user == ["저녁 약속"]
+
+
 def test_plan_warnings_pure():
     from datetime import date, datetime
     from app.schemas.plan import InterviewSummary, TravelPlan

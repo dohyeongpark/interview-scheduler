@@ -11,7 +11,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-Intent = Literal["PARSE_NOTICE", "FETCH_MAIL", "PLAN_ROUTE", "ADJUST", "FACT_QUERY", "SMALL_TALK"]
+Intent = Literal["PARSE_NOTICE", "FETCH_MAIL", "PLAN_ROUTE", "ADJUST", "FACT_QUERY", "SAVE_PLAN", "SMALL_TALK"]
 
 NoticeCategory = Literal["interview_confirmed", "change_notice", "schedule_request", "rejection_or_result",
                          "ad_newsletter", "unknown"]
@@ -62,7 +62,10 @@ class IntentOutput(BaseModel):
     intent: Intent = Field(description=(
         "PARSE_NOTICE: 면접 안내 원문(메일·문자)을 붙여넣음 / FETCH_MAIL: 메일함 확인 요청 / "
         "PLAN_ROUTE: 면접 장소까지 가는 방법·동선 질문 / ADJUST: 이미 받은 동선의 조건 변경 / "
-        "FACT_QUERY: 소요 시간 등 사실 질문 / SMALL_TALK: 인사·사용법 등 그 밖의 대화"))
+        "FACT_QUERY: 소요 시간 등 사실 질문 / "
+        "SAVE_PLAN: 직전에 추천받은 동선 안을 계획으로 저장하거나 캘린더에 등록·반영해 달라는 요청 "
+        "(예: '추천안으로 저장해줘', '이걸로 일정 저장하고 캘린더에 넣어줘', '저렴한 안으로 저장해줘') / "
+        "SMALL_TALK: 인사·사용법 등 그 밖의 대화"))
     reason: str = Field(description="이 의도로 판단한 이유 한 문장")
     interview: InterviewFields = Field(description="발화에 직접 적힌 면접 정보 (안내 원문이 아닌 대화 속 정보)")
     origin: Quoted = Field(description="출발지(= 귀가지). '대구 출발', '반월당역에서' 처럼 말한 경우만")

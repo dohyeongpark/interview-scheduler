@@ -162,6 +162,26 @@ export const PlansView = {
         toast(`${s.backend || '캘린더'}에 동기화했습니다 (등록 ${s.created || 0} · 갱신 ${s.updated || 0} · 유지 ${s.kept || 0}).`);
       } catch (e) { toast(e.message); } finally { calBusy.value = false; }
     }
+    async function replaceConflicts() {
+      if (!detail.value) return;
+      const conflicts = detail.value.schedule_conflicts || [];
+      const titles = [...new Set(conflicts.map((c) => c.title).filter(Boolean))];
+      const msg = titles.length
+        ? `겹치는 기존 일정(${titles.join(", ")})을 캘린더에서 삭제하고 이 계획을 저장할까요?`
+        : "겹치는 기존 일정을 삭제하고 이 계획을 캘린더에 동기화할까요?";
+      if (!confirm(msg)) return;
+      calBusy.value = true;
+      try {
+        const out = await api.post(`/api/plans/${detail.value.plan.id}/replace-conflicts`, {});
+        detail.value = out;
+        fill(); syncConflictPanel(true); load();
+        const s = out.calendar_sync || {};
+        const delN = (s.deleted_conflicts || []).length;
+        toast(delN
+          ? `겹치는 기존 일정 ${delN}건을 삭제하고 ${s.backend || '캘린더'}에 동기화했습니다.`
+          : `${s.backend || '캘린더'}에 동기화했습니다.`);
+      } catch (e) { toast(e.message); } finally { calBusy.value = false; }
+    }
     async function unsyncCalendar() {
       if (!detail.value || !confirm("에이전트가 캘린더에 등록한 이 계획의 일정을 모두 제거할까요?")) return;
       calBusy.value = true;
@@ -184,7 +204,7 @@ export const PlansView = {
     const dueDays = computed(() => detail.value ? daysUntil(detail.value.plan.booking_due_date) : null);
     return { list, detail, interview, error, busy, times, lodging, ivForm, badges, toggle, saveTimes, saveLodging, remove,
       saveInterview, dueDays, planCalendar, conflictCount, openConflictPanel, calBackend, calBusy, calKeys,
-      syncCalendar, unsyncCalendar, CAL_KIND, store, KIND_TITLE, mdhm, hm, won, dateOnly, daysUntil };
+      syncCalendar, replaceConflicts, unsyncCalendar, CAL_KIND, store, KIND_TITLE, mdhm, hm, won, dateOnly, daysUntil };
   },
   template: `
   <section class="page">
@@ -245,8 +265,13 @@ export const PlansView = {
                   동기화됨 ({{ calKeys.map((k) => CAL_KIND[k] || k).join(' · ') }})
                 </template>
                 <template v-else>아직 캘린더에 등록되지 않았습니다</template>
+                <div class="faint">카테고리: 면접 · 작성자: 면접 일정 에이전트</div>
               </div>
               <div class="row">
+                <button v-if="(detail.schedule_conflicts || []).length" class="btn sm danger" :disabled="calBusy" @click="replaceConflicts">
+                  <span v-if="calBusy" class="spin"></span><Icon v-else name="trash" :size="15"/>
+                  충돌 일정 삭제 후 동기화
+                </button>
                 <button class="btn sm" :class="calKeys.length ? '' : 'primary'" :disabled="calBusy" @click="syncCalendar">
                   <span v-if="calBusy" class="spin"></span><Icon v-else name="calendar" :size="15"/>
                   {{ calKeys.length ? '다시 동기화' : '캘린더에 등록' }}

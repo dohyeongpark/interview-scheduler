@@ -24,7 +24,8 @@ from app.repositories import interviews as iv_repo
 from app.repositories import plans as plan_repo
 from app.repositories.settings import get_user_settings
 from app.schemas.plan import TravelPlan
-from app.tools.schedule import get_store, register_plan_to_calendar, remove_plan_from_calendar
+from app.tools.schedule import (AGENT_AUTHOR, INTERVIEW_CATEGORY, delete_conflicting_events,
+                                get_store, register_plan_to_calendar, remove_plan_from_calendar)
 
 log = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/plans", tags=["plans"])
@@ -104,6 +105,9 @@ def sync_plan_calendar(plan_id: int, settings: Any, *, raise_on_error: bool = Fa
     if res.ok and res.data:
         return {
             "synced": True, "backend": res.meta.basis,
+            "category": res.data.get("category", INTERVIEW_CATEGORY),
+            "author": res.data.get("author", AGENT_AUTHOR),
+            "dedicated_calendar": bool(res.data.get("dedicated_calendar")),
             "created": len(res.data.get("created") or []), "updated": len(res.data.get("updated") or []),
             "deleted": len(res.data.get("deleted") or []), "kept": len(res.data.get("kept") or []),
             "event_ids": res.data.get("event_ids") or {}, "warnings": res.data.get("warnings") or [],
@@ -212,6 +216,21 @@ def sync_calendar(plan_id: int, request: Request) -> PlanOut:
     settings = request.app.state.agent.settings
     _get(plan_id, db)
     sync = sync_plan_calendar(plan_id, settings, raise_on_error=True)
+    return _out(_get(plan_id, db), db, settings=settings, calendar_sync=sync)
+
+
+@router.post("/{plan_id}/replace-conflicts", response_model=PlanOut, summary="겹치는 기존 개인 일정을 삭제하고 새 면접·이동 일정을 동기화")
+def replace_conflicts(plan_id: int, request: Request) -> PlanOut:
+    db = _db(request)
+    settings = request.app.state.agent.settings
+    _get(plan_id, db)
+    del_res = delete_conflicting_events(plan_id, settings=settings)
+    if not del_res.ok:
+        err = del_res.error
+        raise ApiProblem(503, err.code.value if err else "CALENDAR_ERROR",
+                         err.message if err else "기존 일정을 삭제하지 못했습니다.")
+    sync = sync_plan_calendar(plan_id, settings, raise_on_error=True)
+    sync["deleted_conflicts"] = list((del_res.data or {}).get("deleted") or [])
     return _out(_get(plan_id, db), db, settings=settings, calendar_sync=sync)
 
 

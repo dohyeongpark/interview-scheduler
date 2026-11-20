@@ -103,6 +103,10 @@ export const SettingsView = {
       <div v-if="g && g.status === 'CONNECTED'" class="small muted">
         연결 {{ mdhm(g.issued_at) }}<template v-if="g.expires_at"> · 만료 예정 {{ mdhm(g.expires_at) }} (테스트 모드는 7일)</template></div>
       <div v-if="g && g.expires_soon" class="notice warn small">연결이 곧 만료됩니다. 미리 다시 연결해 주세요.</div>
+      <div v-if="g && g.status === 'CONNECTED' && g.calendar_category_ready === false" class="notice small">
+        별도의 <strong>‘면접’</strong> 보조 캘린더로 일정을 분리 저장하려면 <strong>다시 연결</strong>을 한 번 눌러 Calendar 전체 권한을 허용해 주세요.
+        (다시 연결 전에도 기본 캘린더에 카테고리·작성자 정보와 함께 저장됩니다.)
+      </div>
       <div v-if="g && g.reason" class="small muted">{{ g.reason }}</div>
       <div v-if="local"><a class="btn" :class="g && g.status === 'CONNECTED' ? '' : 'primary'" href="/api/auth/google/start">
         {{ g && g.status === 'CONNECTED' ? '다시 연결' : 'Google 연결' }}</a></div>

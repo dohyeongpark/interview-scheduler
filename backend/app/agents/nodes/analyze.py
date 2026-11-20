@@ -36,14 +36,20 @@ def _today_line(today: date) -> str:
 
 
 def _context_lines(state: AgentState) -> str:
-    iv, cons = state.get("interview") or {}, state.get("constraints") or {}
+    iv, cons, org = state.get("interview") or {}, state.get("constraints") or {}, state.get("origin") or {}
     lines = []
     if iv:
         lines.append("현재 면접: " + ", ".join(f"{k}={iv[k]}" for k in INTERVIEW_KEYS if iv.get(k)))
+    if org.get("resolved_name") or org.get("query"):
+        lines.append(f"출발지: {org.get('resolved_name') or org.get('query')}")
     if cons:
         lines.append("현재 제약: " + ", ".join(f"{k}={v}" for k, v in cons.items() if v is not None))
-    if state.get("last_recommendation"):
-        lines.append("직전에 동선 안을 추천했습니다 (조건 변경 요청이면 ADJUST).")
+    rec = state.get("last_recommendation")
+    if rec:
+        lines.append(f"직전 추천 안: {rec.get('kind')} {rec.get('route')} · {rec.get('outbound')} "
+                     f"(왕복 {rec.get('round_trip_krw')}원, 조건 변경 요청이면 ADJUST).")
+    if state.get("conversation_summary"):
+        lines.append("최근 대화:\n" + state["conversation_summary"])
     return "\n".join(lines) or "아직 확인된 면접·제약이 없습니다."
 
 

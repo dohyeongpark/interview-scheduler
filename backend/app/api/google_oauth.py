@@ -25,7 +25,7 @@ from fastapi.responses import RedirectResponse
 
 from app.api.errors import ApiProblem
 from app.config import TZ
-from app.integrations.google_auth import SCOPES
+from app.integrations.google_auth import SCOPES, has_required_scopes
 from app.repositories.settings import set_google_connection
 
 router = APIRouter(prefix="/api/auth/google", tags=["auth"])
@@ -97,7 +97,7 @@ def callback(request: Request, code: str | None = None, state: str | None = None
     creds = flow.credentials
     granted = flow.oauth2session.token.get("scope") or creds.scopes or []
     granted = granted.split() if isinstance(granted, str) else list(granted)
-    if not set(SCOPES) <= set(granted):
+    if not has_required_scopes(granted):
         return _done(settings, google="error", reason="SCOPES_MISSING")
     if not creds.refresh_token:
         return _done(settings, google="error", reason="NO_REFRESH_TOKEN")

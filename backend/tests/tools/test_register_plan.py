@@ -230,17 +230,43 @@ def test_google_store_tags_events_with_plan(settings):
     svc = FakeService()
     pid = add_plan(settings)
     r = run(settings, pid, store=GoogleCalendarStore(settings, service=svc))
-    assert r.ok and r.meta.basis == "Google Calendar"
+    assert r.ok and r.meta.basis.startswith("Google Calendar")
+    assert r.data["category"] == schedule.INTERVIEW_CATEGORY
+    assert r.data["author"] == schedule.AGENT_AUTHOR
+    assert r.data["dedicated_calendar"] is False
     bodies = [kw["body"] for name, kw in svc.ev.calls if name == "insert"]
     assert len(bodies) == 3
     for body in bodies:
         priv = body["extendedProperties"]["private"]
         assert priv[AGENT_KEY] == AGENT_VALUE and priv["plan_id"] == str(pid)
+        assert priv["category"] == schedule.INTERVIEW_CATEGORY
+        assert priv["author"] == schedule.AGENT_AUTHOR
+        assert body["source"]["title"] == schedule.AGENT_AUTHOR
     rem_bodies = [b for b in bodies if b["extendedProperties"]["private"]["kind"].startswith("booking_reminder")]
     assert len(rem_bodies) == 2 and all(b["reminders"]["overrides"] == [{"method": "popup", "minutes": 0}] for b in rem_bodies)
 
     r = run(settings, pid, store=GoogleCalendarStore(settings, service=svc))
     assert len(r.data["kept"]) == 3 and r.data["created"] == []
+
+
+def test_delete_conflicting_events_removes_only_overlapping_timed_user_events(settings):
+    store = LocalScheduleStore(settings)
+    store.add_user_event("SSAFY", "2026-11-24T09:00:00", "2026-11-24T18:00:00")         # 겹침 → 삭제 대상
+    store.add_user_event("아침 운동", "2026-11-24T07:00:00", "2026-11-24T08:00:00")      # 안 겹침 → 유지
+    store.add_user_event("종일 휴가", "2026-11-24T00:00:00", all_day=True)               # 종일 일정 → 유지
+    other_pid = add_plan(settings, company="OTHER")
+    run(settings, other_pid, store=store)
+
+    pid = add_plan(settings)
+    res = schedule.delete_conflicting_events(pid, settings=settings, store=store)
+    assert res.ok
+    assert [d["title"] for d in res.data["deleted"]] == ["SSAFY"]
+
+    remaining = store.list_events(datetime.fromisoformat(t("2026-11-24T00:00:00")),
+                                  datetime.fromisoformat(t("2026-11-25T00:00:00")))
+    remaining_user_titles = [e.title for e in remaining if not e.created_by_agent]
+    assert remaining_user_titles == ["종일 휴가", "아침 운동"] or set(remaining_user_titles) == {"아침 운동", "종일 휴가"}
+    assert len(agent_events(settings, other_pid)) == 3
 
 
 # ---- 순수 함수 ----

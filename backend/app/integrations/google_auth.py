@@ -20,10 +20,26 @@ from app.config import Settings, get_settings
 from app.schemas.tool import ErrorCode
 from app.tools.base import ApiError
 
+GMAIL_SCOPE = "https://www.googleapis.com/auth/gmail.readonly"
+CALENDAR_SCOPE = "https://www.googleapis.com/auth/calendar"
+CALENDAR_EVENTS_SCOPE = "https://www.googleapis.com/auth/calendar.events"
+
 SCOPES = [
-    "https://www.googleapis.com/auth/gmail.readonly",    # restricted scope
-    "https://www.googleapis.com/auth/calendar.events",   # sensitive scope
+    GMAIL_SCOPE,      # restricted scope
+    CALENDAR_SCOPE,   # sensitive scope (일정 읽기·쓰기·삭제 + '면접' 보조 캘린더 생성)
 ]
+
+
+def has_required_scopes(granted: Any) -> bool:
+    """최소 필수 권한 확인: Gmail 읽기 + Calendar(전체 또는 events — 기존 토큰 호환)."""
+    s = set(granted.split() if isinstance(granted, str) else (granted or []))
+    return GMAIL_SCOPE in s and (CALENDAR_SCOPE in s or CALENDAR_EVENTS_SCOPE in s)
+
+
+def has_calendar_manage_scope(granted: Any) -> bool:
+    """보조 캘린더('면접') 생성·조회에 필요한 전체 Calendar 권한이 있는가."""
+    s = set(granted.split() if isinstance(granted, str) else (granted or []))
+    return CALENDAR_SCOPE in s
 
 RECONNECT = "설정 화면에서 Google 을 다시 연결하세요."
 
@@ -39,7 +55,7 @@ def load_credentials(settings: Settings | None = None) -> Credentials:
         creds = Credentials.from_authorized_user_file(str(path))
     except (ValueError, KeyError) as e:
         raise ApiError(ErrorCode.AUTH_FAILED, "Google 토큰 파일을 읽을 수 없습니다. " + RECONNECT) from e
-    if not creds.has_scopes(SCOPES):
+    if not has_required_scopes(creds.scopes):
         raise ApiError(ErrorCode.AUTH_FAILED, "Google 권한(Gmail·Calendar)이 부족합니다. " + RECONNECT)
 
     if creds.valid:

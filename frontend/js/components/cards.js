@@ -258,7 +258,7 @@ export const AnswerBlock = {
     }
     const calendarOf = (c) => (items.value.find((x) => x.id === c.option_id) || {}).calendar || null;
     const sources = computed(() => (r.value.evidence || []).filter((e) => e.ok).map((e) => e.source));
-    return { r, cards, sources, mdhm, store, isSelected, select, calendarOf };
+    return { r, cards, sources, mdhm, routeText, store, isSelected, select, calendarOf };
   },
   template: `
   <div class="stack">
@@ -276,6 +276,39 @@ export const AnswerBlock = {
     <NoticeCard v-else-if="msg.kind === 'notice'" :res="r" :session-id="sessionId" :interview-id="msg.interview_id"
       :notice-input="msg.notice_input"/>
     <ChangeCard v-else-if="msg.kind === 'change'" :res="r" :session-id="sessionId" @send="$emit('send', $event)"/>
+
+    <article v-else-if="msg.kind === 'saved' && r.ok" class="card stack">
+      <div class="between">
+        <div>
+          <div class="opt-title">{{ r.option_title || '이동 계획' }}</div>
+          <div class="small muted">{{ routeText(r.route) }}<template v-if="r.outbound_service"> · {{ r.outbound_service }}</template></div>
+        </div>
+        <div class="row">
+          <span class="badge ok">{{ r.already_saved ? '저장됨 (갱신)' : '저장됨' }}</span>
+          <span v-if="r.calendar_sync && r.calendar_sync.synced" class="badge accent">{{ r.calendar_sync.backend || '캘린더' }} 동기화됨</span>
+          <span v-else-if="r.calendar_sync" class="badge warn">캘린더 동기화 실패</span>
+        </div>
+      </div>
+      <div v-if="r.deleted_conflicts && r.deleted_conflicts.length" class="notice ok small">
+        기존 충돌 일정 {{ r.deleted_conflicts.length }}건 삭제됨:
+        {{ r.deleted_conflicts.map((d) => d.title).join(', ') }}
+      </div>
+      <div v-else-if="r.delete_error" class="notice warn small">
+        기존 충돌 일정 삭제 실패: {{ r.delete_error }}
+      </div>
+      <div v-if="r.calendar_sync && r.calendar_sync.synced" class="small muted">
+        카테고리: <strong>{{ r.calendar_sync.category || '면접' }}</strong> · 작성자: <strong>{{ r.calendar_sync.author || '면접 일정 에이전트' }}</strong>
+      </div>
+      <div v-if="r.calendar_sync && r.calendar_sync.synced && !r.calendar_sync.dedicated_calendar && String(r.calendar_sync.backend || '').includes('Google')" class="small muted">
+        별도의 ‘면접’ 보조 캘린더로 분리 저장하려면 <a href="#/settings">설정에서 Google 다시 연결</a>을 한 번 진행해 주세요.
+      </div>
+      <div v-if="r.calendar_sync && !r.calendar_sync.synced && r.calendar_sync.error_message" class="notice warn small">
+        {{ r.calendar_sync.error_message }}</div>
+      <div v-for="(w, i) in r.warnings || []" :key="i" class="small muted">· {{ w }}</div>
+      <div class="row">
+        <a class="btn primary sm" :href="'#/plans/' + r.plan_id">계획 보기</a>
+      </div>
+    </article>
 
     <article v-else-if="msg.kind === 'ask'" class="card stack">
       <div v-for="(q, i) in r.questions" :key="i">{{ q }}</div>
